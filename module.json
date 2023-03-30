@@ -1,0 +1,19 @@
+{
+  "cjc_version": "0.37.2",
+  "organization": "cangjie",
+  "name": "soup4cj",
+  "description": "HTML Parser",
+  "version": "0.0.1",
+  "requires": {},
+  "package_requires": {
+    "path_option": [],
+    "package_option": {}
+  },
+  "foreign_requires": {},
+  "output_type": "dynamic",
+  "command_option": "-O2",
+  "condition_option": {},
+  "link_option": "",
+  "cross_compile_configuration": {},
+  "package_configuration": {}
+}

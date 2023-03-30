@@ -1,11 +1,11 @@
 [
     {
-        "Name": " xxx",
-        "License": " Apache License ",
-        "License File": " LICENSE ",
-        "Version Number": " v2.0 ",
-        "Owner": "xxx"
-        "Upstream URL": "https://github.com/xxx",
-        "Description": " xxx."
+        "Name": "jsoup",
+        "License": "MIT License",
+        "License File": "LICENSE",
+        "Version Number": "",
+        "Owner" : "",
+        "Upstream URL": "https://github.com/jhy/jsoup",
+        "Description": "HTML Parser"
     }
 ]
