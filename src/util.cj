@@ -1,0 +1,111 @@
+package soup4cj
+
+extend Option<T> {
+    operator func ()(): T {
+        this.getOrThrow()
+    }
+
+    func isNone(): Bool {
+        match (this) {
+            case None => true
+            case _ => false
+        }
+    }
+
+    func notNone(): Bool {
+        !isNone()
+    }
+}
+
+extend Object {
+    func refEq<T>(t: T): Bool where T <: Object {
+        refEq(this, t)
+    }
+
+    func refEq<T>(t: ?T): Bool where T <: Object {
+        match (t) {
+            case Some(v) => refEq(v, this)
+            case _ => false
+        }
+    }
+}
+
+extend Option<T> where T <: Object {
+    func refEq(other: Object): Bool {
+        let a = this.isNone()
+        if (a) {
+            false
+        } else {
+            refEq(this.getOrThrow(), other)
+        }
+    }
+
+    func refEq(other: ?Object): Bool {
+        let a = this.isNone()
+        let b = other.isNone()
+        if (a && b) {
+            true
+        } else if (!a && !b) {
+            refEq(this.getOrThrow(), other())
+        } else {
+            false
+        }
+    }
+}
+
+extend Option<T> where T <: Equatable<T> {
+    operator func ==(other: T): Bool {
+        match (this) {
+            case Some(v) => v == other
+            case _ => false
+        }
+    }
+
+    operator func !=(other: T): Bool {
+        !(this == other)
+    }
+}
+
+extend String {
+    func equalsIgnoreCase(other: String) {
+        this.toLower() == other.toLower()
+    }
+}
+
+extend Object {
+    func apply<T>(block: (T) -> Unit): T {
+        let t = (this as T).getOrThrow()
+        block(t)
+        return t
+    }
+}
+
+extend ArrayList<T> where T <: Object {
+    func lastIndexOf(t: T): Int64 {
+        for (i in size - 1..=0 : -1) {
+            if (refEq(this[i], t)) {
+                return i
+            }
+        }
+        return -1
+    }
+}
+
+func binarySearch<T>(arr: Array<T>, key: T): Int64 where T <: Comparable<T> {
+    var low = 0
+    var high = arr.size - 1
+    while (low <= high) {
+        var mid = (low + high) / 2
+        let midVal = arr[mid]
+        match (midVal.compare(key)) {
+            case LT => low = mid + 1
+            case GT => high = mid - 1
+
+            // key found
+            case EQ => return mid
+        }
+    }
+
+    // key not found.
+    return -(low + 1)
+}
