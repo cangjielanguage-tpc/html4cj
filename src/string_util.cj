@@ -36,13 +36,15 @@ public class StringUtil {
     // matches ascii 0 - 31, to strip from url
     private static let controlChars: Regex = Regex("[\\x00-\\x1f]*")
 
-    private static var sb: StringBuilder = StringBuilder()
+    private static var sbLinkedList: LinkedList<StringBuilder> = LinkedList<StringBuilder>()
 
     private static let MaxCachedBuilderSize: Int64 = 8 * 1024
 
     private static let MaxIdleBuilders: Int64 = 8
 
     static let numberRegex: Regex = Regex("^[0-9]")
+
+    private static let mtx: ReentrantMutex = ReentrantMutex()
 
     /**
      * Join a collection of strings by a separator
@@ -295,10 +297,12 @@ public class StringUtil {
      * @return an empty StringBuilder
      */
     static func borrowBuilder(): StringBuilder {
-        if (sb.isEmpty()) {
-            return StringBuilder("")
-        } else {
-            return sb
+        synchronized(mtx) {
+            if (sbLinkedList.isEmpty()) {
+                return StringBuilder()
+            } else {
+                return sbLinkedList.removeFirst()
+            }
         }
     }
 
@@ -311,7 +315,13 @@ public class StringUtil {
      */
     static func releaseBuilder(stringBuilder: StringBuilder): String {
         var string: String = stringBuilder.toString()
-        sb = StringBuilder("")
+        stringBuilder.clear()
+        synchronized(mtx) {
+            sbLinkedList.insert(0, stringBuilder)
+            while (sbLinkedList.size > MaxIdleBuilders) {
+                sbLinkedList.removeFirst()
+            }
+        }
         return string
     }
 }

@@ -28,5 +28,6 @@ from std import regex.MatchData
 from std import regex.Matcher
 from std import regex.Regex
 from std import sync.AtomicBool
+from std import sync.ReentrantMutex
 from std import unicode.UnicodeExtension
 
