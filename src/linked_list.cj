@@ -1,6 +1,6 @@
 package soup4cj
 
-/**
+/*
  * @file The file declars the LinkedList class.
  */
 class LinkedListNode<T> {

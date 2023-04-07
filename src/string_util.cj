@@ -46,7 +46,7 @@ public class StringUtil {
 
     private static let mtx: ReentrantMutex = ReentrantMutex()
 
-    /**
+    /*
      * Join a collection of strings by a separator
      *
      * @param strings collection of string objects
@@ -57,7 +57,7 @@ public class StringUtil {
         return join(strings.iterator(), sep)
     }
 
-    /**
+    /*
      * Join a collection of strings by a separator
      *
      * @param strings iterator of string objects
@@ -87,7 +87,7 @@ public class StringUtil {
         return j.complete()
     }
 
-    /**
+    /*
      * Join an array of strings by a separator
      *
      * @param strings collection of string objects
@@ -98,7 +98,7 @@ public class StringUtil {
         return join(strings, sep)
     }
 
-    /**
+    /*
      * Returns space padding (up to the default max of 30). Use {@link #padding(int, int)} to specify a different limit.
      * @param width amount of padding desired
      * @return string of spaces * width
@@ -108,7 +108,7 @@ public class StringUtil {
         return padding(width, 30)
     }
 
-    /**
+    /*
      * Returns space padding, up to a max of maxPaddingWidth.
      *
      * @param width amount of padding desired
@@ -132,7 +132,7 @@ public class StringUtil {
         return StringBuilder(out, start: 0, length: out.size).toString()
     }
 
-    /**
+    /*
      * Tests if a string is blank: null, empty, or only whitespace (" ", \r\n, \t, etc)
      *
      * @param string string to test
@@ -151,7 +151,7 @@ public class StringUtil {
         return true
     }
 
-    /**
+    /*
      * Tests if a string starts with a newline character
      *
      * @param string string to test
@@ -164,7 +164,7 @@ public class StringUtil {
         return string.charAt(0) == '\n'
     }
 
-    /**
+    /*
      * Tests if a string is numeric, i.e. contains only digit characters
      *
      * @param string string to test
@@ -185,7 +185,7 @@ public class StringUtil {
         return true
     }
 
-    /**
+    /*
      * Tests if a code point is "whitespace" as defined in the HTML spec. Used for output HTML.
      *
      * @param c code point to test
@@ -196,7 +196,7 @@ public class StringUtil {
         return c == ' ' || c == '\t' || c == '\n' || c == '\f' || c == '\r'
     }
 
-    /**
+    /*
      * Tests if a code point is "whitespace" as defined by what it looks like. Used for Element.text etc.
      *
      * @param c code point to test
@@ -213,7 +213,7 @@ public class StringUtil {
         // previously also included zw non join, zw join - but removing those breaks semantic meaning of text
     }
 
-    /**
+    /*
      * Normalise the whitespace within this string; multiple spaces collapse to a single, and all whitespace characters
      *
      * @param string content to normalise
@@ -225,7 +225,7 @@ public class StringUtil {
         return StringUtil.releaseBuilder(sb)
     }
 
-    /**
+    /*
      * After normalizing the whitespace within a string, appends it to a string builder.
      *
      * @param accum builder to append to
@@ -270,7 +270,7 @@ public class StringUtil {
         return false
     }
 
-    /**
+    /*
      * Tests that a String contains only ASCII characters.
      *
      * @param string scanned string
@@ -326,7 +326,7 @@ public class StringUtil {
     }
 }
 
-/**
+/*
    A StringJoiner allows incremental / filtered joining of a set of stringable objects.
  */
 class StringJoiner {
@@ -337,7 +337,7 @@ class StringJoiner {
 
     var first: Bool = true
 
-    /**
+    /*
      * Create a new joiner, that uses the specified separator. MUST call {@link #complete()} or will leak a thread
      * local string builder.
      *
@@ -347,7 +347,7 @@ class StringJoiner {
         this.separator = separator
     }
 
-    /**
+    /*
      * Add another item to the joiner, will be separated
      */
     func add(stringy: String): StringJoiner {
@@ -361,7 +361,7 @@ class StringJoiner {
         return this
     }
 
-    /**
+    /*
      * Append content to the current item; not separated
      */
     func append(stringy: String): StringJoiner {
@@ -371,7 +371,7 @@ class StringJoiner {
         return this
     }
 
-    /**
+    /*
      * Return the joined string, and release the builder back to the pool. This joiner cannot be reused.
      */
     func complete(): String {
