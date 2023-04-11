@@ -29,7 +29,44 @@ public class Attributes <: Hashable & Equatable<Attributes> & ToString {
     var keys: Array<String> = Array<String>(InitialCapacity, item: "")
 
     // Genericish: all non-internal attribute values must be Strings and are cast on access.
-    var vals: Array<?Any> = Array<?Any>(InitialCapacity, item: "")
+    var vals: Array<?Any> = Array<?Any>(InitialCapacity, item: Option<Any>.None)
+
+    /*
+     * check there's room for more
+     *
+     * @param minNewSize min Size
+     */
+    private func checkCapacity(minNewSize: Int64): Unit {
+        Validate.isTrue(minNewSize >= length)
+        var curCap: Int64 = keys.size
+        if (curCap >= minNewSize) {
+            return
+        }
+        var newCap: Int64
+        if (curCap >= InitialCapacity) {
+            newCap = length * GrowthFactor
+        } else {
+            newCap = InitialCapacity
+        }
+        if (minNewSize > newCap) {
+            newCap = minNewSize
+        }
+        if (newCap > keys.size) {
+            var keysNew: Array<String> = Array<String>(newCap, item: "")
+            var valsNew: Array<?Any> = Array<?Any>(newCap, item: Option<Any>.None)
+            keys.copyTo(keysNew, 0, 0, keys.size)
+            vals.copyTo(valsNew, 0, 0, keys.size)
+            keys = keysNew
+            vals = valsNew
+        } else {
+            var keysNew: Array<String> = Array<String>(keys.size, item: "")
+            var valsNew: Array<?Any> = Array<?Any>(vals.size, item: Option<Any>.None)
+            keys.copyTo(keysNew, 0, 0, keys.size)
+            vals.copyTo(valsNew, 0, 0, vals.size)
+            keys = keysNew
+            vals = valsNew
+        }
+    }
 
     func indexOfKey(key: String): Int64 {
         for (i in 0..length) {
@@ -38,6 +75,44 @@ public class Attributes <: Hashable & Equatable<Attributes> & ToString {
             }
         }
         return NotFound
+    }
+
+    private func indexOfKeyIgnoreCase(key: String): Int64 {
+        for (i in 0..length) {
+            if (key.equalsIgnoreCase(keys[i])) {
+                return i
+            }
+        }
+        return NotFound
+    }
+
+    /*
+     * we track boolean attributes as null in values - they're just keys. so returns empty for consumers
+     * casts to String, so only for non-internal attributes
+     *
+     * @param obj obj
+     * @return string
+     */
+    static func checkNotNull<T>(obj: ?T): String {
+        return match (obj) {
+            case Some(v: String) => v
+            case _ => EmptyString
+        }
+    }
+
+    /*
+     * Get an attribute's value by case-insensitive key
+     *
+     * @param key the attribute name
+     * @return the first matching attribute value if set; or empty string if not set (ora boolean attribute).
+     */
+    public func getIgnoreCase(key: String): String {
+        var i: Int64 = indexOfKeyIgnoreCase(key)
+        if (i == NotFound) {
+            return EmptyString
+        } else {
+            return checkNotNull(vals[i])
+        }
     }
 
     public override func toString(): String {
@@ -57,7 +132,7 @@ public class Attributes <: Hashable & Equatable<Attributes> & ToString {
         result = 31 * result + hashCodeValue(vals)
         return result
     }
-    
+
     @overflowWrapping
     private func hashCodeString(code: Array<String>): Int64 {
         var result: Int64 = 1
@@ -66,13 +141,13 @@ public class Attributes <: Hashable & Equatable<Attributes> & ToString {
         }
         return result
     }
-    
+
     @overflowWrapping
     private func hashCodeValue(code: Array<?Any>): Int64 {
         var result: Int64 = 1
         for (element in code) {
-            result = 31 * result + match(element){
-                case Some(v:Hashable) => v.hashCode()
+            result = 31 * result + match (element) {
+                case Some(v: Hashable) => v.hashCode()
                 case _ => 0
             }
         }

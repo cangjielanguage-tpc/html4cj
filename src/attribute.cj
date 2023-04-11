@@ -89,6 +89,34 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
     }
 
     /*
+     * Set the attribute key; case is preserved.
+     *
+     * @param key the new key; must not be null
+     */
+    public func setKey(key: String): Unit {
+        var keyTrim: String = key.trim()
+
+        // trimming could potentially make empty, so validate here
+        Validate.notEmpty(keyTrim)
+        if (parent != None) {
+            var i: Int64 = parent().indexOfKey(this.key)
+            if (i != Attributes.NotFound) {
+                parent().keys.set(i, keyTrim)
+            }
+        }
+        this.key = keyTrim
+    }
+
+    /*
+     * Get the attribute value. Will return an empty string if the value is not set.
+     *
+     * @return the attribute value
+     */
+    public func getValue(): String {
+        return Attributes.checkNotNull(valValue)
+    }
+
+    /*
      * Check if this Attribute has a value. Set boolean attributes have no value.
      *
      * @return if this is a boolean attribute / attribute without a value
@@ -97,9 +125,141 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
         return valValue != None
     }
 
-    public override func toString(): String {
+    /*
+     * Set the attribute value.
+     *
+     * @param val the new attribute value; may be null (to set an enabled boolean attribute)
+     * @return the previous value (if was null; an empty string)
+     */
+    public func setValue(val: ?String): String {
+        var oldVal: ?String = this.valValue
+        if (parent != None) {
+            var i: Int64 = parent().indexOfKey(this.key)
+            if (i != Attributes.NotFound) {
+                // trust the container more
+                // TODO
+                match (val) {
+                    case None => parent().vals.set(i, None)
+                    case Some(v) => parent().vals.set(i, v)
+                }
+            }
+        }
+        this.valValue = val
+        return Attributes.checkNotNull(oldVal)
+    }
+
+    /*
+     * Get the HTML representation of this attribute
+     *
+     * @return HTML
+     */
+    public func html(): String {
+        var sb: StringBuilder = StringUtil.borrowBuilder()
+
         // TODO
-        return ""
+        return StringUtil.releaseBuilder(sb)
+    }
+
+    protected func html(accum: StringBuilder, out: DocumentOutputSettings): Unit {
+        htmlNew(key, valValue, accum, out)
+    }
+
+    protected static func htmlNew(key: String, val: ?String, accum: StringBuilder, out: DocumentOutputSettings): Unit {
+        var keyNew: ?String = getValidKey(key, out.syntax())
+        if (keyNew == None) {
+            return
+        }
+        htmlNoValidate(key, val, accum, out)
+    }
+
+    static func htmlNoValidate(key: String, val: ?String, accum: StringBuilder, out: DocumentOutputSettings): Unit {
+        // structured like this so that Attributes can check we can write first, so it can add whitespace correctly
+        accum.append(key)
+        if (!shouldCollapseAttributeNew(key, val, out)) {
+            accum.append("=\"")
+
+            // TODO
+            accum.append('"')
+        }
+    }
+
+    static func getValidKey(key: String, syntaxEnum: Syntax): ?String {
+        // we consider HTML attributes to always be valid. XML checks key validity
+        if (syntaxEnum == Syntax.xmlSyntax && !xmlKeyValid.matches(key).isNone()) {
+            var keyNew = xmlKeyReplace.matcher(key).replaceAll("")
+            var matchDataNew: Option<MatchData> = xmlKeyValid.matches(keyNew)
+            match (matchDataNew) {
+                case None => return None
+                case Some(v) => return keyNew
+            }
+        } else if (syntaxEnum == Syntax.htmlSyntax && !htmlKeyValid.matches(key).isNone()) {
+            var keyNew = htmlKeyReplace.matcher(key).replaceAll("")
+            var matchDataNew: Option<MatchData> = htmlKeyValid.matches(keyNew)
+            match (matchDataNew) {
+                case None => return None
+                case Some(v) => return keyNew
+            }
+        }
+        return key
+    }
+
+    public override func toString(): String {
+        return html()
+    }
+
+    /*
+     * Create a new Attribute from an unencoded key and a HTML attribute encoded value.
+     *
+     * @param unencodedKey assumes the key is not encoded, as can be only run of simple \w chars.
+     * @param encodedValue HTML attribute encoded value
+     * @return attribute
+     */
+    static func createFromEncoded(unencodedKey: String, encodedValue: String): Attribute {
+        // TODO
+        var value: String = ""
+
+        // parent will get set when Put
+        return Attribute(unencodedKey, value, None)
+    }
+
+    protected func isDataAttribute(): Bool {
+        return isDataAttribute(key)
+    }
+
+    protected func isDataAttribute(key: String): Bool {
+        return key.startsWith(Attributes.dataPrefix) && key.size > Attributes.dataPrefix.size
+    }
+
+    /*
+     * Collapsible if it's a boolean attribute and value is empty or same as name
+     *
+     * @param out output settings
+     * @return  Returns whether collapsible or not
+     */
+    protected func shouldCollapseAttribute(out: DocumentOutputSettings): Bool {
+        return shouldCollapseAttributeNew(key, valValue, out)
+    }
+
+    /*
+     * collapse unknown foo=null, known checked=null, checked="", checked=checked; write out others
+     */
+    protected static func shouldCollapseAttributeNew(key: String, val: ?String, out: DocumentOutputSettings): Bool {
+        return (out.syntax() == Syntax.htmlSyntax && (val == None || (val().isEmpty() || val().equalsIgnoreCase(key)) &&
+            Attribute.isBooleanAttribute(key)))
+    }
+
+    /*
+     * Checks if this attribute name is defined as a boolean attribute in HTML5
+     *
+     * @param key attribute key
+     */
+    public static func isBooleanAttribute(key: String): Bool {
+        for (i in 0..booleanAttributes.size) {
+            if (booleanAttributes[i].equals(Normalizer.lowerCase(key))) {
+                return true
+            }
+        }
+        return false
     }
 
     public func equals(o: ?Attribute): Bool {

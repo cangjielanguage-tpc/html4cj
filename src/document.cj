@@ -20,18 +20,170 @@ enum QuirksMode <: Equatable<QuirksMode> {
 }
 
 enum Syntax <: Equatable<Syntax> {
-    | html
-    | xml
+    | htmlSyntax
+    | xmlSyntax
 
     public operator func ==(that: Syntax): Bool {
         match ((this, that)) {
-            case (html, html) => true
-            case (xml, xml) => true
+            case (htmlSyntax, htmlSyntax) => true
+            case (xmlSyntax, xmlSyntax) => true
             case _ => false
         }
     }
 
     public operator func !=(that: Syntax): Bool {
         return !(this == that)
+    }
+}
+
+public class DocumentOutputSettings {
+    // fast encoders for ascii and utf8
+    var coreCharset: CoreCharset = CoreCharset.utf
+
+    private var charsetValue: String = "UTF_8"
+
+    private var prettyPrintValue: Bool = true
+
+    private var outlineValue: Bool = false
+
+    private var indentAmountValue: Int64 = 1
+
+    private var maxPaddingWidthValue: Int64 = 30
+
+    private var syntaxValue: Syntax = Syntax.htmlSyntax
+
+    public init() {}
+
+    /*
+     * Get the document's current output charset
+     *
+     * @return the document's current charset.
+     */
+    func charset(): String {
+        return "UTF-8"
+    }
+
+    /*
+     * Update the document's output charset.
+     *
+     * @param charset the new charset (by name) to use.
+     * @return the document's output settings, for chaining
+     */
+    public func charset(coreCharset: String): DocumentOutputSettings {
+        this.charsetValue = "UTF-8"
+        return this
+    }
+
+    /*
+     * Get the document's current output syntax.
+     *
+     * @return current syntax
+     */
+    func syntax(): Syntax {
+        return syntaxValue
+    }
+
+    /*
+     * Set the document's output syntax.
+     *
+     * @param syntax serialization syntax
+     * @return the document's output settings, for chaining
+     */
+    func syntax(syntaxValue: Syntax): DocumentOutputSettings {
+        this.syntaxValue = syntaxValue
+        return this
+    }
+
+    /*
+     * Get if pretty printing is enabled. Default is true. If disabled, the HTML output methods will not re-format
+     * the output, and the output will generally look like the input.
+     *
+     * @return if pretty printing is enabled.
+     */
+    public func prettyPrint(): Bool {
+        return prettyPrintValue
+    }
+
+    /*
+     * Enable or disable pretty printing.
+     *
+     * @param pretty new pretty print setting
+     * @return this, for chaining
+     */
+    public func prettyPrint(prettyPrintValue: Bool): DocumentOutputSettings {
+        this.prettyPrintValue = prettyPrintValue
+        return this
+    }
+
+    /*
+     * Get if outline mode is enabled. Default is false. If enabled, the HTML output methods will consider all tags as block.
+     *
+     * @return if outline mode is enabled.
+     */
+    func outline(): Bool {
+        return outlineValue
+    }
+
+    /*
+     * Enable or disable HTML outline mode.
+     *
+     * @param outlineMode new outline setting
+     * @return this, for chaining
+     */
+    func outline(outlineMode: Bool): DocumentOutputSettings {
+        outlineValue = outlineMode
+        return this
+    }
+
+    /*
+     * Get the current tag indent amount, used when pretty printing.
+     *
+     * @return the current indent amount
+     */
+    func indentAmount(): Int64 {
+        return indentAmountValue
+    }
+
+    /*
+     * Set the indent amount for pretty printing
+     *
+     * @param indentAmount number of spaces to use for indenting each level.
+     * @return this, for chaining
+     */
+    func indentAmount(indentAmount: Int64): DocumentOutputSettings {
+        Validate.isTrue(indentAmount >= 0)
+        this.indentAmountValue = indentAmount
+        return this
+    }
+
+    /*
+     * Get the current max padding amount, used when pretty printing so very deeply nested nodes don't get insane padding amounts.
+     *
+     * @return the current indent amount
+     */
+    func maxPaddingWidth(): Int64 {
+        return maxPaddingWidthValue
+    }
+
+    /*
+     * Set the max padding amount for pretty printing so very deeply nested nodes don't get insane padding amounts.
+     *
+     * @param maxPaddingWidth number of spaces to use for indenting each level of nested nodes.
+     * @return this, for chaining
+     */
+    func maxPaddingWidth(maxPaddingWidthValue: Int64): DocumentOutputSettings {
+        Validate.isTrue(maxPaddingWidthValue >= -1)
+        this.maxPaddingWidthValue = maxPaddingWidthValue
+        return this
+    }
+
+    func clone(): DocumentOutputSettings {
+        var clone: DocumentOutputSettings = DocumentOutputSettings()
+
+        // new charset and charset encoder
+        clone.charset("UTF-8")
+
+        // indentAmount, maxPaddingWidth, and prettyPrint are primitives so object.clone() will handle
+        return clone
     }
 }
