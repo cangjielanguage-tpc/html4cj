@@ -4,6 +4,7 @@ from encoding import url.URL
 from encoding import url.UrlSyntaxException
 from std import collection.ArrayList
 from std import collection.collectArray
+from std import collection.collectArrayList
 from std import collection.collectString
 from std import collection.contains
 from std import collection.filter

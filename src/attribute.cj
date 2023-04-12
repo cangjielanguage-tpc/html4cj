@@ -137,7 +137,7 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
             var i: Int64 = parent().indexOfKey(this.key)
             if (i != Attributes.NotFound) {
                 // trust the container more
-                // TODO
+                oldVal = parent().get(this.key)
                 match (val) {
                     case None => parent().vals.set(i, None)
                     case Some(v) => parent().vals.set(i, v)
@@ -155,8 +155,7 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
      */
     public func html(): String {
         var sb: StringBuilder = StringUtil.borrowBuilder()
-
-        // TODO
+        html(sb, DocumentOutputSettings())
         return StringUtil.releaseBuilder(sb)
     }
 
@@ -280,7 +279,7 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
     }
 
     func clone(): Attribute {
-        var attribute: Attribute = this
+        var attribute: Attribute = Attribute(this.key, this.valValue, this.parent)
         return attribute
     }
 
