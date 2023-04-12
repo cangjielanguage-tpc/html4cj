@@ -3,7 +3,7 @@ package soup4cj
 /*
  * The attributes of an Element.
  */
-public class Attributes <: Hashable & Equatable<Attributes> & ToString {
+public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes> & ToString {
     // The Attributes object is only created on the first use of an attribute; the Element will just have a null
     // Attribute slot otherwise
     protected static let dataPrefix: String = "data-"
@@ -101,6 +101,21 @@ public class Attributes <: Hashable & Equatable<Attributes> & ToString {
     }
 
     /*
+     * Get an attribute value by key.
+     *
+     * @param key the (case-sensitive) attribute key
+     * @return the attribute value if set; or empty string if not set (or a boolean attribute).
+     */
+    public func get(key: String): String {
+        var i: Int64 = indexOfKey(key)
+        if (i == NotFound) {
+            return EmptyString
+        } else {
+            return checkNotNull(vals[i])
+        }
+    }
+
+    /*
      * Get an attribute's value by case-insensitive key
      *
      * @param key the attribute name
@@ -115,9 +130,333 @@ public class Attributes <: Hashable & Equatable<Attributes> & ToString {
         }
     }
 
+    /*
+     * Get an arbitrary user data object by key.
+     *
+     * @param key case sensitive key to the object.
+     * @return the object associated to this key, or null if not found.
+     */
+    func getUserData(key: String): ?Any {
+        var keyNew: String = key
+        if (!isInternalKey(key)) {
+            keyNew = internalKey(key)
+        }
+        var i: Int64 = indexOfKeyIgnoreCase(keyNew)
+        if (i == NotFound) {
+            return None
+        } else {
+            return vals[i]
+        }
+    }
+
+    /*
+     * Adds a new attribute. Will produce duplicates if the key already exists.
+     *
+     * @param key case sensitive attribute key (not null)
+     * @param value attribute value (may be null, to set a boolean attribute)
+     * @return these attributes, for chaining
+     */
+    public func add(key: String, value: ?String): Attributes {
+        addObject(key, value)
+        return this
+    }
+
+    private func addObject<T>(key: String, value: ?T): Unit {
+        checkCapacity(length + 1)
+        keys[length] = key
+        match (value) {
+            case None => vals[length] = None
+            case Some(v) => vals[length] = v
+        }
+        length++
+    }
+
+    /*
+     * Set a new attribute, or replace an existing one by key.
+     *
+     * @param key case sensitive attribute key (not null)
+     * @param value attribute value (may be null, to set a boolean attribute)
+     * @return these attributes, for chaining
+     */
+    public func put(key: String, value: ?String): Attributes {
+        var i: Int64 = indexOfKey(key)
+        if (i != NotFound) {
+            match (value) {
+                case None => vals[i] = None
+                case Some(v) => vals[i] = v
+            }
+        } else {
+            add(key, value)
+        }
+        return this
+    }
+
+    /*
+     * Put an arbitrary user-data object by key. Will be treated as an internal attribute, so will not be emitted in HTML.
+     *
+     * @param key case sensitive key
+     * @param value object value
+     * @return these attributes
+     */
+    func putUserData(key: String, value: Any): Attributes {
+        var keyNew: String = key
+        if (!isInternalKey(key)) {
+            keyNew = internalKey(key)
+        }
+        var i: Int64 = indexOfKey(keyNew)
+        if (i != NotFound) {
+            vals[i] = value
+        } else {
+            addObject(keyNew, value)
+        }
+        return this
+    }
+
+    func putIgnoreCase(key: String, value: ?String): Unit {
+        var i: Int64 = indexOfKeyIgnoreCase(key)
+        if (i != NotFound) {
+            match (value) {
+                case None => vals[i] = None
+                case Some(v) => vals[i] = v
+            }
+            if (!keys[i].equals(key)) {
+                // case changed, update
+                keys[i] = key
+            }
+        } else {
+            add(key, value)
+        }
+    }
+
+    /*
+     * Set a new boolean attribute, remove attribute if value is false.
+     *
+     * @param key case insensitive attribute key
+     * @param value attribute value
+     * @return these attributes, for chaining
+     */
+    func put(key: String, value: Bool): Attributes {
+        if (value) {
+            putIgnoreCase(key, None)
+        } else {
+            remove(key)
+        }
+        return this
+    }
+
+    /*
+     * Set a new attribute, or replace an existing one by key.
+     *
+     * @param attribute attribute with case sensitive key
+     * @return these attributes, for chaining
+     */
+    public func put(attribute: Attribute): Attributes {
+        put(attribute.getKey(), attribute.getValue())
+        attribute.parent = this
+        return this
+    }
+
+    /*
+     * removes and shifts up
+     */
+    func remove(index: Int64): Unit {
+        Validate.isFalse(index >= length)
+        var shifted: Int64 = length - index - 1
+        var keysNew: Array<String> = Array<String>(length - 1, item: "")
+        keys.copyTo(keysNew, 0, 0, index)
+        keys.copyTo(keysNew, index + 1, index, length - index - 1)
+        keys = keysNew
+        var valsNew: Array<?Any> = Array<?Any>(length - 1, item: Option<Any>.None)
+        vals.copyTo(valsNew, 0, 0, index)
+        vals.copyTo(valsNew, index + 1, index, length - index - 1)
+        vals = valsNew
+        length--
+    }
+
+    /*
+     * Remove an attribute by key.
+     *
+     * @param key attribute key to remove
+     */
+    public func remove(key: String): Unit {
+        var i: Int64 = indexOfKey(key)
+        if (i != NotFound) {
+            remove(i)
+        }
+    }
+
+    /*
+     * Remove an attribute by key.
+     *
+     * @param key attribute key to remove
+     */
+    func removeIgnoreCase(key: String): Unit {
+        var i: Int64 = indexOfKeyIgnoreCase(key)
+        if (i != NotFound) {
+            remove(i)
+        }
+    }
+
+    /*
+     * Tests if these attributes contain an attribute with this key.
+     *
+     * @param key case-sensitive key to check for
+     * @return true if key exists, false otherwise
+     */
+    public func hasKey(key: String): Bool {
+        return indexOfKey(key) != NotFound
+    }
+
+    /*
+     * Tests if these attributes contain an attribute with this key.
+     *
+     * @param key key to check for
+     * @return true if key exists, false otherwise
+     */
+    public func hasKeyIgnoreCase(key: String): Bool {
+        return indexOfKeyIgnoreCase(key) != NotFound
+    }
+
+    /*
+     * Check if these attributes contain an attribute with a value for this key.
+     *
+     * @param key key to check for
+     * @return true if key exists, and it has a value
+     */
+    public func hasDeclaredValueForKey(key: String): Bool {
+        var i: Int64 = indexOfKey(key)
+        if (i != NotFound) {
+            match (vals[i]) {
+                case None => return false
+                case Some(v) => return true
+            }
+        } else {
+            return false
+        }
+    }
+
+    /*
+     * Check if these attributes contain an attribute with a value for this key.
+     *
+     * @param key case-insensitive key to check for
+     * @return true if key exists, and it has a value
+     */
+    public func hasDeclaredValueForKeyIgnoreCase(key: String): Bool {
+        var i: Int64 = indexOfKeyIgnoreCase(key)
+        match (vals[i]) {
+            case None => return false
+            case Some(v) => return i != NotFound
+        }
+    }
+
+    /*
+     * Get the number of attributes in this set, including any jsoup internal-only attributes.
+     *
+     * @return size
+     */
+    public func size(): Int64 {
+        return length
+    }
+
+    /*
+     * Test if this Attributes list is empty (length==0).
+     */
+    func isEmpty(): Bool {
+        return length == 0
+    }
+
+    /*
+     * Add all the attributes from the incoming set to this set.
+     *
+     * @param incoming attributes to add to these attributes.
+     */
+    func addAll(incoming: Attributes): Unit {
+        if (incoming.size() == 0) {
+            return
+        }
+        checkCapacity(length + incoming.length)
+
+        // if this set is empty, no need to check existing set, so can add() vs put()
+        var needsPut: Bool = length != 0
+
+        // (and save bashing on the indexOfKey()
+        for (attr in incoming) {
+            if (needsPut) {
+                put(attr)
+            } else {
+                add(attr.getKey(), attr.getValue())
+            }
+        }
+    }
+
+    public override func iterator(): Iterator<Attribute> {
+        return AttributesIterator(keys, vals, this, length)
+    }
+
+    /*
+     * Get the attributes as a List, for iteration.
+     *
+     * @return a view of the attributes as an unmodifiable List.
+     */
+    public func asList(): ArrayList<Attribute> {
+        return this |> collectArrayList
+    }
+
+    /*
+     * Retrieves a filtered view of attributes that are HTML5 custom data attributes
+     *
+     * @return map of custom data attributes.
+     */
+    public func dataset(): HashMap<String, ?String> {
+        return Dataset(this).map
+    }
+
+    /*
+     * Get the HTML representation of these attributes.
+     *
+     * @return HTML
+     */
+    public func html(): String {
+        var sb: StringBuilder = StringUtil.borrowBuilder()
+
+        // output settings a bit funky, but this html() seldom used
+        html(sb, DocumentOutputSettings())
+        return StringUtil.releaseBuilder(sb)
+    }
+
+    func html(accum: StringBuilder, out: DocumentOutputSettings): Unit {
+        var sz: Int64 = length
+        for (i in 0..sz) {
+            if (isInternalKey(keys[i])) {
+                continue
+            }
+            var key: ?String = Attribute.getValidKey(keys[i], out.syntax())
+            if (key != None) {
+                match (vals[i]) {
+                    case None => Attribute.htmlNoValidate(key(), None, accum.append(' '), out)
+                    case Some(v: String) => Attribute.htmlNoValidate(key(), v, accum.append(' '), out)
+                    case _ => Attribute.htmlNoValidate(key(), EmptyString, accum.append(' '), out)
+                }
+            }
+        }
+    }
+
     public override func toString(): String {
-        // TODO
-        return ""
+        return html()
+    }
+
+    /*
+     * Checks if these attributes are equal to another set of attributes, by comparing the two sets. Note that the order
+     * of the attributes does not impact this equality (as per the Map interface equals()).
+     *
+     * @param o attributes to compare with
+     * @return if both sets of attributes have the same content
+     */
+    public func equals(o: ?Attributes): Bool {
+        return match (o) {
+            case None => false
+            case Some(v) => this == v
+        }
     }
 
     /*
@@ -185,5 +524,126 @@ public class Attributes <: Hashable & Equatable<Attributes> & ToString {
             }
         }
         return true
+    }
+
+    public func clone(): Attributes {
+        var clone: Attributes = Attributes()
+        clone.length = length
+        clone.keys = keys
+        clone.vals = vals
+        return clone
+    }
+
+    /*
+     * Internal method. Lowercases all keys.
+     */
+    func normalize(): Unit {
+        for (i in 0..length) {
+            keys[i] = Normalizer.lowerCase(keys[i])
+        }
+    }
+
+    static func dataKey(key: String): String {
+        return dataPrefix + key
+    }
+
+    /*
+     * add a backslash to the key
+     *
+     * @param key key to be added
+     * @return return value after adding
+     */
+    public static func internalKey(key: String): String {
+        return InternalPrefix.toString() + key
+    }
+
+    func isInternalKey(key: String): Bool {
+        return key.size > 1 && key.charAt(0) == InternalPrefix
+    }
+
+    func clear() {
+        for (i in 0..length) {
+            if (!this.isInternalKey(keys[i])) {
+                remove(i)
+            }
+        }
+    }
+}
+
+public class AttributesIterator <: Iterator<Attribute> {
+    var i: Int64 = 0
+    var keys: Array<String>
+    var vals: Array<?Any>
+    var attrs: Attributes
+    var length: Int64
+
+    init(keys: Array<String>, vals: Array<?Any>, attrs: Attributes, length: Int64) {
+        this.keys = keys
+        this.vals = vals
+        this.attrs = attrs
+        this.length = length
+    }
+
+    private func hasNext(): Bool {
+        while (i < length) {
+            if (attrs.isInternalKey(keys[i])) {
+                i++
+            } else {
+                break
+            }
+        }
+        return i < length
+    }
+
+    public override func iterator(): Iterator<Attribute> {
+        return this
+    }
+
+    public override func next(): Option<Attribute> {
+        if (!hasNext()) {
+            return None
+        }
+        var attr: Attribute = match (vals[i]) {
+            case Some(v: String) => Attribute(keys[i], v, attrs)
+            case _ => Attribute(keys[i], None, attrs)
+        }
+        i++
+        return attr
+    }
+}
+
+class Dataset {
+    private var attributes: Attributes
+    var map: HashMap<String, ?String> = HashMap<String, ?String>()
+
+    init(attributes: Attributes) {
+        this.attributes = attributes
+        for (key in attributes.keys) {
+            if (key.startsWith(Attributes.dataPrefix)) {
+                var dataKey: String = key
+                var oldValue: ?String
+                if (attributes.hasKey(dataKey)) {
+                    oldValue = attributes.get(dataKey)
+                } else {
+                    oldValue = None
+                }
+                map.put(dataKey.substring(Attributes.dataPrefix.size), oldValue)
+            }
+        }
+    }
+
+    public func put(key: String, value: String): ?String {
+        if (key.startsWith(Attributes.dataPrefix)) {
+            var dataKey: String = key
+            var oldValue: ?String
+            if (attributes.hasKey(dataKey)) {
+                oldValue = attributes.get(dataKey)
+            } else {
+                oldValue = None
+            }
+            attributes.put(dataKey.substring(Attributes.dataPrefix.size), value)
+            return oldValue
+        }
+        return ""
     }
 }
