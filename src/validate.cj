@@ -25,7 +25,6 @@ public class Validate {
      * @param param the name of the parameter, for presentation in the validation exception.
      */
     public static func notNullParam<T>(obj: ?T, param: String): Unit {
-        // TODO
         match (obj) {
             case None => throw ValidationException("The parameter '${param}' must not be null.")
             case Some(v) => v
