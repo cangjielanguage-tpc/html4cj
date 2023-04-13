@@ -37,10 +37,12 @@ enum Syntax <: Equatable<Syntax> {
 }
 
 public class DocumentOutputSettings {
-    // fast encoders for ascii and utf8
-    var coreCharset: CoreCharset = CoreCharset.utf
+    private var escapeModeValue: EscapeMode = EscapeMode.base
 
     private var charsetValue: String = "UTF_8"
+
+    // fast encoders for ascii and utf8
+    var coreCharset: CoreCharset = CoreCharset.utf
 
     private var prettyPrintValue: Bool = true
 
@@ -53,6 +55,27 @@ public class DocumentOutputSettings {
     private var syntaxValue: Syntax = Syntax.htmlSyntax
 
     public init() {}
+
+    /*
+     * Get the document's current HTML escape mode
+     *
+     * @return the document's current escape mode
+     */
+    public func escapeMode(): EscapeMode {
+        return escapeModeValue
+    }
+
+    /*
+     * Set the document's escape mode, which determines how characters are escaped when the output character set
+     * does not support a given character:- using either a named or a numbered escape.
+     *
+     * @param escapeMode the new escape mode to use
+     * @return the document's output settings, for chaining
+     */
+    public func escapeMode(escapeModeValue: EscapeMode): DocumentOutputSettings {
+        this.escapeModeValue = escapeModeValue
+        return this
+    }
 
     /*
      * Get the document's current output charset
@@ -182,6 +205,7 @@ public class DocumentOutputSettings {
 
         // new charset and charset encoder
         clone.charset("UTF-8")
+        clone.escapeModeValue = this.escapeModeValue
 
         // indentAmount, maxPaddingWidth, and prettyPrint are primitives so object.clone() will handle
         return clone

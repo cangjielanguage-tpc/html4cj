@@ -176,8 +176,7 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
         accum.append(key)
         if (!shouldCollapseAttributeNew(key, val, out)) {
             accum.append("=\"")
-
-            // TODO
+            Entities.escape(accum, Attributes.checkNotNull(val), out, true, false, false, false)
             accum.append('"')
         }
     }
@@ -214,8 +213,7 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
      * @return attribute
      */
     static func createFromEncoded(unencodedKey: String, encodedValue: String): Attribute {
-        // TODO
-        var value: String = ""
+        var value: String = Entities.unescape(encodedValue, true)
 
         // parent will get set when Put
         return Attribute(unencodedKey, value, None)
