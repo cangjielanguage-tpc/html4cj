@@ -73,7 +73,7 @@ func testAttributes1(): Int64 {
     attributes1.put("Tot", "a&p")
     attributes1.put("Hello", "There")
     attributes1.put("data-name", "Jsoup")
-    if (attributes1.size() != 3) {
+    if (attributes1.size != 3) {
         return 1
     }
     if (!attributes1.hasKey("Tot")) {
@@ -94,11 +94,10 @@ func testAttributes1(): Int64 {
     if (!attributes1.getIgnoreCase("hEllo").equals("There")) {
         return 1
     }
-    var dataset1: HashMap<String, ?String> = attributes1.dataset()
-    if (dataset1.size != 1) {
+    if (attributes1.dataSize != 1) {
         return 1
     }
-    if (!dataset1.get("name").getOrThrow().getOrThrow().equals("Jsoup")) {
+    if (!attributes1.getData("name").getOrThrow().equals("Jsoup")) {
         return 1
     }
     if (!attributes1.get("tot").equals("")) {
@@ -326,12 +325,12 @@ func testAttributes10(): Int64 {
     attributes10.put("Hello", "There")
     attributes10.put("hello", "There")
     attributes10.put("data-name", "Jsoup")
-    if (attributes10.size() != 5) {
+    if (attributes10.size != 5) {
         return 1
     }
     attributes10.remove("Tot")
     attributes10.remove("Hello")
-    if (attributes10.size() != 3) {
+    if (attributes10.size != 3) {
         return 1
     }
     if (!attributes10.hasKey("tot")) {
@@ -397,14 +396,14 @@ func testAttributes13(): Int64 {
     var attributes13: Attributes = Attributes()
     attributes13.put("One", "One")
     attributes13.put("Two", "Two")
-    if (attributes13.size() != 2) {
+    if (attributes13.size != 2) {
         return 1
     }
     attributes13.put(Attributes.internalKey("baseUri"), "example.com")
     attributes13.put(Attributes.internalKey("another"), "example.com")
     attributes13.put(Attributes.internalKey("last"), "example.com")
     attributes13.remove(Attributes.internalKey("last"))
-    if (attributes13.size() != 4) {
+    if (attributes13.size != 4) {
         return 1
     }
     if (attributes13.asList().size != 2) {
@@ -519,7 +518,7 @@ func testAttributes19(): Int64 {
     // 19
     var attributes19: Attributes = Attributes().add("Key1", "Val1").add("Key2", "Val2").add("Key3", None)
     var attributes19_1: Attributes = attributes19.clone()
-    if (attributes19_1.size() != 3) {
+    if (attributes19_1.size != 3) {
         return 1
     }
     if (!attributes19_1.get("Key2").equals("Val2")) {
@@ -529,10 +528,10 @@ func testAttributes19(): Int64 {
         return 1
     }
     attributes19_1.add("Key4", "Val4")
-    if (attributes19_1.size() != 4) {
+    if (attributes19_1.size != 4) {
         return 1
     }
-    if (attributes19.size() != 3) {
+    if (attributes19.size != 3) {
         return 1
     }
     if (attributes19_1.equals(attributes19)) {

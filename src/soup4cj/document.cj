@@ -1,6 +1,6 @@
 package soup4cj
 
-enum QuirksMode <: Equatable<QuirksMode> {
+public enum QuirksMode <: Equatable<QuirksMode> {
     | noQuirks
     | quirks
     | limitedQuirks
@@ -19,7 +19,7 @@ enum QuirksMode <: Equatable<QuirksMode> {
     }
 }
 
-enum Syntax <: Equatable<Syntax> {
+public enum Syntax <: Equatable<Syntax> {
     | htmlSyntax
     | xmlSyntax
 
@@ -82,19 +82,33 @@ public class DocumentOutputSettings {
      *
      * @return the document's current charset.
      */
-    func charset(): String {
-        return "UTF-8"
+    public func charset(): String {
+        return charsetValue
     }
 
     /*
      * Update the document's output charset.
+     * just utf8 ascii
      *
      * @param charset the new charset (by name) to use.
      * @return the document's output settings, for chaining
      */
     public func charset(coreCharset: String): DocumentOutputSettings {
-        this.charsetValue = "UTF-8"
+        this.coreCharset = CoreCharset.byName(coreCharset)
+        this.charsetValue = match (coreCharset.toAsciiUpper()) {
+            case "UTF-8" => "UTF-8"
+            case "ASCII" => "ASCII"
+            case _ => "UTF-8"
+        }
         return this
+    }
+
+    public func canEncode(c: Char): Bool {
+        return match (charsetValue) {
+            case "UTF-8" => true
+            case "ASCII" => c.hashCode() < 0x80
+            case _ => false
+        }
     }
 
     /*
@@ -102,7 +116,7 @@ public class DocumentOutputSettings {
      *
      * @return current syntax
      */
-    func syntax(): Syntax {
+    public func syntax(): Syntax {
         return syntaxValue
     }
 
@@ -112,7 +126,7 @@ public class DocumentOutputSettings {
      * @param syntax serialization syntax
      * @return the document's output settings, for chaining
      */
-    func syntax(syntaxValue: Syntax): DocumentOutputSettings {
+    public func syntax(syntaxValue: Syntax): DocumentOutputSettings {
         this.syntaxValue = syntaxValue
         return this
     }
@@ -143,7 +157,7 @@ public class DocumentOutputSettings {
      *
      * @return if outline mode is enabled.
      */
-    func outline(): Bool {
+    public func outline(): Bool {
         return outlineValue
     }
 
@@ -153,7 +167,7 @@ public class DocumentOutputSettings {
      * @param outlineMode new outline setting
      * @return this, for chaining
      */
-    func outline(outlineMode: Bool): DocumentOutputSettings {
+    public func outline(outlineMode: Bool): DocumentOutputSettings {
         outlineValue = outlineMode
         return this
     }
@@ -163,7 +177,7 @@ public class DocumentOutputSettings {
      *
      * @return the current indent amount
      */
-    func indentAmount(): Int64 {
+    public func indentAmount(): Int64 {
         return indentAmountValue
     }
 
@@ -173,7 +187,7 @@ public class DocumentOutputSettings {
      * @param indentAmount number of spaces to use for indenting each level.
      * @return this, for chaining
      */
-    func indentAmount(indentAmount: Int64): DocumentOutputSettings {
+    public func indentAmount(indentAmount: Int64): DocumentOutputSettings {
         Validate.isTrue(indentAmount >= 0)
         this.indentAmountValue = indentAmount
         return this
@@ -184,7 +198,7 @@ public class DocumentOutputSettings {
      *
      * @return the current indent amount
      */
-    func maxPaddingWidth(): Int64 {
+    public func maxPaddingWidth(): Int64 {
         return maxPaddingWidthValue
     }
 
@@ -194,18 +208,24 @@ public class DocumentOutputSettings {
      * @param maxPaddingWidth number of spaces to use for indenting each level of nested nodes.
      * @return this, for chaining
      */
-    func maxPaddingWidth(maxPaddingWidthValue: Int64): DocumentOutputSettings {
+    public func maxPaddingWidth(maxPaddingWidthValue: Int64): DocumentOutputSettings {
         Validate.isTrue(maxPaddingWidthValue >= -1)
         this.maxPaddingWidthValue = maxPaddingWidthValue
         return this
     }
 
-    func clone(): DocumentOutputSettings {
+    public func clone(): DocumentOutputSettings {
         var clone: DocumentOutputSettings = DocumentOutputSettings()
 
         // new charset and charset encoder
         clone.charset("UTF-8")
         clone.escapeModeValue = this.escapeModeValue
+        clone.coreCharset = this.coreCharset
+        clone.prettyPrintValue = this.prettyPrintValue
+        clone.outlineValue = this.outlineValue
+        clone.indentAmountValue = this.indentAmountValue
+        clone.maxPaddingWidthValue = this.maxPaddingWidthValue
+        clone.syntaxValue = this.syntaxValue
 
         // indentAmount, maxPaddingWidth, and prettyPrint are primitives so object.clone() will handle
         return clone

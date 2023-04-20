@@ -51,7 +51,7 @@ public class Entities {
      * @param name entity (e.g. "lt" or "amp")
      * @return the string value of the character(s) represented by this entity, or "" if not defined
      */
-    static func getByName(name: String): String {
+    public static func getByName(name: String): String {
         var val: ?String = multipoints.get(name)
         if (val != None) {
             return val()
@@ -118,9 +118,9 @@ public class Entities {
         // let coreCharset: CoreCharset = out.coreCharset // init in out.prepareEncoder()
         let length: Int64 = string.size
 
-        var codePoint: Int64 = 0
         var skipped: Bool = false
         for (c in string) {
+            var codePoint: Int64 = c.hashCode()
             if (normaliseWhite) {
                 if (StringUtil.isWhitespace(c)) {
                     if (stripLeadingWhite && !reachedNonWhite) {
@@ -177,7 +177,7 @@ public class Entities {
                     }
                 case '\u{9}' | '\u{a}' | '\u{d}' => accum.append(c)
                 case _ =>
-                    if (c < '\u{20}') {
+                    if (c < '\u{20}' || !canEncode(out.coreCharset, c, None)) {
                         appendEncoded(accum, escapeMode, codePoint)
                     } else {
                         accum.append(c)
@@ -202,7 +202,7 @@ public class Entities {
      * @param string the HTML string to un-escape
      * @return the unescaped string
      */
-    static func unescape(string: String): String {
+    public static func unescape(string: String): String {
         return unescape(string, false)
     }
 
@@ -218,11 +218,11 @@ public class Entities {
         return ""
     }
 
-    private static func canEncode(charset: CoreCharset, c: Char, fallback: Any): Bool {
-        match (charset) {
-            case ascii => return c < '\u{80}'
-            case utf => return true
-            case _ => return true
+    private static func canEncode(charset: CoreCharset, c: Char, fallback: ?Any): Bool {
+        return match (charset) {
+            case ascii => c < '\u{80}'
+            case utf => true
+            case _ => false
         }
     }
 
@@ -332,16 +332,17 @@ public enum EscapeMode <: Equatable<EscapeMode> {
     }
 }
 
-enum CoreCharset {
+public enum CoreCharset {
     | ascii
     | utf
     | fallback
 
     static func byName(name: String): CoreCharset {
-        if (name.equals("US-ASCII")) {
+        let upname = name.toAsciiUpper()
+        if (upname.toAsciiUpper().contains("ASCII")) {
             return CoreCharset.ascii
         }
-        if (name.startsWith("UTF-")) {
+        if (upname.startsWith("UTF-")) {
             // covers UTF-8, UTF-16, et al
             return CoreCharset.utf
         }
