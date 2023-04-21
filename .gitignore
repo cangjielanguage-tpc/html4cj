@@ -14,3 +14,8 @@ log/
 report/
 tmp/
 temp_ci_lib/
+*.bc
+test/LLT/*.cj.macrocall
+test/LLT/*/*.cj.macrocall
+src/soup4cj/*_test.cj
+src/soup4cj/*_test.cjt
