@@ -70,7 +70,7 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
      * @param parent the containing Attributes (this Attribute is not automatically added to said Attributes)
      */
     init(key: String, val: ?String, parent: ?Attributes) {
-        var keyTrim: String = key.trim()
+        var keyTrim: String = key.strip()
 
         // trimming could potentially make empty, so validate here
         Validate.notEmpty(keyTrim)
@@ -94,7 +94,7 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
      * @param key the new key; must not be null
      */
     public func setKey(key: String): Unit {
-        var keyTrim: String = key.trim()
+        var keyTrim: String = key.strip()
 
         // trimming could potentially make empty, so validate here
         Validate.notEmpty(keyTrim)
@@ -183,15 +183,16 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
 
     static func getValidKey(key: String, syntaxEnum: Syntax): ?String {
         // we consider HTML attributes to always be valid. XML checks key validity
-        if (syntaxEnum == Syntax.xmlSyntax && !xmlKeyValid.matches(key).isNone()) {
-            var keyNew = xmlKeyReplace.matcher(key).replaceAll("")
+        var keyNew = key.replace("\u{0}", "") // cangjie regex don't let \u{0} input
+        if (syntaxEnum == Syntax.xmlSyntax && xmlKeyValid.matches(keyNew).isNone()) {
+            keyNew = xmlKeyReplace.matcher(keyNew).replaceAll("")
             var matchDataNew: Option<MatchData> = xmlKeyValid.matches(keyNew)
             match (matchDataNew) {
                 case None => return None
                 case Some(v) => return keyNew
             }
-        } else if (syntaxEnum == Syntax.htmlSyntax && !htmlKeyValid.matches(key).isNone()) {
-            var keyNew = htmlKeyReplace.matcher(key).replaceAll("")
+        } else if (syntaxEnum == Syntax.htmlSyntax && htmlKeyValid.matches(keyNew).isNone()) {
+            keyNew = htmlKeyReplace.matcher(keyNew).replaceAll("")
             var matchDataNew: Option<MatchData> = htmlKeyValid.matches(keyNew)
             match (matchDataNew) {
                 case None => return None
@@ -203,28 +204,6 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
 
     public override func toString(): String {
         return html()
-    }
-
-    /*
-     * Create a new Attribute from an unencoded key and a HTML attribute encoded value.
-     *
-     * @param unencodedKey assumes the key is not encoded, as can be only run of simple \w chars.
-     * @param encodedValue HTML attribute encoded value
-     * @return attribute
-     */
-    static func createFromEncoded(unencodedKey: String, encodedValue: String): Attribute {
-        var value: String = Entities.unescape(encodedValue, true)
-
-        // parent will get set when Put
-        return Attribute(unencodedKey, value, None)
-    }
-
-    protected func isDataAttribute(): Bool {
-        return isDataAttribute(key)
-    }
-
-    protected func isDataAttribute(key: String): Bool {
-        return key.startsWith(Attributes.dataPrefix) && key.size > Attributes.dataPrefix.size
     }
 
     /*
@@ -276,9 +255,11 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
         }
     }
 
-    func clone(): Attribute {
-        var attribute: Attribute = Attribute(this.key, this.valValue, this.parent)
-        return attribute
+    public func clone(): Attribute {
+        return match (this.parent) {
+            case None => Attribute(this.key, this.valValue, None)
+            case Some(v) => Attribute(this.key, this.valValue, v.clone())
+        }
     }
 
     public operator func !=(that: Attribute): Bool {

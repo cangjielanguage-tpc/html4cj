@@ -37,7 +37,7 @@ public class Validate {
      * @param obj the parameter to test
      * @param param the name of the parameter, for presentation in the validation exception.
      */
-    static func notNull<T>(obj: ?T, msg: String): Unit {
+    public static func notNull<T>(obj: ?T, msg: String): Unit {
         match (obj) {
             case None => throw ValidationException(msg)
             case Some(v) => v
@@ -50,7 +50,7 @@ public class Validate {
      * @param obj nullable object to case to not-null
      * @return the object, or throws an exception if it is null
      */
-    static func ensureNotNull<T>(obj: ?T): T {
+    public static func ensureNotNull<T>(obj: ?T): T {
         match (obj) {
             case None => throw ValidationException("Object must not be null")
             case Some(v) => return v
@@ -65,7 +65,7 @@ public class Validate {
      * @param args the arguments to the msg
      * @return the object, or throws an exception if it is null
      */
-    static func ensureNotNull<T>(obj: ?T, msg: String): T {
+    public static func ensureNotNull<T>(obj: ?T, msg: String): T {
         match (obj) {
             case None => throw ValidationException(msg)
             case Some(v) => return v
@@ -77,7 +77,7 @@ public class Validate {
      *
      * @param valBool object to test
      */
-    static func isTrue(valBool: Bool): Unit {
+    public static func isTrue(valBool: Bool): Unit {
         if (!valBool) {
             throw ValidationException("Must be true")
         }
@@ -89,7 +89,7 @@ public class Validate {
      * @param valBool object to test
      * @param msg message to include in the Exception if validation fails
      */
-    static func isTrue(valBool: Bool, msg: String): Unit {
+    public static func isTrue(valBool: Bool, msg: String): Unit {
         if (!valBool) {
             throw ValidationException(msg)
         }
@@ -100,7 +100,7 @@ public class Validate {
      *
      * @param valBool object to test
      */
-    static func isFalse(valBool: Bool): Unit {
+    public static func isFalse(valBool: Bool): Unit {
         if (valBool) {
             throw ValidationException("Must be false")
         }
@@ -112,7 +112,7 @@ public class Validate {
      * @param valBool object to test
      * @param msg message to include in the Exception if validation fails
      */
-    static func isFalse(valBool: Bool, msg: String): Unit {
+    public static func isFalse(valBool: Bool, msg: String): Unit {
         if (valBool) {
             throw ValidationException(msg)
         }
@@ -123,7 +123,7 @@ public class Validate {
      *
      * @param objects the array to test
      */
-    static func noNullElements(objects: Array<?Object>): Unit {
+    public static func noNullElements(objects: Array<?Object>): Unit {
         noNullElements(objects, "Array must not contain any null objects")
     }
 
@@ -133,7 +133,7 @@ public class Validate {
      * @param objects the array to test
      * @param msg message to include in the Exception if validation fails
      */
-    static func noNullElements(objects: Array<?Object>, msg: String): Unit {
+    public static func noNullElements(objects: Array<?Object>, msg: String): Unit {
         for (obj in objects) {
             match (obj) {
                 case None => throw ValidationException(msg)
@@ -147,7 +147,7 @@ public class Validate {
      *
      * @param string the string to test
      */
-    static func notEmpty(string: ?String): Unit {
+    public static func notEmpty(string: ?String): Unit {
         match (string) {
             case None => throw ValidationException("Object must not be null")
             case Some(v) =>
@@ -163,7 +163,7 @@ public class Validate {
      * @param string the string to test
      * @param param the name of the parameter, for presentation in the validation exception.
      */
-    static func notEmptyParam(string: ?String, param: String): Unit {
+    public static func notEmptyParam(string: ?String, param: String): Unit {
         match (string) {
             case None => throw ValidationException("The '${param}' parameter must not be empty.")
             case Some(v) =>
@@ -179,7 +179,7 @@ public class Validate {
      * @param string the string to test
      * @param msg message to include in the Exception if validation fails
      */
-    static func notEmpty(string: ?String, msg: String): Unit {
+    public static func notEmpty(string: ?String, msg: String): Unit {
         match (string) {
             case None => throw ValidationException(msg)
             case Some(v) =>
@@ -194,7 +194,7 @@ public class Validate {
      *
      * @param msg message to think about
      */
-    static func wtf(msg: String): Unit {
+    public static func wtf(msg: String): Unit {
         throw Exception("IllegalStateException : ${msg}")
     }
 
@@ -203,7 +203,7 @@ public class Validate {
      *
      * @param msg message to output.
      */
-    static func fail(msg: String): Unit {
+    public static func fail(msg: String): Unit {
         throw ValidationException(msg)
     }
 }

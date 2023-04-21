@@ -64,7 +64,7 @@ public class StringUtil {
      * @param sep string to place between strings
      * @return joined string
      */
-    static func join(strings: Iterator<String>, sep: String): String {
+    public static func join(strings: Iterator<String>, sep: String): String {
         var start: ?String = strings.next()
         if (start == None) {
             return ""
@@ -95,7 +95,7 @@ public class StringUtil {
      * @return joined string
      */
     public static func join(strings: Array<String>, sep: String): String {
-        return join(strings, sep)
+        return join(strings.iterator(), sep)
     }
 
     /*
@@ -157,7 +157,7 @@ public class StringUtil {
      * @param string string to test
      * @return if its first character is a newline
      */
-    static func startsWithNewline(string: String): Bool {
+    public static func startsWithNewline(string: String): Bool {
         if (string.size == 0) {
             return false
         }
@@ -202,12 +202,12 @@ public class StringUtil {
      * @param c code point to test
      * @return true if code point is whitespace, false otherwise
      */
-    static func isActuallyWhitespace(c: Char): Bool {
+    public static func isActuallyWhitespace(c: Char): Bool {
         return c == ' ' || c == '\t' || c == '\n' || c == '\f' || c == '\r' || c == '\u{A0}'
         // 160 is &nbsp; (non-breaking space). Not in the spec but expected.
     }
 
-    static func isInvisibleChar(c: Char): Bool {
+    public static func isInvisibleChar(c: Char): Bool {
         // zero width sp, soft hyphen
         return c == '\u{200B}' || c == '\u{AD}'
         // previously also included zw non join, zw join - but removing those breaks semantic meaning of text
@@ -232,7 +232,7 @@ public class StringUtil {
      * @param string string to normalize whitespace within
      * @param stripLeading set to true if you wish to remove any leading whitespace
      */
-    static func appendNormalisedWhitespace(accum: StringBuilder, string: String, stripLeading: Bool): Unit {
+    public static func appendNormalisedWhitespace(accum: StringBuilder, string: String, stripLeading: Bool): Unit {
         var lastWasWhite: Bool = false
         var reachedNonWhite: Bool = false
         var chars: Array<Char> = string.toArray()
@@ -251,17 +251,7 @@ public class StringUtil {
         }
     }
 
-    static func inFunc(needle: String, haystack: Array<String>): Bool {
-        var len: Int64 = haystack.size
-        for (i in 0..len) {
-            if (haystack[i].equals(needle)) {
-                return true
-            }
-        }
-        return false
-    }
-
-    static func inSorted(needle: String, haystack: Array<String>): Bool {
+    public static func inSorted(needle: String, haystack: Array<String>): Bool {
         for (i in 0..haystack.size) {
             if (haystack[i].equals(needle)) {
                 return true
@@ -287,16 +277,12 @@ public class StringUtil {
         return true
     }
 
-    private static func stripControlChars(input: String): String {
-        return controlChars.matcher(input).replaceAll("")
-    }
-
     /*
      * Maintains cached StringBuilders in a flyweight pattern, to minimize new StringBuilder GCs. The StringBuilder is prevented from growing too large.
      *
      * @return an empty StringBuilder
      */
-    static func borrowBuilder(): StringBuilder {
+    public static func borrowBuilder(): StringBuilder {
         synchronized(mtx) {
             if (sbLinkedList.isEmpty()) {
                 return StringBuilder()
@@ -313,7 +299,7 @@ public class StringUtil {
      * @param sb the StringBuilder to release.
      * @return the string value of the released String Builder (as an incentive to release it!).
      */
-    static func releaseBuilder(stringBuilder: StringBuilder): String {
+    public static func releaseBuilder(stringBuilder: StringBuilder): String {
         var string: String = stringBuilder.toString()
         stringBuilder.clear()
         synchronized(mtx) {
@@ -358,16 +344,6 @@ class StringJoiner {
         }
         sb().append(stringy)
         first = false
-        return this
-    }
-
-    /*
-     * Append content to the current item; not separated
-     */
-    func append(stringy: String): StringJoiner {
-        // don't reuse
-        Validate.notNull(sb)
-        sb().append(stringy)
         return this
     }
 

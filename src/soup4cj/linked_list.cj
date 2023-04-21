@@ -7,7 +7,7 @@ class LinkedListNode<T> {
     LinkedListNode(var prev!: ?LinkedListNode<T>, var value!: T, var next!: ?LinkedListNode<T>) {}
 }
 
-class LinkedList<T> <: Collection<T> {
+public class LinkedList<T> <: Collection<T> {
     private var mySize: Int64 = 0
 
     private var first: ?LinkedListNode<T> = None
@@ -71,6 +71,14 @@ class LinkedList<T> <: Collection<T> {
                 return oldValue
             case _ => throw IndexOutOfBoundsException()
         }
+    }
+
+    public func prepend(element: T): Unit {
+        this.linkFirst(element)
+    }
+
+    public func append(element: T): Unit {
+        this.linkLast(element)
     }
 
     public func appendAll(elements: Collection<T>): Unit {

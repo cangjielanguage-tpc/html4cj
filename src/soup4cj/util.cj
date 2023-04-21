@@ -25,6 +25,13 @@ extend Option<T> {
             case _ => false
         }
     }
+
+    func instanceget<R>(): R where R <: T {
+        match (this) {
+            case Some(v: R) => v
+            case _ => throw NoneValueException()
+        }
+    }
 }
 
 extend Object {
@@ -78,7 +85,17 @@ extend Option<T> where T <: Equatable<T> {
 
 extend String {
     func equalsIgnoreCase(other: String) {
-        this.toLower() == other.toLower()
+        this.toAsciiLower() == other.toAsciiLower()
+    }
+    func strip(): String {
+        var (left, right) = (0, this.size - 1)
+        while (left <= right && this[left] <= ' ') {
+            left++
+        }
+        while (left <= right && this[right] <= ' ') {
+            right--
+        }
+        return this[left..=right]
     }
 }
 
@@ -116,30 +133,4 @@ func binarySearch<T>(arr: Array<T>, key: T): Int64 where T <: Comparable<T> {
 
     // key not found.
     return -(low + 1)
-}
-
-extend Int64 {
-    operator func **(n: Int64): Int64 {
-        var r = 1
-        for (i in 0..n) {
-            r *= this
-        }
-        r
-    }
-}
-
-func parseRadix36(s: String) {
-    var z = 0
-    var sum = 0
-    for (i in s.size - 1..=0 : -1) {
-        let c = s[i].toUpperCase()
-        let num = if (c > '9') {
-            c.hashCode() - 0x37
-        } else {
-            c.hashCode() - 0x30
-        }
-        sum += num * (36 ** z)
-        z++
-    }
-    sum
 }

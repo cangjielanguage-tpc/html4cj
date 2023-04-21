@@ -7,7 +7,7 @@ main(): Int64 {
     attributes1.put("Tot", "a&p")
     attributes1.put("Hello", "There")
     attributes1.put("data-name", "Jsoup")
-    if (attributes1.size() == 3) {
+    if (attributes1.size == 3) {
         println("pass")
     }
 

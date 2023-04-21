@@ -31,6 +31,24 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
     // Genericish: all non-internal attribute values must be Strings and are cast on access.
     var vals: Array<?Any> = Array<?Any>(InitialCapacity, item: Option<Any>.None)
 
+    public prop let size: Int64 {
+        get() {
+            return length
+        }
+    }
+
+    public prop let dataSize: Int64 {
+        get() {
+            var len: Int64 = 0
+            for (i in 0..length) {
+                if (keys[i].startsWith(dataPrefix)) {
+                    len++
+                }
+            }
+            return len
+        }
+    }
+
     /*
      * check there's room for more
      *
@@ -51,21 +69,12 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
         if (minNewSize > newCap) {
             newCap = minNewSize
         }
-        if (newCap > keys.size) {
-            var keysNew: Array<String> = Array<String>(newCap, item: "")
-            var valsNew: Array<?Any> = Array<?Any>(newCap, item: Option<Any>.None)
-            keys.copyTo(keysNew, 0, 0, keys.size)
-            vals.copyTo(valsNew, 0, 0, keys.size)
-            keys = keysNew
-            vals = valsNew
-        } else {
-            var keysNew: Array<String> = Array<String>(keys.size, item: "")
-            var valsNew: Array<?Any> = Array<?Any>(vals.size, item: Option<Any>.None)
-            keys.copyTo(keysNew, 0, 0, keys.size)
-            vals.copyTo(valsNew, 0, 0, vals.size)
-            keys = keysNew
-            vals = valsNew
-        }
+        var keysNew: Array<String> = Array<String>(newCap, item: "")
+        var valsNew: Array<?Any> = Array<?Any>(newCap, item: Option<Any>.None)
+        keys.copyTo(keysNew, 0, 0, keys.size)
+        vals.copyTo(valsNew, 0, 0, keys.size)
+        keys = keysNew
+        vals = valsNew
     }
 
     func indexOfKey(key: String): Int64 {
@@ -235,7 +244,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
      * @param value attribute value
      * @return these attributes, for chaining
      */
-    func put(key: String, value: Bool): Attributes {
+    public func put(key: String, value: Bool): Attributes {
         if (value) {
             putIgnoreCase(key, None)
         } else {
@@ -260,17 +269,15 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
      * removes and shifts up
      */
     func remove(index: Int64): Unit {
-        Validate.isFalse(index >= length)
+        Validate.isTrue(index < length)
         var shifted: Int64 = length - index - 1
-        var keysNew: Array<String> = Array<String>(length - 1, item: "")
-        keys.copyTo(keysNew, 0, 0, index)
-        keys.copyTo(keysNew, index + 1, index, length - index - 1)
-        keys = keysNew
-        var valsNew: Array<?Any> = Array<?Any>(length - 1, item: Option<Any>.None)
-        vals.copyTo(valsNew, 0, 0, index)
-        vals.copyTo(valsNew, index + 1, index, length - index - 1)
-        vals = valsNew
+        if (shifted > 0) {
+            keys.copyTo(keys, index + 1, index, length - index - 1)
+            vals.copyTo(vals, index + 1, index, length - index - 1)
+        }
         length--
+        keys[length] = "" // release hold
+        vals[length] = None
     }
 
     /*
@@ -290,7 +297,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
      *
      * @param key attribute key to remove
      */
-    func removeIgnoreCase(key: String): Unit {
+    public func removeIgnoreCase(key: String): Unit {
         var i: Int64 = indexOfKeyIgnoreCase(key)
         if (i != NotFound) {
             remove(i)
@@ -343,25 +350,20 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
      */
     public func hasDeclaredValueForKeyIgnoreCase(key: String): Bool {
         var i: Int64 = indexOfKeyIgnoreCase(key)
-        match (vals[i]) {
-            case None => return false
-            case Some(v) => return i != NotFound
+        if (i != NotFound) {
+            match (vals[i]) {
+                case None => return false
+                case Some(v) => return true
+            }
+        } else {
+            return false
         }
-    }
-
-    /*
-     * Get the number of attributes in this set, including any jsoup internal-only attributes.
-     *
-     * @return size
-     */
-    public func size(): Int64 {
-        return length
     }
 
     /*
      * Test if this Attributes list is empty (length==0).
      */
-    func isEmpty(): Bool {
+    public func isEmpty(): Bool {
         return length == 0
     }
 
@@ -370,8 +372,8 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
      *
      * @param incoming attributes to add to these attributes.
      */
-    func addAll(incoming: Attributes): Unit {
-        if (incoming.size() == 0) {
+    public func addAll(incoming: Attributes): Unit {
+        if (incoming.size == 0) {
             return
         }
         checkCapacity(length + incoming.length)
@@ -407,8 +409,8 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
      *
      * @return map of custom data attributes.
      */
-    public func dataset(): HashMap<String, ?String> {
-        return Dataset(this).map
+    public func dataset(): Iterator<(String, ?String)> {
+        return dataIterator()
     }
 
     /*
@@ -529,8 +531,12 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
     public func clone(): Attributes {
         var clone: Attributes = Attributes()
         clone.length = length
-        clone.keys = keys
-        clone.vals = vals
+        var keysNew: Array<String> = Array<String>(length, item: "")
+        var valsNew: Array<?Any> = Array<?Any>(length, item: Option<Any>.None)
+        keys.copyTo(keysNew, 0, 0, length)
+        vals.copyTo(valsNew, 0, 0, length)
+        clone.keys = keysNew
+        clone.vals = valsNew
         return clone
     }
 
@@ -567,6 +573,49 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
                 remove(i)
             }
         }
+    }
+
+    public func dataIterator(): Iterator<(String, ?String)> {
+        return 0..length |> filter {i: Int64 => keys[i].startsWith(dataPrefix)} |>
+            map {i: Int64 => (keys[i], anyToString(vals[i]))}
+    }
+
+    func anyToString(any: ?Any): ?String {
+        return match (any) {
+            case Some(s: String) => s
+            case _ => None
+        }
+    }
+
+    public func getData(key: String): ?String {
+        if (key.isEmpty()) {
+            return None
+        }
+        var dataKeyValue: String = dataKey(key)
+        var i: Int64 = indexOfKey(dataKeyValue)
+        if (i == Attributes.NotFound) {
+            return None
+        } else {
+            return match (vals[i]) {
+                case Some(s: String) => s
+                case _ => None
+            }
+        }
+    }
+
+    public func putData(key: String, value: ?String): ?String {
+        var oldValue: ?String
+        if (hasKey(dataKey(key))) {
+            oldValue = get(dataKey(key))
+        } else {
+            oldValue = None
+        }
+        put(dataKey(key), value)
+        return oldValue
+    }
+
+    public func removeData(key: String): Unit {
+        remove(dataKey(key))
     }
 }
 
@@ -609,41 +658,5 @@ public class AttributesIterator <: Iterator<Attribute> {
         }
         i++
         return attr
-    }
-}
-
-class Dataset {
-    private var attributes: Attributes
-    var map: HashMap<String, ?String> = HashMap<String, ?String>()
-
-    init(attributes: Attributes) {
-        this.attributes = attributes
-        for (key in attributes.keys) {
-            if (key.startsWith(Attributes.dataPrefix)) {
-                var dataKey: String = key
-                var oldValue: ?String
-                if (attributes.hasKey(dataKey)) {
-                    oldValue = attributes.get(dataKey)
-                } else {
-                    oldValue = None
-                }
-                map.put(dataKey.substring(Attributes.dataPrefix.size), oldValue)
-            }
-        }
-    }
-
-    public func put(key: String, value: String): ?String {
-        if (key.startsWith(Attributes.dataPrefix)) {
-            var dataKey: String = key
-            var oldValue: ?String
-            if (attributes.hasKey(dataKey)) {
-                oldValue = attributes.get(dataKey)
-            } else {
-                oldValue = None
-            }
-            attributes.put(dataKey.substring(Attributes.dataPrefix.size), value)
-            return oldValue
-        }
-        return ""
     }
 }
