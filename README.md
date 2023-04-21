@@ -6,7 +6,7 @@
 <img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjc-v0.38.2-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjcov-74.1%25-red" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjcov-83.3%25-red" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
 
@@ -46,57 +46,6 @@
 │   └─ feature_api.md
 ├─ src
 │  └─ soup4cj
-│     ├─ attribute.cj
-│     ├─ attributes.cj
-│     ├─ c_data_node.cj
-│     ├─ change_notifying_array_list.cj
-│     ├─ character_reader.cj
-│     ├─ collector.cj
-│     ├─ combining_evaluator.cj
-│     ├─ comment.cj
-│     ├─ data_node.cj
-│     ├─ document.cj
-│     ├─ document_type.cj
-│     ├─ element.cj
-│     ├─ elements.cj
-│     ├─ entities.cj
-│     ├─ entities_data.cj
-│     ├─ evaluator.cj
-│     ├─ form_element.cj
-│     ├─ html_tree_builder.cj
-│     ├─ html_tree_builder_state.cj
-│     ├─ import.cj
-│     ├─ leaf_node.cj
-│     ├─ linked_list.cj
-│     ├─ node.cj
-│     ├─ node_filter.cj
-│     ├─ node_traversor.cj
-│     ├─ node_utils.cj
-│     ├─ node_visitor.cj
-│     ├─ normalizer.cj
-│     ├─ parse_error.cj
-│     ├─ parse_settings.cj
-│     ├─ parser.cj
-│     ├─ pseudo_text_element.cj
-│     ├─ query_parser.cj
-│     ├─ range.cj
-│     ├─ safelist.cj
-│     ├─ selector.cj
-│     ├─ soup4cj.cj
-│     ├─ soup4cj_exception.cj
-│     ├─ string_util.cj
-│     ├─ structural_evaluator.cj
-│     ├─ tag.cj
-│     ├─ text_node.cj
-│     ├─ token.cj
-│     ├─ token_queue.cj
-│     ├─ tokeniser.cj
-│     ├─ tokeniser_state.cj
-│     ├─ tree_builder.cj
-│     ├─ util.cj
-│     ├─ validate.cj
-│     ├─ xml_declaration.cj
-│     └─ xml_tree_builder.cj
 └─ test
     ├─ HLT
     ├─ htmltests
@@ -159,7 +108,7 @@ main(): Int64 {
     attributes1.put("Tot", "a&p")
     attributes1.put("Hello", "There")
     attributes1.put("data-name", "Jsoup")
-    if (attributes1.size() == 3) {
+    if (attributes1.size == 3) {
         println("pass")
     }
 
