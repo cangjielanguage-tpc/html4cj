@@ -165,7 +165,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
      *
      * @返回值 自定义数据属性的映射。
      */
-    public func dataset(): HashMap<String, ?String>
+    public func dataset(): Iterator<(String, ?String)>
 
     /*
      * 获取这些属性的HTML表示形式。
@@ -186,6 +186,43 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
 
 ### 示例
 
+#### class Attribute
+
+```cangjie
+from soup4cj import soup4cj.*
+
+main(): Int64 {
+    var attr: Attribute = Attribute("key", "value &")
+    if (attr.html().equals("key=\"value &amp;\"")) {
+        println("pass1")
+    }
+    if (attr.toString().equals(attr.html())) {
+        println("pass2")
+    }
+    if(attr.getKey().equals("key")){
+        println("pass3")
+    }
+    if(attr.getValue().equals("value &")){
+        println("pass4")
+    }
+    if(attr.hasDeclaredValue()){
+        println("pass5")
+    }
+
+    return 0
+}
+```
+
+执行结果如下：
+
+```shell
+pass1
+pass2
+pass3
+pass4
+pass5
+```
+
 #### class Attributes
 
 ```cangjie
@@ -195,13 +232,48 @@ main(): Int64 {
     var attributes1: Attributes = Attributes()
     attributes1.put("Tot", "a&p")
     attributes1.put("Hello", "There")
-    attributes1.put("data-name", "Soup4cj")
-    if (attributes1.size() == 3) {
-        println("pass")
+    attributes1.put("data-name", "Jsoup")
+    if (attributes1.size == 3) {
+        println("pass1")
+    }
+    if(attributes1.get("Tot").equals("a&p")){
+        println("pass2")
+    }
+    attributes1.remove("Tot")
+    if(attributes1.get("Tot").equals("")){
+        println("pass3")
+    }
+    if (attributes1.size == 2) {
+        println("pass4")
+    }
+    if(attributes1.get("HELLO").equals("")){
+        println("pass5")
+    }
+    if(attributes1.getIgnoreCase("HELLO").equals("There")){
+        println("pass6")
+    }
+    if(!attributes1.hasKey("HELLO")){
+        println("pass7")
+    }
+    if(attributes1.hasKeyIgnoreCase("HELLO")){
+        println("pass8")
     }
 
     return 0
 }
+```
+
+执行结果如下：
+
+```shell
+pass1
+pass2
+pass3
+pass4
+pass5
+pass6
+pass7
+pass8
 ```
 
 ## 其他
@@ -260,3 +332,32 @@ public class StringUtil {
 ```
 
 ### 示例
+
+#### class StringUtil
+
+```cangjie
+from soup4cj import soup4cj.*
+from std import collection.ArrayList
+
+main(): Int64 {
+    if (StringUtil.join(ArrayList<String>([""]), " ").equals("")) {
+        println("pass1")
+    }
+    if (StringUtil.padding(0).equals("")) {
+        println("pass2")
+    }
+    if (StringUtil.isBlank("")) {
+        println("pass3")
+    }
+
+    return 0
+}
+```
+
+执行结果如下：
+
+```shell
+pass1
+pass2
+pass3
+```
