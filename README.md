@@ -24,12 +24,6 @@
 
 - 🛠️ 安全过滤
 
-### 路线
-
-<p align="center">
-<img src="./doc/assets/milestone.png" width="100%" >
-</p>
-
 ## <img alt="" src="./doc/assets/readme-icon-framework.png" style="display: inline-block;" width=3%/> 软件架构
 
 
@@ -42,13 +36,11 @@
 ├─ module.json
 ├─ doc
 │   ├─ assets
-│   ├─ design.md
 │   └─ feature_api.md
 ├─ src
 │  └─ soup4cj
 └─ test
     ├─ HLT
-    ├─ htmltests
     └─ LLT
 ```
 
