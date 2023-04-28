@@ -44,7 +44,7 @@
     └─ LLT
 ```
 
-- `doc`  文档目录，用于存放设计、API接口等文档
+- `doc`  文档目录，用于存放API接口等文档
 - `src`  源码目录
 - `test` 测试目录
 
@@ -88,7 +88,46 @@ cpm test - V   ---> 执行 test/LLT 用例
 
 #### 属性
 
-功能示例描述:属性添加
+功能示例描述:节点属性 - 单个属性
+
+示例代码如下：
+
+```cangjie
+from soup4cj import soup4cj.*
+
+main(): Int64 {
+    var attr: Attribute = Attribute("key", "value &")
+    if (attr.html().equals("key=\"value &amp;\"")) {
+        println("pass1")
+    }
+    if (attr.toString().equals(attr.html())) {
+        println("pass2")
+    }
+    if(attr.getKey().equals("key")){
+        println("pass3")
+    }
+    if(attr.getValue().equals("value &")){
+        println("pass4")
+    }
+    if(attr.hasDeclaredValue()){
+        println("pass5")
+    }
+
+    return 0
+}
+```
+
+执行结果如下：
+
+```shell
+pass1
+pass2
+pass3
+pass4
+pass5
+```
+
+功能示例描述:节点属性 - 属性列表
 
 示例代码如下：
 
@@ -101,7 +140,29 @@ main(): Int64 {
     attributes1.put("Hello", "There")
     attributes1.put("data-name", "Jsoup")
     if (attributes1.size == 3) {
-        println("pass")
+        println("pass1")
+    }
+    if(attributes1.get("Tot").equals("a&p")){
+        println("pass2")
+    }
+    attributes1.remove("Tot")
+    if(attributes1.get("Tot").equals("")){
+        println("pass3")
+    }
+    if (attributes1.size == 2) {
+        println("pass4")
+    }
+    if(attributes1.get("HELLO").equals("")){
+        println("pass5")
+    }
+    if(attributes1.getIgnoreCase("HELLO").equals("There")){
+        println("pass6")
+    }
+    if(!attributes1.hasKey("HELLO")){
+        println("pass7")
+    }
+    if(attributes1.hasKeyIgnoreCase("HELLO")){
+        println("pass8")
     }
 
     return 0
@@ -111,7 +172,47 @@ main(): Int64 {
 执行结果如下：
 
 ```shell
-pass
+pass1
+pass2
+pass3
+pass4
+pass5
+pass6
+pass7
+pass8
+```
+
+#### 其他
+
+功能示例描述:String工具类
+
+示例代码如下：
+
+```cangjie
+from soup4cj import soup4cj.*
+from std import collection.ArrayList
+
+main(): Int64 {
+    if (StringUtil.join(ArrayList<String>([""]), " ").equals("")) {
+        println("pass1")
+    }
+    if (StringUtil.padding(0).equals("")) {
+        println("pass2")
+    }
+    if (StringUtil.isBlank("")) {
+        println("pass3")
+    }
+
+    return 0
+}
+```
+
+执行结果如下：
+
+```shell
+pass1
+pass2
+pass3
 ```
 
 ## <img alt="" src="./doc/assets/readme-icon-contribute.png" style="display: inline-block;" width=3%/> 参与贡献
