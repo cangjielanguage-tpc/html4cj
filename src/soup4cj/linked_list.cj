@@ -7,7 +7,7 @@ class LinkedListNode<T> {
     LinkedListNode(var prev!: ?LinkedListNode<T>, var value!: T, var next!: ?LinkedListNode<T>) {}
 }
 
-public class LinkedList<T> <: Collection<T> {
+class LinkedList<T> <: Collection<T> {
     private var mySize: Int64 = 0
 
     private var first: ?LinkedListNode<T> = None

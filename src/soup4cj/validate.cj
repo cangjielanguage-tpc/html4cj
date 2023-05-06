@@ -3,7 +3,7 @@ package soup4cj
 /*
  * Validators to check that method arguments meet expectations.
  */
-public class Validate {
+class Validate {
     private Validate() {}
 
     /*
