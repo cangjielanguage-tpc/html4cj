@@ -139,6 +139,22 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
         }
     }
 
+    public func getData(key: String): ?String {
+        if (key.isEmpty()) {
+            return None
+        }
+        var dataKeyValue: String = dataKey(key)
+        var i: Int64 = indexOfKey(dataKeyValue)
+        if (i == Attributes.NotFound) {
+            return None
+        } else {
+            return match (vals[i]) {
+                case Some(s: String) => s
+                case _ => None
+            }
+        }
+    }
+
     /*
      * Get an arbitrary user data object by key.
      *
@@ -266,9 +282,44 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
     }
 
     /*
+     * Add all the attributes from the incoming set to this set.
+     *
+     * @param incoming attributes to add to these attributes.
+     */
+    public func addAll(incoming: Attributes): Unit {
+        if (incoming.size == 0) {
+            return
+        }
+        checkCapacity(length + incoming.length)
+
+        // if this set is empty, no need to check existing set, so can add() vs put()
+        var needsPut: Bool = length != 0
+
+        // (and save bashing on the indexOfKey()
+        for (attr in incoming) {
+            if (needsPut) {
+                put(attr)
+            } else {
+                add(attr.getKey(), attr.getValue())
+            }
+        }
+    }
+
+    public func putData(key: String, value: ?String): ?String {
+        var oldValue: ?String
+        if (hasKey(dataKey(key))) {
+            oldValue = get(dataKey(key))
+        } else {
+            oldValue = None
+        }
+        put(dataKey(key), value)
+        return oldValue
+    }
+
+    /*
      * removes and shifts up
      */
-    func remove(index: Int64): Unit {
+    private func remove(index: Int64): Unit {
         Validate.isTrue(index < length)
         var shifted: Int64 = length - index - 1
         if (shifted > 0) {
@@ -302,6 +353,10 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
         if (i != NotFound) {
             remove(i)
         }
+    }
+
+    public func removeData(key: String): Unit {
+        remove(dataKey(key))
     }
 
     /*
@@ -367,30 +422,6 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
         return length == 0
     }
 
-    /*
-     * Add all the attributes from the incoming set to this set.
-     *
-     * @param incoming attributes to add to these attributes.
-     */
-    public func addAll(incoming: Attributes): Unit {
-        if (incoming.size == 0) {
-            return
-        }
-        checkCapacity(length + incoming.length)
-
-        // if this set is empty, no need to check existing set, so can add() vs put()
-        var needsPut: Bool = length != 0
-
-        // (and save bashing on the indexOfKey()
-        for (attr in incoming) {
-            if (needsPut) {
-                put(attr)
-            } else {
-                add(attr.getKey(), attr.getValue())
-            }
-        }
-    }
-
     public override func iterator(): Iterator<Attribute> {
         return AttributesIterator(keys, vals, this, length)
     }
@@ -447,18 +478,26 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
         return html()
     }
 
+    public func clone(): Attributes {
+        var clone: Attributes = Attributes()
+        clone.length = length
+        var keysNew: Array<String> = Array<String>(length, item: "")
+        var valsNew: Array<?Any> = Array<?Any>(length, item: Option<Any>.None)
+        keys.copyTo(keysNew, 0, 0, length)
+        vals.copyTo(valsNew, 0, 0, length)
+        clone.keys = keysNew
+        clone.vals = valsNew
+        return clone
+    }
+
     /*
-     * Checks if these attributes are equal to another set of attributes, by comparing the two sets. Note that the order
-     * of the attributes does not impact this equality (as per the Map interface equals()).
+     * add a backslash to the key
      *
-     * @param o attributes to compare with
-     * @return if both sets of attributes have the same content
+     * @param key key to be added
+     * @return return value after adding
      */
-    public func equals(o: ?Attributes): Bool {
-        return match (o) {
-            case None => false
-            case Some(v) => this == v
-        }
+    public static func internalKey(key: String): String {
+        return InternalPrefix.toString() + key
     }
 
     /*
@@ -528,18 +567,6 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
         return true
     }
 
-    public func clone(): Attributes {
-        var clone: Attributes = Attributes()
-        clone.length = length
-        var keysNew: Array<String> = Array<String>(length, item: "")
-        var valsNew: Array<?Any> = Array<?Any>(length, item: Option<Any>.None)
-        keys.copyTo(keysNew, 0, 0, length)
-        vals.copyTo(valsNew, 0, 0, length)
-        clone.keys = keysNew
-        clone.vals = valsNew
-        return clone
-    }
-
     /*
      * Internal method. Lowercases all keys.
      */
@@ -549,18 +576,8 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
         }
     }
 
-    static func dataKey(key: String): String {
+    private static func dataKey(key: String): String {
         return dataPrefix + key
-    }
-
-    /*
-     * add a backslash to the key
-     *
-     * @param key key to be added
-     * @return return value after adding
-     */
-    public static func internalKey(key: String): String {
-        return InternalPrefix.toString() + key
     }
 
     func isInternalKey(key: String): Bool {
@@ -568,14 +585,18 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
     }
 
     func clear() {
+        var intList: ArrayList<String> = ArrayList<String>()
         for (i in 0..length) {
             if (!this.isInternalKey(keys[i])) {
-                remove(i)
+                intList.append(keys[i])
             }
+        }
+        for (i in 0..intList.size) {
+            remove(intList[i])
         }
     }
 
-    public func dataIterator(): Iterator<(String, ?String)> {
+    func dataIterator(): Iterator<(String, ?String)> {
         return 0..length |> filter {i: Int64 => keys[i].startsWith(dataPrefix)} |>
             map {i: Int64 => (keys[i], anyToString(vals[i]))}
     }
@@ -585,37 +606,6 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
             case Some(s: String) => s
             case _ => None
         }
-    }
-
-    public func getData(key: String): ?String {
-        if (key.isEmpty()) {
-            return None
-        }
-        var dataKeyValue: String = dataKey(key)
-        var i: Int64 = indexOfKey(dataKeyValue)
-        if (i == Attributes.NotFound) {
-            return None
-        } else {
-            return match (vals[i]) {
-                case Some(s: String) => s
-                case _ => None
-            }
-        }
-    }
-
-    public func putData(key: String, value: ?String): ?String {
-        var oldValue: ?String
-        if (hasKey(dataKey(key))) {
-            oldValue = get(dataKey(key))
-        } else {
-            oldValue = None
-        }
-        put(dataKey(key), value)
-        return oldValue
-    }
-
-    public func removeData(key: String): Unit {
-        remove(dataKey(key))
     }
 }
 

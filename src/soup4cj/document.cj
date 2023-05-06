@@ -1,6 +1,7 @@
 package soup4cj
 
-public enum QuirksMode <: Equatable<QuirksMode> {
+
+public enum QuirksMode <: Equatable<QuirksMode> & ToString {
     | noQuirks
     | quirks
     | limitedQuirks
@@ -17,9 +18,17 @@ public enum QuirksMode <: Equatable<QuirksMode> {
     public operator func !=(that: QuirksMode): Bool {
         return !(this == that)
     }
+
+    public override func toString(): String {
+        return match (this) {
+            case noQuirks => "noQuirks"
+            case quirks => "quirks"
+            case limitedQuirks => "limitedQuirks"
+        }
+    }
 }
 
-public enum Syntax <: Equatable<Syntax> {
+public enum Syntax <: Equatable<Syntax> & ToString {
     | htmlSyntax
     | xmlSyntax
 
@@ -34,12 +43,19 @@ public enum Syntax <: Equatable<Syntax> {
     public operator func !=(that: Syntax): Bool {
         return !(this == that)
     }
+
+    public override func toString(): String {
+        return match (this) {
+            case htmlSyntax => "htmlSyntax"
+            case xmlSyntax => "xmlSyntax"
+        }
+    }
 }
 
 public class DocumentOutputSettings {
     private var escapeModeValue: EscapeMode = EscapeMode.base
 
-    private var charsetValue: String = "UTF_8"
+    private var charsetValue: String = "UTF-8"
 
     // fast encoders for ascii and utf8
     var coreCharset: CoreCharset = CoreCharset.utf
