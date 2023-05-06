@@ -50,7 +50,7 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
     private var valValue: ?String
 
     // used to update the holding Attributes when the key / value is changed via this interface
-    public var parent: ?Attributes
+    var parent: ?Attributes
 
     /*
      * Create a new attribute from unencoded (raw) key and value.
@@ -69,7 +69,7 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
      * @param val attribute value (may be null)
      * @param parent the containing Attributes (this Attribute is not automatically added to said Attributes)
      */
-    init(key: String, val: ?String, parent: ?Attributes) {
+    public init(key: String, val: ?String, parent: ?Attributes) {
         var keyTrim: String = key.strip()
 
         // trimming could potentially make empty, so validate here
@@ -89,6 +89,15 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
     }
 
     /*
+     * Get the attribute value. Will return an empty string if the value is not set.
+     *
+     * @return the attribute value
+     */
+    public func getValue(): String {
+        return Attributes.checkNotNull(valValue)
+    }
+
+    /*
      * Set the attribute key; case is preserved.
      *
      * @param key the new key; must not be null
@@ -105,24 +114,6 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
             }
         }
         this.key = keyTrim
-    }
-
-    /*
-     * Get the attribute value. Will return an empty string if the value is not set.
-     *
-     * @return the attribute value
-     */
-    public func getValue(): String {
-        return Attributes.checkNotNull(valValue)
-    }
-
-    /*
-     * Check if this Attribute has a value. Set boolean attributes have no value.
-     *
-     * @return if this is a boolean attribute / attribute without a value
-     */
-    public func hasDeclaredValue(): Bool {
-        return valValue != None
     }
 
     /*
@@ -146,6 +137,29 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
         }
         this.valValue = val
         return Attributes.checkNotNull(oldVal)
+    }
+
+    /*
+     * Check if this Attribute has a value. Set boolean attributes have no value.
+     *
+     * @return if this is a boolean attribute / attribute without a value
+     */
+    public func hasDeclaredValue(): Bool {
+        return valValue != None
+    }
+
+    /*
+     * Checks if this attribute name is defined as a boolean attribute in HTML5
+     *
+     * @param key attribute key
+     */
+    public static func isBooleanAttribute(key: String): Bool {
+        for (i in 0..booleanAttributes.size) {
+            if (booleanAttributes[i].equals(Normalizer.lowerCase(key))) {
+                return true
+            }
+        }
+        return false
     }
 
     /*
@@ -207,6 +221,28 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
     }
 
     /*
+     * Create a new Attribute from an unencoded key and a HTML attribute encoded value.
+     *
+     * @param unencodedKey assumes the key is not encoded, as can be only run of simple \w chars.
+     * @param encodedValue HTML attribute encoded value
+     * @return attribute
+     */
+    static func createFromEncoded(unencodedKey: String, encodedValue: String): Attribute {
+        var value: String = Entities.unescape(encodedValue, true)
+
+        // parent will get set when Put
+        return Attribute(unencodedKey, value, None)
+    }
+
+    protected func isDataAttribute(): Bool {
+        return isDataAttribute(key)
+    }
+
+    protected func isDataAttribute(key: String): Bool {
+        return key.startsWith(Attributes.dataPrefix) && key.size > Attributes.dataPrefix.size
+    }
+
+    /*
      * Collapsible if it's a boolean attribute and value is empty or same as name
      *
      * @param out output settings
@@ -224,25 +260,10 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
             Attribute.isBooleanAttribute(key)))
     }
 
-    /*
-     * Checks if this attribute name is defined as a boolean attribute in HTML5
-     *
-     * @param key attribute key
-     */
-    public static func isBooleanAttribute(key: String): Bool {
-        for (i in 0..booleanAttributes.size) {
-            if (booleanAttributes[i].equals(Normalizer.lowerCase(key))) {
-                return true
-            }
-        }
-        return false
-    }
-
-    public func equals(o: ?Attribute): Bool {
-        // note parent not considered
-        return match (o) {
-            case None => false
-            case Some(v) => this == v
+    public func clone(): Attribute {
+        return match (this.parent) {
+            case None => Attribute(this.key, this.valValue, None)
+            case Some(v) => Attribute(this.key, this.valValue, v.clone())
         }
     }
 
@@ -252,13 +273,6 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
         return match (valValue) {
             case None => 31 * key.hashCode()
             case Some(v) => 31 * key.hashCode() + v.hashCode()
-        }
-    }
-
-    public func clone(): Attribute {
-        return match (this.parent) {
-            case None => Attribute(this.key, this.valValue, None)
-            case Some(v) => Attribute(this.key, this.valValue, v.clone())
         }
     }
 

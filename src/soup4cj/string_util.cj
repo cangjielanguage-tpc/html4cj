@@ -214,7 +214,7 @@ public class StringUtil {
     }
 
     /*
-     * Normalise the whitespace within this string; multiple spaces collapse to a single, and all whitespace characters
+     * Normalise the whitespace within this string; multiple spaces collapse to a single, and all whitespace characters convert to a simple space
      *
      * @param string content to normalise
      * @return normalised string
@@ -275,6 +275,74 @@ public class StringUtil {
             }
         }
         return true
+    }
+
+    /*
+     * Create a new absolute URL, from a provided existing absolute URL and a relative URL component.
+     *
+     * @param base the existing absolute base URL
+     * @param relUrl the relative URL to resolve. (If it's already absolute, it will be returned)
+     * @return the resolved absolute URL
+     */
+    static func resolve(base: URL, relUrl: URL): String {
+        var sb: StringBuilder = StringBuilder()
+        if (!relUrl.scheme.isEmpty()) {
+            if (relUrl.scheme == "http" || relUrl.scheme == "https" || relUrl.scheme == "file" || relUrl.scheme == "ftp") {
+                sb.append(relUrl.scheme)
+            } else {
+                throw UrlSyntaxException("", "")
+            }
+        } else {
+            sb.append(base.scheme)
+        }
+        sb.append("://")
+        if (!relUrl.host.isEmpty()) {
+            sb.append(relUrl.host)
+        } else {
+            sb.append(base.host)
+        }
+        var urlStr: String = URL.resolvePath(base.path, relUrl.path)
+        sb.append(urlStr)
+        if (!relUrl.rawQuery.isEmpty()) {
+            sb.append("?")
+            sb.append(relUrl.rawQuery)
+        }
+        if (!relUrl.fragment.isEmpty()) {
+            sb.append("#")
+            sb.append(relUrl.fragment)
+        }
+        return sb.toString()
+    }
+
+    /*
+     * Create a new absolute URL, from a provided existing absolute URL and a relative URL component.
+     *
+     * @param baseUrl the existing absolute base URL
+     * @param relUrl the relative URL to resolve. (If it's already absolute, it will be returned)
+     * @return an absolute URL if one was able to be generated, or the empty string if not
+     */
+    public static func resolve(baseUrl: String, relUrl: String): String {
+        var baseUrlNew: String = stripControlChars(baseUrl).replace(" ", "%20")
+        var relUrlNew: String = stripControlChars(relUrl).replace(" ", "%20")
+        try {
+            var base: URL = URL.parseRequestURI(baseUrlNew)
+            var rel: URL = URL.parse(relUrlNew)
+            return resolve(base, rel)
+        } catch (e: UrlSyntaxException) {
+            try {
+                var abs: URL = URL.parseRequestURI(relUrlNew)
+                return abs.toString()
+            } catch (e: UrlSyntaxException) {
+                match (validUriScheme.matcher(relUrlNew).find()) {
+                    case None => return ""
+                    case Some(v) => return relUrlNew
+                }
+            }
+        }
+    }
+
+    private static func stripControlChars(input: String): String {
+        return controlChars.matcher(input).replaceAll("")
     }
 
     /*

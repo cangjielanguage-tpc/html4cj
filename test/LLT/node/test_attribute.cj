@@ -116,9 +116,6 @@ func testAttribute6(): Int64 {
     if (!attr6.getValue().equals("four")) {
         return 1
     }
-    if (attr6.parent != None) {
-        return 1
-    }
     println("Pass6")
 
     return 0

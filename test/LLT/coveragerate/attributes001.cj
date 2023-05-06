@@ -12,12 +12,6 @@ main(): Int64 {
     attributes2.put("key2", "value2")
     attributes2.put("key3", "value3")
     attributes.hashCode()
-    if (!attributes.equals(attributes2)) {
-        return 1
-    }
-    if (attributes.equals(None)) {
-        return 1
-    }
     if (attributes == Attributes()) {
         return 1
     }
@@ -33,7 +27,6 @@ main(): Int64 {
     if (attributes.isEmpty()) {
         return 1
     }
-    attributes.dataIterator()
     attributes.putData("key1", "value1")
     attributes.putData("key2", "value2")
     attributes.getData("key1")

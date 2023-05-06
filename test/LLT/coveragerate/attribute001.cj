@@ -10,12 +10,6 @@ main(): Int64 {
     if (!attribute.getKey().equals("key")) {
         return 1
     }
-    if (!attribute.equals(Attribute("key", "value"))) {
-        return 1
-    }
-    if (attribute.equals(None)) {
-        return 1
-    }
     if (attribute != attribute2) {
         return 1
     }

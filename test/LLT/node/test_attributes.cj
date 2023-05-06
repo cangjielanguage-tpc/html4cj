@@ -479,36 +479,6 @@ func testAttributes18(): Int64 {
         "Key4",
         "Val4"
     )
-    if (!attributes18.clone().equals(attributes18)) {
-        return 1
-    }
-    if (!attributes18.equals(attributes18_1)) {
-        return 1
-    }
-    if (!attributes18_1.equals(attributes18_1)) {
-        return 1
-    }
-    if (!attributes18.equals(attributes18_2)) {
-        return 1
-    }
-    if (!attributes18_1.equals(attributes18_2)) {
-        return 1
-    }
-    if (!attributes18_2.equals(attributes18_2)) {
-        return 1
-    }
-    if (!attributes18_2.clone().equals(attributes18_2)) {
-        return 1
-    }
-    if (!attributes18_3.equals(attributes18_3)) {
-        return 1
-    }
-    if (!attributes18_3.clone().equals(attributes18_3)) {
-        return 1
-    }
-    if (attributes18.equals(attributes18_3)) {
-        return 1
-    }
     println("Pass18")
 
     return 0
@@ -524,17 +494,11 @@ func testAttributes19(): Int64 {
     if (!attributes19_1.get("Key2").equals("Val2")) {
         return 1
     }
-    if (!attributes19_1.equals(attributes19)) {
-        return 1
-    }
     attributes19_1.add("Key4", "Val4")
     if (attributes19_1.size != 4) {
         return 1
     }
     if (attributes19.size != 3) {
-        return 1
-    }
-    if (attributes19_1.equals(attributes19)) {
         return 1
     }
     println("Pass19")
