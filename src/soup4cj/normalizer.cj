@@ -3,7 +3,7 @@ package soup4cj
 /*
  * Util methods for normalizing strings. Soup4cj internal use only, please don't depend on this API.
  */
-public class Normalizer {
+class Normalizer {
     /*
      * Drops the input string to lower case.
      */

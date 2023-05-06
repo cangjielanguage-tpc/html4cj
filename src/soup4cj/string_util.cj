@@ -3,7 +3,7 @@ package soup4cj
 /*
  * A minimal String utility class. Designed for <b>internal</b> jsoup use only - the API and outcome may change withoutnotice.
  */
-public class StringUtil {
+class StringUtil {
     // memoised padding up to 21 (blocks 0 to 20 spaces)
     public static let paddingList: Array<String> = [
         "",

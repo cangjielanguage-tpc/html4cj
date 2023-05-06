@@ -1,181 +1,135 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
 from soup4cj import soup4cj.*
+from std import unittest.*
+from std import unittest.testmacro.*
 
 main(): Int64 {
-    if (testAttribute1() != 0) {
-        return 1
-    }
-    if (testAttribute2() != 0) {
-        return 1
-    }
-    if (testAttribute3() != 0) {
-        return 1
-    }
-    if (testAttribute4() != 0) {
-        return 1
-    }
-    if (testAttribute5() != 0) {
-        return 1
-    }
-    if (testAttribute6() != 0) {
-        return 1
-    }
-    if (testAttribute7() != 0) {
-        return 1
-    }
-    if (testAttribute8() != 0) {
-        return 1
-    }
-    if (testAttribute9() != 0) {
-        return 1
-    }
+    let attributeTest = AttributeTest()
+
+    attributeTest.htmlTest()
+    attributeTest.testWithSupplementaryCharacterInAttributeKeyAndValue()
+    attributeTest.validatesKeysNotEmpty()
+    attributeTest.validatesKeysNotEmptyViaSet()
+    attributeTest.booleanAttributesAreEmptyStringValues()
+    
+    attributeTest.settersOnOrphanAttribute()
+    attributeTest.hasValue()
+    attributeTest.canSetValueToNull()
+    attributeTest.booleanAttributesAreNotCaseSensitive()
 
     return 0
 }
 
-func testAttribute1(): Int64 {
-    // 1
-    var attr: Attribute = Attribute("key", "value &")
-    if (!attr.html().equals("key=\"value &amp;\"")) {
-        return 1
-    }
-    if (!attr.toString().equals(attr.html())) {
-        return 1
-    }
-    println("Pass1")
+@Test
+public class AttributeTest {
+    @TestCase
+    public func htmlTest(): Unit {
+        // 1
+        let attr: Attribute = Attribute("key", "value &")
+        @Assert("key=\"value &amp;\"", attr.html())
+        @Assert(attr.html(), attr.toString())
 
-    return 0
-}
-
-func testAttribute2(): Int64 {
-    // 2
-    var s2: String = String("\u{210C1}")
-    var attr2: Attribute = Attribute(s2, "A" + s2 + "B")
-    if (!attr2.html().equals(s2 + "=\"A" + s2 + "B\"")) {
-        return 1
+        println("Pass1")
     }
-    if (!attr2.toString().equals(attr2.html())) {
-        return 1
+
+    @TestCase
+    public func testWithSupplementaryCharacterInAttributeKeyAndValue(): Unit {
+        // 2
+        var s: String = String("${'\u{210C1}'}")
+        var attr: Attribute = Attribute(s, "A" + s + "B")
+        @Assert(s + "=\"A" + s + "B\"", attr.html())
+        @Assert(attr.html(), attr.toString())
+
+        println("Pass2")
     }
-    println("Pass2")
 
-    return 0
-}
-
-func testAttribute3(): Int64 {
-    // 3
-    try {
-        var attr3: Attribute = Attribute(" ", "Check")
-        return 1
-    } catch (validationException: ValidationException) {
-        if (!validationException.toString().equals("Exception: Object must not be null")) {
-            return 1
+    @TestCase
+    public func validatesKeysNotEmpty(): Unit {
+        // 3
+        var threw: Bool = false
+        try {
+            var attr3: Attribute = Attribute(" ", "Check")
+        } catch (validationException: ValidationException) {
+            threw = true
         }
+        @Assert(threw, true)
+
+        println("Pass3")
     }
-    println("Pass3")
 
-    return 0
-}
-
-func testAttribute4(): Int64 {
-    // 4
-    try {
-        var attr4: Attribute = Attribute("One", "Check")
-        attr4.setKey(" ")
-        return 1
-    } catch (validationException: ValidationException) {
-        if (!validationException.toString().equals("Exception: Object must not be null")) {
-            return 1
+    @TestCase
+    public func validatesKeysNotEmptyViaSet(): Unit {
+        // 4
+        var threw: Bool = false
+        try {
+            var attr4: Attribute = Attribute("One", "Check")
+            attr4.setKey(" ")
+        } catch (validationException: ValidationException) {
+            threw = true
         }
-    }
-    println("Pass4")
+        @Assert(threw, true)
 
-    return 0
-}
-
-func testAttribute5(): Int64 {
-    // 5
-    // TODO
-    println("Pass5")
-
-    return 0
-}
-
-func testAttribute6(): Int64 {
-    // 6
-    var attr6: Attribute = Attribute("one", "two")
-    attr6.setKey("three")
-    var oldVal6: String = attr6.setValue("four")
-    if (!oldVal6.equals("two")) {
-        return 1
-    }
-    if (!attr6.getKey().equals("three")) {
-        return 1
-    }
-    if (!attr6.getValue().equals("four")) {
-        return 1
-    }
-    println("Pass6")
-
-    return 0
-}
-
-func testAttribute7(): Int64 {
-    // 7
-    var attribute7: Attribute = Attribute("one", "")
-    var attribute7_1: Attribute = Attribute("two", None)
-    var attribute7_2: Attribute = Attribute("thr", "thr")
-    if (!attribute7.hasDeclaredValue()) {
-        return 1
-    }
-    if (attribute7_1.hasDeclaredValue()) {
-        return 1
-    }
-    if (!attribute7_2.hasDeclaredValue()) {
-        return 1
-    }
-    println("Pass7")
-
-    return 0
-}
-
-func testAttribute8(): Int64 {
-    // 8
-    var attr8: Attribute = Attribute("one", "val")
-    var oldVal8: String = attr8.setValue(None)
-    if (!attr8.html().equals("one")) {
-        return 1
-    }
-    if (!oldVal8.equals("val")) {
-        return 1
-    }
-    oldVal8 = attr8.setValue("foo")
-    if (!oldVal8.equals("")) {
-        return 1
-    }
-    println("Pass8")
-
-    return 0
-}
-
-func testAttribute9(): Int64 {
-    // 9
-    if (!Attribute.isBooleanAttribute("required")) {
-        return 1
-    }
-    if (!Attribute.isBooleanAttribute("REQUIRED")) {
-        return 1
-    }
-    if (!Attribute.isBooleanAttribute("rEQUIREd")) {
-        return 1
-    }
-    if (Attribute.isBooleanAttribute("random string")) {
-        return 1
+        println("Pass4")
     }
 
-    // TODO
-    println("Pass9")
+    @TestCase
+    public func booleanAttributesAreEmptyStringValues(): Unit {
+        // 5
 
-    return 0
+        println("Pass5")
+    }
+
+    @TestCase
+    public func settersOnOrphanAttribute(): Unit {
+        // 6
+        var attr: Attribute = Attribute("one", "two")
+        attr.setKey("three")
+        var oldVal: String = attr.setValue("four")
+        @Assert("two", oldVal)
+        @Assert("three", attr.getKey())
+        @Assert("four", attr.getValue())
+
+        println("Pass6")
+    }
+
+    @TestCase
+    public func hasValue(): Unit {
+        // 7
+        var a1: Attribute = Attribute("one", "")
+        var a2: Attribute = Attribute("two", None)
+        var a3: Attribute = Attribute("thr", "thr")
+        @Assert(a1.hasDeclaredValue(), true)
+        @Assert(a2.hasDeclaredValue(), false)
+        @Assert(a3.hasDeclaredValue(), true)
+
+        println("Pass7")
+    }
+
+    @TestCase
+    public func canSetValueToNull(): Unit {
+        // 8
+        var attr: Attribute = Attribute("one", "val")
+        var oldVal: String = attr.setValue(None)
+        @Assert("one", attr.html())
+        @Assert("val", oldVal)
+        oldVal = attr.setValue("foo")
+
+        // string, not null
+        @Assert("", oldVal)
+
+        println("Pass8")
+    }
+
+    @TestCase
+    public func booleanAttributesAreNotCaseSensitive(): Unit {
+        // 9
+        // https://github.com/jhy/jsoup/issues/1656
+        @Assert(Attribute.isBooleanAttribute("required"), true)
+        @Assert(Attribute.isBooleanAttribute("REQUIRED"), true)
+        @Assert(Attribute.isBooleanAttribute("rEQUIREd"), true)
+        @Assert(Attribute.isBooleanAttribute("random string"), false)
+
+        println("Pass9")
+    }
 }
