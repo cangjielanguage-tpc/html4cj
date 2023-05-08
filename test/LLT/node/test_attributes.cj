@@ -71,7 +71,7 @@ public class AttributesTest {
         a.put("Hello", "There")
         a.put("data-name", "Soup4cj")
         @Assert(a.hasKey("Tot"), true)
-        var iterator: AttributesIterator = (a.iterator() as AttributesIterator).getOrThrow()
+        var iterator: Iterator<Attribute> = a.iterator()
         var attr: Attribute = iterator.next().getOrThrow()
         @Assert("Tot", attr.getKey())
         attr = iterator.next().getOrThrow()
@@ -89,7 +89,7 @@ public class AttributesTest {
         a.put("Tot", "a&p")
         a.put("Hello", "There")
         @Assert(a.hasKey("Foo"), false)
-        var iterator: AttributesIterator = (a.iterator() as AttributesIterator).getOrThrow()
+        var iterator: Iterator<Attribute> = a.iterator()
         var attr: Attribute = iterator.next().getOrThrow()
         attr.setKey("Foo")
         attr = iterator.next().getOrThrow()
@@ -128,7 +128,7 @@ public class AttributesTest {
         for (atts in datas) {
             a.put(atts[0], atts[1])
         }
-        var iterator: AttributesIterator = (a.iterator() as AttributesIterator).getOrThrow()
+        var iterator: Iterator<Attribute> = a.iterator()
         var i: Int64 = 0
         for (attribute in a) {
             @Assert(datas[i][0], attribute.getKey())

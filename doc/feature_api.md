@@ -353,26 +353,6 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
 }
 ```
 
-#### class AttributesIterator
-
-```cangjie
-public class AttributesIterator <: Iterator<Attribute> {  
-    /*
-    * 返回当前对象的迭代器
-    *
-    * @返回值 前对象的迭代器
-    */
-    public override func iterator(): Iterator<Attribute>
-
-    /*
-    * 如果有数据返回下一条数据，没有数据返回None
-    *
-    * @返回值 返回下一条数据
-    */
-    public override func next(): Option<Attribute>
-}
-```
-
 ### 示例
 
 #### class Attribute

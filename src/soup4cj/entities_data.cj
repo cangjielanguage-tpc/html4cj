@@ -3,7 +3,7 @@ package soup4cj
 /*
  * Holds packed data that represents Entity name=value pairs. Parsed by Entities, created by BuildEntities.
  */
-public class EntitiesData {
+class EntitiesData {
     public static let xmlPoints: String = "amp=12;1&gt=1q;3&lt=1o;2&quot=y;0&"
 
     public static let basePoints: String =
