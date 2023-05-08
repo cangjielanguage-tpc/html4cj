@@ -6,7 +6,7 @@
 <img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjc-v0.38.2-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjcov-83.3%25-red" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjcov-82.5%25-red" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
 
@@ -180,39 +180,6 @@ pass5
 pass6
 pass7
 pass8
-```
-
-#### 其他
-
-功能示例描述:String工具类
-
-示例代码如下：
-
-```cangjie
-from soup4cj import soup4cj.*
-from std import collection.ArrayList
-
-main(): Int64 {
-    if (StringUtil.join(ArrayList<String>([""]), " ").equals("")) {
-        println("pass1")
-    }
-    if (StringUtil.padding(0).equals("")) {
-        println("pass2")
-    }
-    if (StringUtil.isBlank("")) {
-        println("pass3")
-    }
-
-    return 0
-}
-```
-
-执行结果如下：
-
-```shell
-pass1
-pass2
-pass3
 ```
 
 ## <img alt="" src="./doc/assets/readme-icon-contribute.png" style="display: inline-block;" width=3%/> 参与贡献
