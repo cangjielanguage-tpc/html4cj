@@ -609,7 +609,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
     }
 }
 
-public class AttributesIterator <: Iterator<Attribute> {
+class AttributesIterator <: Iterator<Attribute> {
     var i: Int64 = 0
     var keys: Array<String>
     var vals: Array<?Any>
