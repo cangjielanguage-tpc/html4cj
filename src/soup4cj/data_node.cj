@@ -1,0 +1,51 @@
+package soup4cj
+
+/*
+ * A data node, for contents of style, script tags etc, where contents should not show in text().
+ */
+public class DataNode <: LeafNode {
+    /*
+     * Create a new DataNode.
+     *
+     * @param data data contents
+     */
+    public init(data: String) {
+        super(data)
+    }
+
+    public override func nodeName(): String {
+        return "#data"
+    }
+
+    /*
+     * Get the data contents of this node. Will be unescaped and with original new lines, space etc.
+     *
+     * @return data
+     */
+    public func getWholeData(): String {
+        return coreValue()
+    }
+
+    /*
+     * Set the data contents of this node.
+     *
+     * @param data unencoded data
+     * @return this node, for chaining
+     */
+    public func setWholeData(data: String): DataNode {
+        coreValue(data)
+        return this
+    }
+
+    protected override func outerHtmlHead(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {
+        // data is not escaped in return from data nodes, so " in script, style is plain
+        accum.append(getWholeData())
+    }
+
+    protected override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {}
+
+    public override func toString(): String {
+        // TODO
+        return ""
+    }
+}
