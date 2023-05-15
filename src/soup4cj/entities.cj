@@ -3,12 +3,12 @@ package soup4cj
 /*
  * HTML entities, and escape routines. Source: HTML named character references.
  */
-public class Entities {
-    public static let empty: Int64 = -1
+class Entities {
+    static let empty: Int64 = -1
 
-    public static let emptyName: String = ""
+    static let emptyName: String = ""
 
-    public static let codepointRadix: Int64 = 36
+    static let codepointRadix: Int64 = 36
 
     private static let codeDelims: Array<Char> = [',', ';']
 
@@ -31,7 +31,7 @@ public class Entities {
      * @param name the possible entity name (e.g. "lt" or "amp")
      * @return true if a known named entity
      */
-    static func isNamedEntity(name: String): Bool {
+    public static func isNamedEntity(name: String): Bool {
         return EscapeMode.extended.codepointForName(name) != empty
     }
 
@@ -41,7 +41,7 @@ public class Entities {
      * @param name the possible entity name (e.g. "lt" or "amp")
      * @return true if a known named entity in the base set
      */
-    static func isBaseNamedEntity(name: String): Bool {
+    public static func isBaseNamedEntity(name: String): Bool {
         return EscapeMode.base.codepointForName(name) != empty
     }
 
@@ -97,7 +97,7 @@ public class Entities {
      * @param string the un-escaped string to escape
      * @return the escaped string
      */
-    static func escape(string: String): String {
+    public static func escape(string: String): String {
         return escape(string, defaultOutput)
     }
 
@@ -239,7 +239,7 @@ public class Entities {
     }
 }
 
-public enum EscapeMode <: Equatable<EscapeMode> {
+public enum EscapeMode <: Equatable<EscapeMode> & ToString {
     /*
      * Restricted entities suitable for XHTML output: lt, gt, amp, and quot only.
      */
@@ -297,7 +297,7 @@ public enum EscapeMode <: Equatable<EscapeMode> {
         }
     }
 
-    public func codepointForName(name: String): Int64 {
+    func codepointForName(name: String): Int64 {
         let index = binarySearch(nameKeys, name)
         return if (index >= 0) {
             codeVals[index]
@@ -306,7 +306,7 @@ public enum EscapeMode <: Equatable<EscapeMode> {
         }
     }
 
-    public func nameForCodepoint(codepoint: Int64): String {
+    func nameForCodepoint(codepoint: Int64): String {
         let index = binarySearch(codeKeys, codepoint)
         if (index >= 0) {
             // the results are ordered so lower case versions of same codepoint come after uppercase, and we prefer to emit lower
@@ -330,9 +330,17 @@ public enum EscapeMode <: Equatable<EscapeMode> {
             case _ => false
         }
     }
+
+    public override func toString(): String {
+        match (this) {
+            case xhtml => return "xhtml"
+            case base => return "base"
+            case extended => return "extended"
+        }
+    }
 }
 
-public enum CoreCharset {
+enum CoreCharset {
     | ascii
     | utf
     | fallback
