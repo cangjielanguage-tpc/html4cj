@@ -1,6 +1,5 @@
 package soup4cj
 
-
 public enum QuirksMode <: Equatable<QuirksMode> & ToString {
     | noQuirks
     | quirks
@@ -119,7 +118,7 @@ public class DocumentOutputSettings {
         return this
     }
 
-    public func canEncode(c: Char): Bool {
+    func canEncode(c: Char): Bool {
         return match (charsetValue) {
             case "UTF-8" => true
             case "ASCII" => c.hashCode() < 0x80
@@ -234,7 +233,7 @@ public class DocumentOutputSettings {
         var clone: DocumentOutputSettings = DocumentOutputSettings()
 
         // new charset and charset encoder
-        clone.charset("UTF-8")
+        clone.charsetValue = this.charsetValue
         clone.escapeModeValue = this.escapeModeValue
         clone.coreCharset = this.coreCharset
         clone.prettyPrintValue = this.prettyPrintValue
