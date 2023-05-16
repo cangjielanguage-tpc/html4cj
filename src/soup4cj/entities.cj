@@ -233,8 +233,36 @@ class Entities {
         let nameVals = Array<String>(size, item: "")
 
         var i: Int64 = 0
+        var reader: CharacterReader = CharacterReader(pointsData)
+        while (!reader.isEmpty()) {
+            var name: String = reader.consumeTo('=')
+            reader.advance()
+            var str: String = reader.consumeToAny(codeDelims)
 
-        // TODO
+            let cp1: Int64 = parseRadix36(str)
+
+            var codeDelim: Char = reader.current()
+            reader.advance()
+            var cp2: Int64
+            if (codeDelim == ',') {
+                var str1: String = reader.consumeTo(';')
+                cp2 = parseRadix36(str1)
+                reader.advance()
+            } else {
+                cp2 = empty
+            }
+            var indexS: String = reader.consumeTo('&')
+
+            let index: Int64 = parseRadix36(indexS)
+
+            reader.advance()
+            nameKeys[i] = name
+            codeVals[i] = cp1
+            codeKeys[index] = cp1
+            nameVals[index] = name
+            i++
+        }
+        Validate.isTrue(i == size, "Unexpected count of entities loaded")
         return (nameKeys, codeVals, codeKeys, nameVals)
     }
 }
@@ -331,7 +359,7 @@ public enum EscapeMode <: Equatable<EscapeMode> & ToString {
         }
     }
 
-    public override func toString(): String {
+    public func toString(): String {
         match (this) {
             case xhtml => return "xhtml"
             case base => return "base"

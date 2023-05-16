@@ -160,6 +160,28 @@ public open class Element <: Node & Equatable<Element> {
     }
 
     /*
+     * Set the id attribute of this element.
+     *
+     * @param id the ID value to use
+     * @return this Element, for chaining
+     */
+    public func id(id: String): Element {
+        attr("id", id)
+        return this
+    }
+
+    /*
+     * Set an attribute value on this element. If this element already has an attribute with the
+     * key, its value is updated; otherwise, a new attribute is added.
+     *
+     * @return this element
+     */
+    public func attr(attributeKey: String, attributeValue: String): Element {
+        super.attr(attributeKey, attributeValue)
+        return this
+    }
+
+    /*
      * Set a boolean attribute value on this element.
      *
      * @param attributeKey the attribute key

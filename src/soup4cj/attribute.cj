@@ -216,7 +216,7 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
         return key
     }
 
-    public override func toString(): String {
+    public func toString(): String {
         return html()
     }
 
@@ -268,7 +268,7 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
     }
 
     @overflowWrapping
-    public override func hashCode(): Int64 {
+    public func hashCode(): Int64 {
         // note parent not considered
         return match (valValue) {
             case None => 31 * key.hashCode()
