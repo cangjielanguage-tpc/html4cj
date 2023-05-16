@@ -18,7 +18,7 @@ public enum QuirksMode <: Equatable<QuirksMode> & ToString {
         return !(this == that)
     }
 
-    public override func toString(): String {
+    public func toString(): String {
         return match (this) {
             case noQuirks => "noQuirks"
             case quirks => "quirks"
@@ -43,7 +43,7 @@ public enum Syntax <: Equatable<Syntax> & ToString {
         return !(this == that)
     }
 
-    public override func toString(): String {
+    public func toString(): String {
         return match (this) {
             case htmlSyntax => "htmlSyntax"
             case xmlSyntax => "xmlSyntax"

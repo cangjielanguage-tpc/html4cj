@@ -422,7 +422,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
         return length == 0
     }
 
-    public override func iterator(): Iterator<Attribute> {
+    public func iterator(): Iterator<Attribute> {
         return AttributesIterator(keys, vals, this, length)
     }
 
@@ -474,7 +474,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
         }
     }
 
-    public override func toString(): String {
+    public func toString(): String {
         return html()
     }
 
@@ -506,7 +506,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
      * @return calculated hashcode
      */
     @overflowWrapping
-    public override func hashCode(): Int64 {
+    public func hashCode(): Int64 {
         var result: Int64 = length
         result = 31 * result + hashCodeString(keys)
         result = 31 * result + hashCodeValue(vals)
@@ -576,6 +576,37 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
         }
     }
 
+    /*
+     * Internal method. Removes duplicate attribute by name. Settings for case sensitivity of key names.
+     *
+     * @param settings case sensitivity
+     * @return number of removed dupes
+     */
+    func deduplicate(settings: ParseSettings): Int64 {
+        if (isEmpty()) {
+            return 0
+        }
+        var preserve: Bool = settings.preserveAttributeCase()
+        var dupes: Int64 = 0
+        for (i in 0..keys.size) {
+            var j: Int64 = i + 1
+            while (j < keys.size) {
+                if (j >= length) {
+                    break
+                }
+                var bool1: Bool = keys[i].equals(keys[j])
+                var bool2: Bool = keys[i].toUpper().equals(keys[j].toUpper())
+                if ((preserve && bool1) || (!preserve && bool2)) {
+                    dupes++
+                    remove(j)
+                    j--
+                }
+                j++
+            }
+        }
+        return dupes
+    }
+
     private static func dataKey(key: String): String {
         return dataPrefix + key
     }
@@ -634,7 +665,7 @@ class AttributesIterator <: Iterator<Attribute> {
         return i < length
     }
 
-    public override func iterator(): Iterator<Attribute> {
+    public func iterator(): Iterator<Attribute> {
         return this
     }
 

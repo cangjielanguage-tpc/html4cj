@@ -99,7 +99,7 @@ class StringUtil {
     }
 
     /*
-     * Returns space padding (up to the default max of 30). Use {@link #padding(int, int)} to specify a different limit.
+     * Returns space padding (up to the default max of 30). Use #padding(int, int) to specify a different limit.
      * @param width amount of padding desired
      * @return string of spaces * width
      * @see #padding(int, int)
@@ -112,7 +112,7 @@ class StringUtil {
      * Returns space padding, up to a max of maxPaddingWidth.
      *
      * @param width amount of padding desired
-     * @param maxPaddingWidth maximum padding to apply. Set to {@code -1} for unlimited.
+     * @param maxPaddingWidth maximum padding to apply. Set to -1 for unlimited.
      * @return string of spaces * width
      */
     public static func padding(width: Int64, maxPaddingWidth: Int64): String {
@@ -392,7 +392,7 @@ class StringJoiner {
     var first: Bool = true
 
     /*
-     * Create a new joiner, that uses the specified separator. MUST call {@link #complete()} or will leak a thread
+     * Create a new joiner, that uses the specified separator. MUST call #complete() or will leak a thread
      * local string builder.
      *
      * @param separator the token to insert between strings

@@ -313,6 +313,14 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
         return firstChild
     }
 
+    private func getDeepChild(el: Element): Element {
+        var elNew = el
+        while (elNew.childrenSize() > 0) {
+            elNew = elNew.childElementsList()[0]
+        }
+        return elNew
+    }
+
     /*
      * Replace this node in the DOM with the supplied node.
      *
@@ -530,6 +538,16 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
     protected func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit
 
     /*
+     * Get the source range (start and end positions) in the original input source that this node was parsed from. Position
+     * tracking must be enabled prior to parsing the content. For an Element, this will be the positions of the start tag.
+     *
+     * @return the range for the start of the node.
+     */
+    public func sourceRange(): SrcRange {
+        return SrcRange.of(this, true)
+    }
+
+    /*
      * Test if this node is not null and has the supplied normal name.
      */
     static func isNode(node: ?Node, normalName: String): Bool {
@@ -563,7 +581,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
      * @return an object identity based hashcode for this Node
      */
     @overflowWrapping
-    public override func hashCode(): Int64 {
+    public func hashCode(): Int64 {
         var hashcode: Int64 = 0
         var thisNode: ?Node = this
         while (thisNode().parentNodeAll != Option<Node>.None) {
@@ -579,5 +597,35 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
 
     public operator func ==(that: Node): Bool {
         return refEq(this, that)
+    }
+}
+
+class OuterHtmlVisitor <: NodeVisitor {
+    private let accum: StringBuilder
+
+    private let out: DocumentOutputSettings
+
+    init(accum: StringBuilder, out: DocumentOutputSettings) {
+        this.accum = accum
+        this.out = out
+    }
+
+    public func head(node: Node, depth: Int64): Unit {
+        try {
+            node.outerHtmlHead(accum, depth, out)
+        } catch (exception: IOException) {
+            throw SerializationException(exception)
+        }
+    }
+
+    public func tail(node: Node, depth: Int64): Unit {
+        if (!node.nodeName().equals("#text")) {
+            // saves a void hit.
+            try {
+                node.outerHtmlTail(accum, depth, out)
+            } catch (exception: IOException) {
+                throw SerializationException(exception)
+            }
+        }
     }
 }

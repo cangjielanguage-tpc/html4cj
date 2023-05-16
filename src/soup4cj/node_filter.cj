@@ -40,7 +40,7 @@ public enum FilterResult <: Equatable<FilterResult> & ToString {
     // Stop processing
     | STOP
 
-    public override func toString(): String {
+    public func toString(): String {
         match (this) {
             case CONTINUE => "CONTINUE"
             case SKIP_CHILDREN => "SKIP_CHILDREN"

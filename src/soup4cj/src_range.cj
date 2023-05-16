@@ -49,7 +49,7 @@ public class SrcRange <: Hashable & Equatable<SrcRange> & ToString {
     /*
      * Test if this source range was tracked during parsing.
      *
-     * @return true if this was tracked during parsing, false otherwise (and all fields will be {@code -1}).
+     * @return true if this was tracked during parsing, false otherwise (and all fields will be -1).
      */
     public func isTracked(): Bool {
         return this != Untracked
@@ -59,7 +59,7 @@ public class SrcRange <: Hashable & Equatable<SrcRange> & ToString {
      * Retrieves the source range for a given Node.
      *
      * @param node the node to retrieve the position for
-     * @param start if this is the starting range. {@code false} for Element end tags.
+     * @param start if this is the starting range. false for Element end tags.
      * @return the Range, or the Untracked (-1) position if tracking is disabled.
      */
     static func of(node: Node, start: Bool): SrcRange {
@@ -79,7 +79,7 @@ public class SrcRange <: Hashable & Equatable<SrcRange> & ToString {
      * Internal jsoup method, called by the TreeBuilder. Tracks a Range for a Node.
      *
      * @param node the node to associate this position to
-     * @param start if this is the starting range. {@code false} for Element end tags.
+     * @param start if this is the starting range. false for Element end tags.
      */
     public func track(node: Node, start: Bool): Unit {
         if (start) {
@@ -90,18 +90,18 @@ public class SrcRange <: Hashable & Equatable<SrcRange> & ToString {
     }
 
     @overflowWrapping
-    public override func hashCode(): Int64 {
+    public func hashCode(): Int64 {
         var result: Int64 = startPosition.hashCode()
         result = 31 * result + endPosition.hashCode()
         return result
     }
 
     /*
-     * Gets a String presentation of this Range, in the format {@code line,column:pos-line,column:pos}.
+     * Gets a String presentation of this Range, in the format line,column:pos-line,column:pos.
      *
      * @return a String
      */
-    public override func toString(): String {
+    public func toString(): String {
         return "${startPosition}-${endPosition}"
     }
 
@@ -165,7 +165,7 @@ public class SrcPosition <: Hashable & Equatable<SrcPosition> & ToString {
     /*
      * Test if this position was tracked during parsing.
      *
-     * @return true if this was tracked during parsing, false otherwise (and all fields will be {@code -1}).
+     * @return true if this was tracked during parsing, false otherwise (and all fields will be -1).
      */
     public func isTracked(): Bool {
         return this != UntrackedPos
@@ -176,12 +176,12 @@ public class SrcPosition <: Hashable & Equatable<SrcPosition> & ToString {
      *
      * @return a String
      */
-    public override func toString(): String {
+    public func toString(): String {
         return "${lineNumberInt},${columnNumberInt}:${posInt}"
     }
     
     @overflowWrapping
-    public override func hashCode(): Int64 {
+    public func hashCode(): Int64 {
         var result: Int64 = posInt
         result = 31 * result + lineNumberInt
         result = 31 * result + columnNumberInt

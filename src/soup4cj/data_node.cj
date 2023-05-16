@@ -44,7 +44,7 @@ public class DataNode <: LeafNode {
 
     protected override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {}
 
-    public override func toString(): String {
+    public func toString(): String {
         // TODO
         return ""
     }

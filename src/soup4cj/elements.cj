@@ -34,10 +34,6 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
         elementsValue = ArrayList<Element>(elements)
     }
 
-    public init(elements: ArrayList<Element>) {
-        elementsValue = ArrayList<Element>(elements)
-    }
-
     public init(elements: Array<Element>) {
         elementsValue = ArrayList<Element>(elements)
     }
@@ -77,8 +73,7 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
      * Get the attribute value for each of the matched elements. If an element does not have this attribute, no value is
      * included in the result set for that element.
      *
-     * @param attributeKey the attribute name to return values for. You can add the {@code abs:} prefix to the key to
-     * get absolute URLs from relative URLs, e.g.: {@code doc.select("a").eachAttr("abs:href")} .
+     * @param attributeKey the attribute name to return values for. You can add the abs: prefix to the key to get absolute URLs from relative URLs, e.g.: doc.select("a").eachAttr("abs:href") .
      * @return a list of each element's attribute value for the attribute
      */
     public func eachAttr(attributeKey: String): ArrayList<String> {
@@ -119,7 +114,7 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
     }
 
     /*
-     * Get the combined outer HTML of all matched elements. Alias of {@link #outerHtml()}.
+     * Get the combined outer HTML of all matched elements. Alias of outerHtml().
      *
      * @return string of all element's outer HTML.
      */
@@ -128,8 +123,12 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
     }
 
     /*
-     * Removes the matched elements from the DOM, and moves their children up into their parents. This has the effect of
-     * dropping the elements but keeping their children.
+     * Removes the matched elements from the DOM, and moves their children up into their parents.
+     * This has the effect of dropping the elements but keeping their children.
+     * E.g. with HTML:
+     * <div><font>One</font> <font><a href="/">Two</a></font></div>
+     * doc.select("font").unwrap();
+     * HTML = <div>One <a href="/">Two</a></div>
      *
      * @return this (for chaining)
      */
@@ -142,6 +141,9 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
 
     /*
      * Empty (remove all child nodes from) each matched element.
+     * E.g. HTML: <div><p>Hello <b>there</b></p> <p>now</p></div>
+     * doc.select("p").empty();
+     * HTML = <div><p></p> <p></p></div>
      *
      * @return this, for chaining
      */
@@ -154,6 +156,9 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
 
     /*
      * Remove each matched element from the DOM. This is similar to setting the outer HTML of each element to nothing.
+     * E.g. HTML: <div><p>Hello</p> <p>there</p> <img /></div>
+     * doc.select("p").remove();
+     * HTML = <div> <img /></div>
      *
      * @return this, for chaining
      */
@@ -165,7 +170,7 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
     }
 
     /*
-     * Get the <i>nth</i> matched element as an Elements object.
+     * Get the nth matched element as an Elements object.
      *
      * @param index the (zero-based) index of the element in the list to retain
      * @return Elements containing only the specified element, or, if that element did not exist, an empty list.
@@ -181,7 +186,7 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
     /*
      * Get the first matched element.
      *
-     * @return The first matched element, or null if contents is empty.
+     * @return The first matched element, or none if contents is empty.
      */
     public func first(): ?Element {
         if (elementsValue.isEmpty()) {
@@ -194,7 +199,7 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
     /*
      * Get the last matched element.
      *
-     * @return The last matched element, or <code>null</code> if contents is empty.
+     * @return The last matched element, or none if contents is empty.
      */
     public func last(): ?Element {
         return if (elementsValue.isEmpty()) {
@@ -205,10 +210,10 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
     }
 
     /*
-     * Get {@link DataNode} nodes that are direct child nodes of the selected elements. DataNode nodes contain the
-     * content of tags such as {@code script}, {@code style} etc and are distinct from {@link TextNode}s.
+     * Get DataNode nodes that are direct child nodes of the selected elements. DataNode nodes contain the
+     * content of tags such as script, style etc and are distinct from TextNodes.
      *
-     * @return Comment nodes, or an empty list if none.
+     * @return Data nodes, or an empty list if none.
      */
     public func dataNodes(): ArrayList<DataNode> {
         return childNodesOfType<DataNode>()
