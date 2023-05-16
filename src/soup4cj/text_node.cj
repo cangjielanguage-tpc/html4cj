@@ -1,0 +1,114 @@
+package soup4cj
+
+/*
+ * A text node.
+ */
+public open class TextNode <: LeafNode {
+    /*
+     * Create a new TextNode representing the supplied (unencoded) text).
+     *
+     * @param text raw text
+     */
+    public init(text: String) {
+        super(text)
+    }
+
+    public open func nodeName(): String {
+        return "#text"
+    }
+
+    /*
+     * Get the text content of this text node.
+     *
+     * @return Unencoded, normalised text.
+     */
+    public open func text(): String {
+        return StringUtil.normaliseWhitespace(getWholeText())
+    }
+
+    /*
+     * Set the text content of this text node.
+     *
+     * @param text unencoded text
+     * @return this, for chaining
+     */
+    public func text(text: String): TextNode {
+        coreValue(text)
+        return this
+    }
+
+    /*
+     * Get the (unencoded) text of this text node, including any newlines and spaces present in the original.
+     *
+     * @return text
+     */
+    public func getWholeText(): String {
+        return coreValue()
+    }
+
+    /*
+     * Test if this text node is blank -- that is, empty or only whitespace (including newlines).
+     *
+     * @return true if this document is empty or only whitespace, false if it contains any text content.
+     */
+    public func isBlank(): Bool {
+        return StringUtil.isBlank(coreValue())
+    }
+
+    /*
+     * Split this text node into two nodes at the specified string offset. After splitting, this node will contain the
+     * original text up to the offset, and will have a new text node sibling containing the text after the offset.
+     *
+     * @param offset string offset point to split node at.
+     * @return the newly created text node containing the text after the offset.
+     */
+    public func splitText(offset: Int64): TextNode {
+        var textStr: String = coreValue()
+        Validate.isTrue(offset >= 0, "Split offset must be not be negative")
+        Validate.isTrue(offset < textStr.size, "Split offset must not be greater than current text length")
+        var head: String = textStr.substring(0, offset)
+        var tail: String = textStr.substring(offset)
+        text(head)
+        var tailNode: TextNode = TextNode(tail)
+        if (parentNodeAll != None) {
+            parentNodeAll().addChildren(siblingIndex() + 1, tailNode)
+        }
+        return tailNode
+    }
+
+    protected open override func outerHtmlHead(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {
+        // TODO
+    }
+
+    protected open override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {}
+
+    public func toString(): String {
+        // TODO
+        return ""
+    }
+
+    /*
+     * Create a new TextNode from HTML encoded (aka escaped) data.
+     *
+     * @param encodedText Text containing encoded HTML
+     * @return TextNode containing unencoded data
+     */
+    public static func createFromEncoded(encodedText: String): TextNode {
+        var text: String = Entities.unescape(encodedText)
+        return TextNode(text)
+    }
+
+    static func normaliseWhitespace(text: String): String {
+        var textNew: String = StringUtil.normaliseWhitespace(text)
+        return textNew
+    }
+
+    static func stripLeadingWhitespace(text: String): String {
+        // TODO
+        return text.trimAsciiLeft()
+    }
+
+    static func lastCharIsWhitespace(sb: StringBuilder): Bool {
+        return sb.size != 0 && sb.toString().charAt(sb.size - 1) == ' '
+    }
+}
