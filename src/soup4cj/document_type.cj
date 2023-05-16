@@ -1,0 +1,117 @@
+package soup4cj
+
+/*
+ * A node.
+ */
+public class DocumentType <: LeafNode {
+    public static let PUBLIC_KEY: String = "PUBLIC"
+
+    public static let SYSTEM_KEY: String = "SYSTEM"
+
+    private static let NAME: String = "name"
+
+    // PUBLIC or SYSTEM
+    private static let PUB_SYS_KEY: String = "pubSysKey"
+
+    private static let PUBLIC_ID: String = "publicId"
+
+    private static let SYSTEM_ID: String = "systemId"
+
+    protected var publicIdValue: String = ""
+
+    protected var systemIdValue: String = ""
+
+    /*
+     * Create a new doctype element.
+     *
+     * @param name the doctype's name
+     * @param publicId the doctype's public ID
+     * @param systemId the doctype's system ID
+     */
+    public init(name: String, publicId: String, systemId: String) {
+        super(name)
+        this.publicIdValue = publicId
+        this.systemIdValue = systemId
+        attr(NAME, name)
+        attr(PUBLIC_ID, publicId)
+        attr(SYSTEM_ID, systemId)
+        updatePubSyskey()
+    }
+
+    public func setPubSysKey(value: ?String): Unit {
+        if (value != None) {
+            attr(PUB_SYS_KEY, value())
+        }
+    }
+
+    private func updatePubSyskey(): Unit {
+        if (has(PUBLIC_ID)) {
+            attr(PUB_SYS_KEY, PUBLIC_KEY)
+        } else if (has(SYSTEM_ID)) {
+            attr(PUB_SYS_KEY, SYSTEM_KEY)
+        }
+    }
+
+    /*
+     * Get this doctype's name (when set, or empty string)
+     *
+     * @return doctype name
+     */
+    public func name(): String {
+        return attr(NAME)
+    }
+
+    /*
+     * Get this doctype's Public ID (when set, or empty string)
+     *
+     * @return doctype Public ID
+     */
+    public func publicId(): String {
+        return attr(PUBLIC_ID)
+    }
+
+    /*
+     * Get this doctype's System ID (when set, or empty string)
+     *
+     * @return doctype System ID
+     */
+    public func systemId(): String {
+        return attr(SYSTEM_ID)
+    }
+
+    public override func nodeName(): String {
+        return "#doctype"
+    }
+
+    protected override func outerHtmlHead(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {
+        // add a newline if the doctype has a preceding node (which must be a comment)
+        if (siblingIndexInt > 0 && out.prettyPrint()) {
+            accum.append('\n')
+        }
+        if (out.syntax() == Syntax.htmlSyntax && !has(PUBLIC_ID) && !has(SYSTEM_ID)) {
+            // looks like a html5 doctype, go lowercase for aesthetics
+            accum.append("<!doctype")
+        } else {
+            accum.append("<!DOCTYPE")
+        }
+        if (has(NAME)) {
+            accum.append(" ").append(attr(NAME))
+        }
+        if (has(PUB_SYS_KEY)) {
+            accum.append(" ").append(attr(PUB_SYS_KEY))
+        }
+        if (has(PUBLIC_ID)) {
+            accum.append(" \"").append(attr(PUBLIC_ID)).append('"')
+        }
+        if (has(SYSTEM_ID)) {
+            accum.append(" \"").append(attr(SYSTEM_ID)).append('"')
+        }
+        accum.append('>')
+    }
+
+    protected override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {}
+
+    private func has(attribute: String): Bool {
+        return !StringUtil.isBlank(attr(attribute))
+    }
+}
