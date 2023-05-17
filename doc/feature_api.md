@@ -52,17 +52,17 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
     public func setKey(key: String): Unit
 
     /*
-     * 设置属性值。
+     * 设置新的属性值。
      *
      * @参数 val 新的属性值；可以为None（设置启用的布尔属性）
-     * @返回值 the 上一个值（如果为None；空字符串）
+     * @返回值 旧的属性值，如果旧属性值为None返回为空字符串。
      */
     public func setValue(val: ?String): String
 
     /*
      * 检查此属性是否有值。
      *
-     * @返回值 如果这是一个布尔属性/没有值的属性
+     * @返回值 此属性有值为true,此属性没有值为false
      */
     public func hasDeclaredValue(): Bool
 
@@ -185,7 +185,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
     public func put(key: String, value: ?String): Attributes
     
     /*
-     * 如果value为false，删除这条属性，如果value为true，添加这条属性，这条属性的值为None
+     * 如果value为false，删除这条属性。如果value为true，并且没有这条属性，添加这条属性，这条属性的值为None，否则覆盖这条属性，值为None。
      *
      * @参数 key 区分大小写的属性键（不为None）
      * @参数 value 布尔值
@@ -357,6 +357,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
 
 #### class Attribute
 
+
 ```cangjie
 from soup4cj import soup4cj.*
 
@@ -368,63 +369,24 @@ main(): Int64 {
     if (attr.toString().equals(attr.html())) {
         println("pass2")
     }
-    if(attr.getKey().equals("key")){
+    if (attr.getKey().equals("key")) {
         println("pass3")
     }
-    if(attr.getValue().equals("value &")){
+    if (attr.getValue().equals("value &")) {
         println("pass4")
     }
-    if(attr.hasDeclaredValue()){
+    if (attr.hasDeclaredValue()) {
         println("pass5")
     }
-
-    return 0
-}
-```
-
-执行结果如下：
-
-```shell
-pass1
-pass2
-pass3
-pass4
-pass5
-```
-
-#### class Attributes
-
-```cangjie
-from soup4cj import soup4cj.*
-
-main(): Int64 {
-    var attributes1: Attributes = Attributes()
-    attributes1.put("Tot", "a&p")
-    attributes1.put("Hello", "There")
-    attributes1.put("data-name", "Jsoup")
-    if (attributes1.size == 3) {
-        println("pass1")
-    }
-    if(attributes1.get("Tot").equals("a&p")){
-        println("pass2")
-    }
-    attributes1.remove("Tot")
-    if(attributes1.get("Tot").equals("")){
-        println("pass3")
-    }
-    if (attributes1.size == 2) {
-        println("pass4")
-    }
-    if(attributes1.get("HELLO").equals("")){
-        println("pass5")
-    }
-    if(attributes1.getIgnoreCase("HELLO").equals("There")){
+    var attr1: Attribute = attr.clone()
+    if (attr == attr1) {
         println("pass6")
     }
-    if(!attributes1.hasKey("HELLO")){
+    if (attr.hashCode() == attr1.hashCode()) {
         println("pass7")
     }
-    if(attributes1.hasKeyIgnoreCase("HELLO")){
+    var attr2: Attribute = Attribute("key", "value1", Attributes())
+    if (attr != attr2) {
         println("pass8")
     }
 
@@ -443,4 +405,93 @@ pass5
 pass6
 pass7
 pass8
+```
+
+#### class Attributes
+
+```cangjie
+from soup4cj import soup4cj.*
+
+main(): Int64 {
+    var attributes1: Attributes = Attributes()
+    attributes1.put("Tot", "a&p")
+    attributes1.put("Hello", "There")
+    attributes1.put("data-name", "Jsoup")
+    if (attributes1.size == 3) {
+        println("pass1")
+    }
+    if (attributes1.get("Tot").equals("a&p")) {
+        println("pass2")
+    }
+    attributes1.remove("Tot")
+    if (attributes1.get("Tot").equals("")) {
+        println("pass3")
+    }
+    if (attributes1.size == 2) {
+        println("pass4")
+    }
+    if (attributes1.get("HELLO").equals("")) {
+        println("pass5")
+    }
+    if (attributes1.getIgnoreCase("HELLO").equals("There")) {
+        println("pass6")
+    }
+    if (!attributes1.hasKey("HELLO")) {
+        println("pass7")
+    }
+    if (attributes1.hasKeyIgnoreCase("HELLO")) {
+        println("pass8")
+    }
+    if (attributes1.dataSize == 1) {
+        println("pass9")
+    }
+    if (attributes1.getData("name").getOrThrow().equals("Jsoup")) {
+        println("pass10")
+    }
+    var attr: Attribute = Attribute("key", "value &")
+    attributes1.put(attr)
+    if (attributes1.size == 3) {
+        println("pass11")
+    }
+    if (!attributes1.isEmpty()) {
+        println("pass12")
+    }
+    if (attributes1.toString() == attributes1.html()) {
+        println("pass13")
+    }
+    if (attributes1.hasDeclaredValueForKeyIgnoreCase("key")) {
+        println("pass14")
+    }
+    var attributes2: Attributes = attributes1.clone()
+    if (attributes1 == attributes2) {
+        println("pass15")
+    }
+    var attributes3: Attributes = Attributes()
+    if (attributes1 != attributes3) {
+        println("pass16")
+    }
+
+    return 0
+}
+```
+
+执行结果如下：
+
+```shell
+pass1
+pass2
+pass3
+pass4
+pass5
+pass6
+pass7
+pass8
+pass9
+pass10
+pass11
+pass12
+pass13
+pass14
+pass15
+pass16
 ```

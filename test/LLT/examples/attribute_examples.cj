@@ -19,6 +19,17 @@ main(): Int64 {
     if (attr.hasDeclaredValue()) {
         println("pass5")
     }
+    var attr1: Attribute = attr.clone()
+    if (attr == attr1) {
+        println("pass6")
+    }
+    if (attr.hashCode() == attr1.hashCode()) {
+        println("pass7")
+    }
+    var attr2: Attribute = Attribute("key", "value1", Attributes())
+    if (attr != attr2) {
+        println("pass8")
+    }
 
     return 0
 }
