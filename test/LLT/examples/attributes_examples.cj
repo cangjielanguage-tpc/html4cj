@@ -32,6 +32,34 @@ main(): Int64 {
     if (attributes1.hasKeyIgnoreCase("HELLO")) {
         println("pass8")
     }
+    if (attributes1.dataSize == 1) {
+        println("pass9")
+    }
+    if (attributes1.getData("name").getOrThrow().equals("Jsoup")) {
+        println("pass10")
+    }
+    var attr: Attribute = Attribute("key", "value &")
+    attributes1.put(attr)
+    if (attributes1.size == 3) {
+        println("pass11")
+    }
+    if (!attributes1.isEmpty()) {
+        println("pass12")
+    }
+    if (attributes1.toString() == attributes1.html()) {
+        println("pass13")
+    }
+    if (attributes1.hasDeclaredValueForKeyIgnoreCase("key")) {
+        println("pass14")
+    }
+    var attributes2: Attributes = attributes1.clone()
+    if (attributes1 == attributes2) {
+        println("pass15")
+    }
+    var attributes3: Attributes = Attributes()
+    if (attributes1 != attributes3) {
+        println("pass16")
+    }
 
     return 0
 }
