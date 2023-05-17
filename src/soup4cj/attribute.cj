@@ -41,10 +41,6 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
 
     private static let xmlKeyReplace: Regex = Regex("[^-a-zA-Z0-9_:.]")
 
-    private static let htmlKeyValid: Regex = Regex("[^\\x00-\\x1f\\x7f-\\x9f \"'/=]+")
-
-    private static let htmlKeyReplace: Regex = Regex("[\\x00-\\x1f\\x7f-\\x9f \"'/=]")
-
     private var key: String
 
     private var valValue: ?String
@@ -197,23 +193,26 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
 
     static func getValidKey(key: String, syntaxEnum: Syntax): ?String {
         // we consider HTML attributes to always be valid. XML checks key validity
-        var keyNew = key.replace("\u{0}", "") // cangjie regex don't let \u{0} input
-        if (syntaxEnum == Syntax.xmlSyntax && xmlKeyValid.matches(keyNew).isNone()) {
+        var keyNew: String = key.replace("\u{0}", "") // cangjie regex don't let \u{0} input
+        if (syntaxEnum == Syntax.xmlSyntax && Matcher(xmlKeyValid, keyNew).fullMatch().isNone()) {
             keyNew = xmlKeyReplace.matcher(keyNew).replaceAll("")
-            var matchDataNew: Option<MatchData> = xmlKeyValid.matches(keyNew)
-            match (matchDataNew) {
+            match (Matcher(xmlKeyValid, keyNew).fullMatch()) {
                 case None => return None
                 case Some(v) => return keyNew
             }
-        } else if (syntaxEnum == Syntax.htmlSyntax && htmlKeyValid.matches(keyNew).isNone()) {
-            keyNew = htmlKeyReplace.matcher(keyNew).replaceAll("")
-            var matchDataNew: Option<MatchData> = htmlKeyValid.matches(keyNew)
-            match (matchDataNew) {
-                case None => return None
-                case Some(v) => return keyNew
+        } else if (syntaxEnum == Syntax.htmlSyntax) {
+            let charBool: (Char) -> Bool = {
+                c => !(('\u{00}' <= c && c <= '\u{1f}') || ('\u{7f}' <= c && c <= '\u{9f}') || c == ' ' || c == '"' ||
+                    c == '\'' || c == '/' || c == '=')
+            }
+            let str: String = keyNew |> filter<Char>(charBool) |> collectString<Char>()
+            return if (str.size == 0) {
+                None
+            } else {
+                str
             }
         }
-        return key
+        return keyNew
     }
 
     public func toString(): String {
