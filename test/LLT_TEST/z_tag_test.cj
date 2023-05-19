@@ -80,4 +80,18 @@ public class TagTest {
         @Assert(Tag.checkKnownTag("div"))
         @Assert(Tag.checkKnownTag("explain"), false)
     }
+
+    @TestCase
+    public func initTest(): Unit {
+        let foo1: Tag = Tag.valueOf("FOO")
+        let foo2: Tag = Tag.valueOf("FOO")
+        @Assert(foo1.hashCode(),foo2.hashCode())
+        @Assert(false,foo2.isEmpty())
+        @Assert(false,foo2.isKnownTag())
+        @Assert(false,foo2.preserveWhitespace())
+        @Assert(false,foo2.isFormListed())
+        @Assert(false,foo2.isFormSubmittable())
+        foo2.setSelfClosing()
+        @Assert(foo1.hashCode() == foo2.hashCode(), false)
+    }
 }

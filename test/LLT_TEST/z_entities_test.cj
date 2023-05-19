@@ -24,6 +24,7 @@ public class EntitiesTest {
             DocumentOutputSettings().charset("UTF-8").escapeMode(EscapeMode.xhtml))
         @Assert("Hello &amp;&lt;&gt; Å å π 新 there ¾ © »", escapedUtfFull)
         @Assert("Hello &amp;&lt;&gt; Å å π 新 there ¾ © »", escapedUtfMin)
+
         // odd that it's defined as aring in base but angst in full
         // round trip
 
@@ -43,6 +44,14 @@ public class EntitiesTest {
         @Assert(text, escapedUtf)
 
         println("Pass2")
+    }
+
+    @TestCase
+    public func unescapeMultiChars(): Unit {
+        // 3
+        // gg is not combo, but 8811 could conflict with NestedGreaterGreater or others
+
+        println("Pass3")
     }
 
     @TestCase
@@ -82,7 +91,7 @@ public class EntitiesTest {
         // 7
         var text: String = "&nparsl;"
         var un: String = "${'\u{2AFD}'}${'\u{20E5}'}"
-
+        
         println("Pass7")
     }
 
@@ -143,7 +152,6 @@ public class EntitiesTest {
     public func noSpuriousDecodes(): Unit {
         // 14
         var string: String = "http://www.foo.com?a=1&num_rooms=1&children=0&int=VA&b=2"
-       // @Assert(string, Entities.unescape(string))
 
         println("Pass14")
     }
@@ -153,7 +161,6 @@ public class EntitiesTest {
         // 15
         // https://github.com/jhy/jsoup/issues/528 - < is OK in HTML attribute values, but not in XML
         var docHtml: String = "<a title='<p>One</p>'>One</a>"
-
         println("Pass15")
     }
 

@@ -35,6 +35,8 @@ public class ValidateTest {
     @TestCase
     public func nonnullParam(): Unit {
         // 3
+        var attr: Attribute = Attribute("key", "value &")
+        Validate.notNullParam(attr, "error")
         try {
             Validate.notNullParam(Option<Any>.None, "foo")
         } catch (e: ValidationException) {
@@ -151,5 +153,39 @@ public class ValidateTest {
         }
 
         println("Pass10")
+    }
+
+    @TestCase
+    public func notNullTest(): Unit {
+        // 11
+        var attr: Attribute = Attribute("key", "value &")
+        Validate.notNull(attr, "error")
+        var threw: Bool = false
+        try {
+            Validate.notNull(Option<Any>.None, "error")
+        } catch (e: ValidationException) {
+            threw = true
+            @Assert(e.message, "error")
+        }
+        @Assert(threw, true)
+
+        println("Pass11")
+    }
+
+    @TestCase
+    public func ensureNotNullTest(): Unit {
+        // 12
+        var attr: Attribute = Attribute("key", "value &")
+        Validate.ensureNotNull(attr)
+        var threw: Bool = false
+        try {
+            Validate.ensureNotNull(Option<Any>.None)
+        } catch (e: ValidationException) {
+            threw = true
+            @Assert(e.message, "Object must not be null")
+        }
+        @Assert(threw, true)
+
+        println("Pass12")
     }
 }

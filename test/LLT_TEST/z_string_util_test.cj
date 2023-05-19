@@ -125,8 +125,6 @@ public class StringUtilsTest {
         var test71540chars: String = "${'\u{2a6b2}'}${'\u{304b}'}${'\u{309a}'}  1"
         var test71540charsExpectedSingleWhitespace: String = "${'\u{2a6b2}'}${'\u{304b}'}${'\u{309a}'} 1"
         @Assert(test71540charsExpectedSingleWhitespace, StringUtil.normaliseWhitespace(test71540chars))
-
-        // var extractedText: String = Soup4cj.parse(test71540chars).text()
         
         println("Pass8")
     }

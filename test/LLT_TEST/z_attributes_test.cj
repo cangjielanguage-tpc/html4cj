@@ -522,4 +522,17 @@ public class AttributesTest {
 
         println("Pass32")
     }
+
+    @TestCase
+    public func deduplicateTest(): Unit {
+        // 33
+        var attributes: Attributes = Attributes()
+        attributes.putData("KEY1", "value1")
+        attributes.putData("KEY2", "value2")
+        attributes.putData("KEY3", "value3")
+        @Assert(attributes.deduplicate(ParseSettings.htmlDefault), 0)
+        @Assert(attributes.deduplicate(ParseSettings.preserveCase), 0)
+
+        println("Pass33")
+    }
 }

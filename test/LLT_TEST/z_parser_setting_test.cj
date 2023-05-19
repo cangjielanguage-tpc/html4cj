@@ -46,4 +46,13 @@ public class ParserSettingsTest {
         @Assert(true, ParseSettings.preserveCase.preserveTagCase())
         @Assert(true, ParseSettings.preserveCase.preserveAttributeCase())
     }
+
+    @TestCase
+    public func initTest(): Unit {
+        let parseSettings: ParseSettings = ParseSettings(false, false)
+        let parseSettings1: ParseSettings = ParseSettings(parseSettings)
+        let normalizedAttribute: String = parseSettings1.normalizeAttribute("HIDDEN")
+        @Assert("hidden", normalizedAttribute)
+        @Assert("abcdef", ParseSettings.normalName("ABCdef"))
+    }
 }
