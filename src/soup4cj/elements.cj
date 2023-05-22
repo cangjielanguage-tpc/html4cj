@@ -39,6 +39,19 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
     }
 
     /*
+     * Creates a deep copy of these elements.
+     *
+     * @return a deep copy
+     */
+    public func clone() {
+        var clone: Elements = Elements(elementsValue.size)
+        for (e in elementsValue) {
+            clone.elementsValue.append(e.clone())
+        }
+        return clone
+    }
+
+    /*
      * Get an attribute value from the first matched element that has the attribute.
      *
      * @param attributeKey The attribute key.
@@ -114,12 +127,155 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
     }
 
     /*
+     * Add the class name to every matched element's class attribute.
+     *
+     * @param className class name to add
+     * @return this
+     */
+    public func addClass(className: String): Elements {
+        for (element in elementsValue) {
+            element.addClass(className)
+        }
+        return this
+    }
+
+    /*
+     * Remove the class name from every matched element's class attribute, if present.
+     *
+     * @param className class name to remove
+     * @return this
+     */
+    public func removeClass(className: String): Elements {
+        for (element in elementsValue) {
+            element.removeClass(className)
+        }
+        return this
+    }
+
+    /*
+     * Toggle the class name on every matched element's class attribute.
+     *
+     * @param className class name to add if missing, or remove if present, from every element.
+     * @return this
+     */
+    public func toggleClass(className: String): Elements {
+        for (element in elementsValue) {
+            element.toggleClass(className)
+        }
+        return this
+    }
+
+    /*
+     * Determine if any of the matched elements have this class name set in their class attribute.
+     *
+     * @param className class name to check for
+     * @return true if any do, false if none do
+     */
+    public func hasClass(className: String): Bool {
+        for (element in elementsValue) {
+            if (element.hasClass(className)) {
+                return true
+            }
+        }
+        return false
+    }
+
+    /*
+     * Test if any matched Element has any text content, that is not just whitespace.
+     *
+     * @return true if any element has non-blank text content.
+     */
+    public func hasText(): Bool {
+        for (element in elementsValue) {
+            if (element.hasText()) {
+                return true
+            }
+        }
+        return false
+    }
+
+    /*
+     * Get the combined inner HTML of all matched elements.
+     *
+     * @return string of all element's inner HTML.
+     */
+    public func html(): String {
+        var sb: StringBuilder = StringUtil.borrowBuilder()
+        for (element in elementsValue) {
+            if (sb.size != 0) {
+                sb.append("\n")
+            }
+            sb.append(element.html())
+        }
+        return StringUtil.releaseBuilder(sb)
+    }
+
+    /*
+     * Get the combined outer HTML of all matched elements.
+     *
+     * @return string of all element's outer HTML.
+     */
+    public func outerHtml(): String {
+        var sb: StringBuilder = StringUtil.borrowBuilder()
+        for (element in elementsValue) {
+            if (sb.size != 0) {
+                sb.append("\n")
+            }
+            sb.append(element.outerHtml())
+        }
+        return StringUtil.releaseBuilder(sb)
+    }
+
+    /*
      * Get the combined outer HTML of all matched elements. Alias of outerHtml().
      *
      * @return string of all element's outer HTML.
      */
-    public override func toString(): String {
-        return ""
+    public func toString(): String {
+        return outerHtml()
+    }
+
+    /*
+     * Insert the supplied HTML before each matched element's outer HTML.
+     *
+     * @param html HTML to insert before each element
+     * @return this, for chaining
+     */
+    public func before(html: String): Elements {
+        for (element in elementsValue) {
+            element.before(html)
+        }
+        return this
+    }
+
+    /*
+     * Insert the supplied HTML after each matched element's outer HTML.
+     *
+     * @param html HTML to insert after each element
+     * @return this, for chaining
+     */
+    public func after(html: String): Elements {
+        for (element in elementsValue) {
+            element.after(html)
+        }
+        return this
+    }
+
+    /*
+     * Wrap the supplied HTML around each matched elements.
+     * For example, with HTML <p><b>This</b> is <b>Jsoup</b></p>,
+     * doc.select("b").wrap("<i></i>");
+     * becomes <p><i><b>This</b></i> is <i><b>jsoup</b></i></p>
+     *
+     * @param html HTML to wrap around each element, e.g. <div class="head"></div>. Can be arbitrarily deep.
+     * @return this (for chaining)
+     */
+    public func wrap(html: String): Elements {
+        Validate.notEmpty(html)
+        for (element in elementsValue) {
+            element.wrap(html)
+        }
+        return this
     }
 
     /*
@@ -184,6 +340,19 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
     }
 
     /*
+     * Get all of the parents and ancestor elements of the matched elements.
+     *
+     * @return all of the parents and ancestor elements of the matched elements
+     */
+    public func parents(): Elements {
+        let combo: ArraySet<Element> = ArraySet<Element>()
+        for (el in elementsValue) {
+            combo.putAll(el.parents().elementsValue)
+        }
+        return Elements(combo.set)
+    }
+
+    /*
      * Get the first matched element.
      *
      * @return The first matched element, or none if contents is empty.
@@ -207,6 +376,61 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
         } else {
             elementsValue[elementsValue.size - 1]
         }
+    }
+
+    /*
+     * Perform a depth-first traversal on each of the selected elements.
+     *
+     * @param nodeVisitor the visitor callbacks to perform on each node
+     * @return this, for chaining
+     */
+    public func traverse(nodeVisitor: NodeVisitor): Elements {
+        NodeTraversor.traverse(nodeVisitor, this)
+        return this
+    }
+
+    /*
+     * Perform a depth-first filtering on each of the selected elements.
+     *
+     * @param nodeFilter the filter callbacks to perform on each node
+     * @return this, for chaining
+     */
+    public func filter(nodeFilter: NodeFilter): Elements {
+        NodeTraversor.filter(nodeFilter, this)
+        return this
+    }
+
+    /*
+     * Get the FormElement forms from the selected elements, if any.
+     *
+     * @return a list of FormElements pulled from the matched elements. The list will be empty if the elements contain no forms.
+     */
+    public func forms(): ArrayList<FormElement> {
+        var forms: ArrayList<FormElement> = ArrayList<FormElement>()
+        for (el in elementsValue) {
+            if (el is FormElement) {
+                forms.append((el as FormElement)())
+            }
+        }
+        return forms
+    }
+
+    /*
+     * Get Comment nodes that are direct child nodes of the selected elements.
+     *
+     * @return Comment nodes, or an empty list if none.
+     */
+    public func comments(): ArrayList<Comment> {
+        return childNodesOfType<Comment>()
+    }
+
+    /*
+     * Get TextNode nodes that are direct child nodes of the selected elements.
+     *
+     * @return TextNode nodes, or an empty list if none.
+     */
+    public func textNodes(): ArrayList<TextNode> {
+        return childNodesOfType<TextNode>()
     }
 
     /*
