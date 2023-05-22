@@ -1,5 +1,162 @@
 package soup4cj
 
+/*
+ * A HTML Document.
+ */
+public open class Document <: Element & Equatable<Document> {
+    private static let titleEval: Evaluator = EvaluatorTag("title")
+
+    private var documentOutputSettings: DocumentOutputSettings = DocumentOutputSettings()
+
+    private var quirksModeValue: QuirksMode = QuirksMode.noQuirks
+
+    private var locationVlaue: String
+
+    private var updateMetaCharset: Bool = false
+
+    /*
+       Create a new, empty Document.
+     *
+     * @param baseUri base URI of document
+     */
+    public init(baseUri: String) {
+        super(Tag.valueOf("#root", ParseSettings.htmlDefault), baseUri)
+        this.locationVlaue = baseUri
+    }
+
+    /*
+     * Get the URL this Document was parsed from. If the starting URL is a redirect,
+     * this will return the final URL from which the document was served from.
+     *
+     * @return location
+     */
+    public func location(): String {
+        return locationVlaue
+    }
+
+    /*
+     * Returns this Document's doctype.
+     *
+     * @return document type, or null if not set
+     */
+    public func documentType(): ?DocumentType {
+        for (node in childNodesValue) {
+            if (node is DocumentType) {
+                return (node as DocumentType)()
+            } else if (!(node is LeafNode)) {
+                break
+            }
+        }
+        return None
+    }
+
+    /*
+     * Create a new Element, with this document's base uri. Does not make the new element a child of this document.
+     *
+     * @param tagName element tag name
+     * @return new element
+     */
+    public func createElement(tagName: String): Element {
+        return Element(Tag.valueOf(tagName, ParseSettings.preserveCase), this.baseUri())
+    }
+
+    public override func nodeName(): String {
+        return "#document"
+    }
+    /*
+     * Returns the charset used in this document.
+     *
+     * @return Current Charset
+     */
+    public func charset(): String {
+        return documentOutputSettings.charset()
+    }
+
+    /*
+     * Sets whether the element with charset information in this document is updated on changes through or not.
+     *
+     * @param update If true the element updated on charset changes,false if not
+     */
+    public func updateMetaCharsetElement(update: Bool): Unit {
+        this.updateMetaCharset = update
+    }
+
+    /*
+     * Returns whether the element with charset information in this document is updated on changes through or not.
+     *
+     * @return Returns true if the element is updated on charset changes, false if not
+     */
+    public func updateMetaCharsetElement(): Bool {
+        return updateMetaCharset
+    }
+
+    public override func clone(): Document {
+        var clone: Document = Document(baseUri())
+        clone.documentOutputSettings = this.documentOutputSettings.clone()
+        clone.quirksModeValue = this.quirksModeValue
+        clone.updateMetaCharset = this.updateMetaCharset
+        clone.locationVlaue = this.locationVlaue
+        clone.tagValue = this.tagValue
+        var listNode: ArrayList<Node> = ArrayList<Node>()
+        for (n in this.childNodesValue) {
+            listNode.append(n.clone())
+        }
+        clone.childNodesValue = listNode
+        clone.attributesValue = match (attributesValue) {
+            case None => None
+            case Some(v) => v.clone()
+        }
+        clone.siblingIndexInt = this.siblingIndexInt
+        return clone
+    }
+
+    public override func shallowClone(): Document {
+        var clone: Document = Document(baseUri())
+        if (attributesValue != None) {
+            clone.attributesValue = attributesValue().clone()
+        }
+        clone.documentOutputSettings = this.documentOutputSettings.clone()
+        return clone
+    }
+
+    /*
+     * Get the document's current output settings.
+     *
+     * @return the document's current output settings.
+     */
+    public func outputSettings(): DocumentOutputSettings {
+        return documentOutputSettings
+    }
+
+    /*
+     * Set the document's output settings.
+     *
+     * @param outputSettings new output settings.
+     * @return this document, for chaining.
+     */
+    public func outputSettings(documentOutputSettings: DocumentOutputSettings): Document {
+        this.documentOutputSettings = documentOutputSettings
+        return this
+    }
+
+    public func quirksMode(): QuirksMode {
+        return quirksModeValue
+    }
+
+    public func quirksMode(quirksModeValue: QuirksMode): Document {
+        this.quirksModeValue = quirksModeValue
+        return this
+    }
+
+    public operator func !=(that: Document): Bool {
+        return !(this == that)
+    }
+
+    public operator func ==(that: Document): Bool {
+        return refEq(this, that)
+    }
+}
+
 public enum QuirksMode <: Equatable<QuirksMode> & ToString {
     | noQuirks
     | quirks
