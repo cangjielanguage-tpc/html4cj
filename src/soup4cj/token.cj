@@ -367,7 +367,6 @@ abstract class TagToken <: Token {
     func appendAttributeValue(appendCodepoints: Array<Int64>): Unit {
         ensureAttrValue()
         for (codepoint in appendCodepoints) {
-            // todo codepoint
             attrValue.append(codepoint)
         }
     }
