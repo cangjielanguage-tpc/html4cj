@@ -1,0 +1,20 @@
+package soup4cj
+
+/*
+ * Internal helpers for Nodes, to keep the actual node APIs relatively clean. A jsoup internal class, so don't use it as there is no contract API).
+ */
+class NodeUtils {
+    /*
+     * Get the output setting for this node,  or if this node has no document (or parent), retrieve the default output settings
+     *
+     * @return DocumentOutputSettings
+     */
+    static func outputSettings(node: Node): DocumentOutputSettings {
+        var owner: ?Document = node.ownerDocument()
+        if (owner != None) {
+            return owner().outputSettings()
+        } else {
+            return Document("").outputSettings()
+        }
+    }
+}

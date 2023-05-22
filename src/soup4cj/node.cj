@@ -219,6 +219,20 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
     }
 
     /*
+     * Returns a deep copy of this node's children. Changes made to these nodes will not be reflected in the original nodes
+     *
+     * @return a deep copy of this node's children
+     */
+    public func childNodesCopy(): ArrayList<Node> {
+        var nodes: ArrayList<Node> = ensureChildNodes()
+        var children: ArrayList<Node> = ArrayList<Node>(nodes.size)
+        for (node in nodes) {
+            children.append(node.clone())
+        }
+        return children
+    }
+
+    /*
      * Get the number of child nodes that this node holds.
      *
      * @return the number of child nodes that this node holds.
@@ -268,11 +282,35 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
     }
 
     /*
+     * Gets the Document associated with this Node.
+     *
+     * @return the Document associated with this Node, or null if there is no such Document.
+     */
+    public func ownerDocument(): ?Document {
+        var root: Node = root()
+        match (root) {
+            case v: Document => return v
+            case _ => None
+        }
+    }
+
+    /*
      * Remove (delete) this node from the DOM tree. If this node has children, they are also removed.
      */
     public func remove(): Unit {
         Validate.notNull(parentNodeAll)
         parentNodeAll().removeChild(this)
+    }
+
+    /*
+     * Insert the specified HTML into the DOM before this node (as a preceding sibling).
+     *
+     * @param html HTML to add before this node
+     * @return this node, for chaining
+     */
+    public open func before(html: String): Node {
+        addSiblingHtml(siblingIndexInt, html)
+        return this
     }
 
     /*
@@ -289,6 +327,17 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
     }
 
     /*
+     * Insert the specified HTML into the DOM after this node (as a following sibling).
+     *
+     * @param html HTML to add after this node
+     * @return this node, for chaining
+     */
+    public open func after(html: String): Node {
+        addSiblingHtml(siblingIndexInt + 1, html)
+        return this
+    }
+
+    /*
      * Insert the specified node into the DOM after this node (as a following sibling).
      *
      * @param node to add after this node
@@ -297,6 +346,67 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
     public open func after(node: Node): Node {
         Validate.notNull(parentNodeAll)
         parentNodeAll().addChildren(siblingIndexInt + 1, node)
+        return this
+    }
+
+    private func addSiblingHtml(index: Int64, html: String): Unit {
+        Validate.notNull(parentNodeAll)
+        var context: ?Element = match (parent()) {
+            case Some(v: Element) => v
+            case _ => None
+        }
+        var nodes: ArrayList<Node> = ArrayList<Node>()
+        parentNodeAll().addChildren(index, nodes.toArray())
+    }
+
+    /*
+     * Wrap the supplied HTML around this node.
+     *
+     * @param html HTML to wrap around this node. Can be arbitrarily deep. If the input HTML does not parse to a result starting with an Element, this will be a no-op.
+     * @return this node, for chaining.
+     */
+    public open func wrap(html: String): Node {
+        Validate.notEmpty(html)
+        var context: ?Element = match (parentNodeAll) {
+            case Some(v: Element) => v
+            case _ =>
+                if (this is Element) {
+                    (this as Element)()
+                } else {
+                    None
+                }
+        }
+        var wrapChildren: ArrayList<Node> = ArrayList<Node>()
+        var wrapNode: Node = wrapChildren[0]
+        if (!(wrapNode is Element)) {
+            // nothing to wrap with; noop
+            return this
+        }
+        var wrap: Element = (wrapNode as Element)()
+        var deepest: Element = getDeepChild(wrap)
+        if (parentNodeAll != None) {
+            parentNodeAll().replaceChild(this, wrap)
+        }
+
+        // side effect of tricking wrapChildren to lose first
+        deepest.addChildren(this)
+
+        // remainder (unbalanced wrap, like <div></div><p></p> -- The <p> is remainder
+        if (wrapChildren.size > 0) {
+            //noinspection ForLoopReplaceableByForEach (beacause it allocates an Iterator which is wasteful here)
+            for (i in 0..wrapChildren.size) {
+                var remainder: Node = wrapChildren[i]
+
+                // if no parent, this could be the wrap node, so skip
+                if (wrap == remainder) {
+                    continue
+                }
+                if (remainder.parentNodeAll != None) {
+                    remainder.parentNodeAll().removeChild(remainder)
+                }
+                wrap.after(remainder)
+            }
+        }
         return this
     }
 
@@ -529,6 +639,44 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
     }
 
     /*
+     * Perform a depth-first traversal through this node and its descendants.
+     *
+     * @param nodeVisitor the visitor callbacks to perform on each node
+     * @return this node, for chaining
+     */
+    public open func traverse(nodeVisitor: NodeVisitor): Node {
+        Validate.notNull(nodeVisitor)
+        NodeTraversor.traverse(nodeVisitor, this)
+        return this
+    }
+
+    /*
+     * Perform a depth-first filtering through this node and its descendants.
+     *
+     * @param nodeFilter the filter callbacks to perform on each node
+     * @return this node, for chaining
+     */
+    public open func filter(nodeFilter: NodeFilter): Node {
+        NodeTraversor.filter(nodeFilter, this)
+        return this
+    }
+
+    /*
+     * Get the outer HTML of this node. For example, on a element, may return Para.
+     *
+     * @return outer HTML
+     */
+    public open func outerHtml(): String {
+        var accum: StringBuilder = StringUtil.borrowBuilder()
+        outerHtml(accum)
+        return StringUtil.releaseBuilder(accum)
+    }
+
+    protected func outerHtml(accum: StringBuilder): Unit {
+        NodeTraversor.traverse(OuterHtmlVisitor(accum, NodeUtils.outputSettings(this)), this)
+    }
+
+    /*
      * Get the outer HTML of this node.
      *
      * @param accum accumulator to place HTML into
@@ -536,6 +684,17 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
     protected func outerHtmlHead(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit
 
     protected func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit
+
+    /*
+     * Write this node and its children to the given Appendable.
+     *
+     * @param appendable the Appendable to write to.
+     * @return the supplied  Appendable, for chaining.
+     */
+    public open func html(appendable: StringBuilder): StringBuilder {
+        outerHtml(appendable)
+        return appendable
+    }
 
     /*
      * Get the source range (start and end positions) in the original input source that this node was parsed from. Position
@@ -567,8 +726,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
      * @return outer HTML.
      */
     public open override func toString(): String {
-        // TODO
-        return ""
+        return outerHtml()
     }
 
     protected func indent(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {
@@ -589,6 +747,118 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
             thisNode = thisNode().parentNodeAll
         }
         return hashcode
+    }
+
+    /*
+     * Check if this node has the same content as another node. A node is considered the same if its name, attributes and content match the
+     * other node; particularly its position in the tree does not influence its similarity.
+     *
+     * @param o other object to compare to
+     * @return true if the content of this node is the same as the other
+     */
+    public func hasSameValue(o: ?Object): Bool {
+        match (o) {
+            case Some(v: Node) =>
+                if (refEq(this, v)) {
+                    return true
+                }
+                return this.outerHtml().equals(v.outerHtml())
+            case _ => return false
+        }
+    }
+
+    /*
+     * Create a stand-alone, deep copy of this node, and all of its children. The cloned node will have no siblings or
+     * parent node. As a stand-alone object, any changes made to the clone or any of its children will not impact
+     * the original node.
+     *
+     * @return a stand-alone cloned node, including clones of any children
+     */
+    public open func clone(): Node {
+        // splits for orphan
+        var thisClone: Node = doClone(None)
+
+        // Queue up nodes that need their children cloned (BFS).
+        var nodesToProcess: LinkedList<Node> = LinkedList<Node>()
+        nodesToProcess.append(thisClone)
+        while (!nodesToProcess.isEmpty()) {
+            var currParent: Node = nodesToProcess.get(0)
+            nodesToProcess.remove(0)
+            let size: Int64 = currParent.childNodeSize()
+            for (i in 0..size) {
+                let childNodes: ArrayList<Node> = currParent.ensureChildNodes()
+                var childClone: Node = childNodes[i].doClone(currParent)
+                childNodes.set(i, childClone)
+                nodesToProcess.append(childClone)
+            }
+        }
+        return thisClone
+    }
+
+    /*
+     * Create a stand-alone, shallow copy of this node. None of its children (if any) will be cloned, and it will have no parent or sibling nodes.
+     *
+     * @return a single independent copy of this node
+     */
+    public open func shallowClone(): Node {
+        return doClone(None)
+    }
+
+    private func LeafToNode(leafNode: LeafNode, clone: LeafNode): Node {
+        match (leafNode.value) {
+            case str: String => clone.value = str
+            case attr: Attributes => clone.value = attr.clone()
+            case _ => throw Exception()
+        }
+        return clone
+    }
+
+    /*
+     * Return a clone of the node using the given parent (which can be null).Not a deep copy of children.
+     *
+     * @return Node
+     */
+    protected open func doClone(parent: ?Node): Node {
+        let clone: Node = match (this) {
+            case v: CDataNode => LeafToNode(v, CDataNode(""))
+            case v: TextNode => LeafToNode(v, TextNode(""))
+            case v: XmlDeclaration => LeafToNode(v, XmlDeclaration("", v.isProcessingInstruction))
+            case v: DocumentType => LeafToNode(v, DocumentType("", v.publicIdValue, v.systemIdValue))
+            case v: DataNode => LeafToNode(v, DataNode(""))
+            case v: Comment => LeafToNode(v, soup4cj.Comment(""))
+            case v: PseudoTextElement => PseudoTextElement(v.tagValue, baseUri(), v.attributesValue().clone())
+            case v: FormElement =>
+                match (v.attributesValue) {
+                    case None => FormElement(v.tagValue, baseUri(), None)
+                    case Some(s) => FormElement(v.tagValue, baseUri(), s.clone())
+                }
+            case v: Document => Document(baseUri())
+            case v: Element =>
+                match (v.attributesValue) {
+                    case None => Element(v.tagValue, baseUri(), None)
+                    case Some(s) => Element(v.tagValue, baseUri(), s.clone())
+                }
+            case _ => this
+        }
+
+        // can be null, to create an orphan split
+        clone.parentNodeAll = parent
+        if (parent == None) {
+            clone.siblingIndexInt = 0
+        } else {
+            clone.siblingIndexInt = siblingIndexInt
+        }
+
+        // if not keeping the parent, shallowClone the ownerDocument to preserve its settings
+        if (parent == None && !(this is Document)) {
+            var doc: ?Document = ownerDocument()
+            if (doc != None) {
+                var docClone: Document = doc().shallowClone()
+                clone.parentNodeAll = docClone
+                docClone.ensureChildNodes().append(clone)
+            }
+        }
+        return clone
     }
 
     public operator func !=(that: Node): Bool {
