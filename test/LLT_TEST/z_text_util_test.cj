@@ -1,6 +1,6 @@
 package soup4cj
 
-from std import regex.*
+// from std import regex.*
 from std import io.ByteArrayStream
 from std import sort.*
 from std import time.*
