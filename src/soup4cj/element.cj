@@ -211,6 +211,21 @@ public open class Element <: Node & Equatable<Element> {
     }
 
     /*
+     * Get this element's parent and ancestors, up to the document root.
+     *
+     * @return this element's stack of parents, starting with the closest first.
+     */
+    public func parents(): Elements {
+        var parents: Elements = Elements()
+        var parent: ?Element = this.parentElement()
+        while (parent != None && !parent().isNodeNew("#root")) {
+            parents.elementArr.append(parent())
+            parent = parent().parentElement()
+        }
+        return parents
+    }
+
+    /*
      * Get a child element of this element, by its 0-based index number.
      *
      * @param index the index number of the element to retrieve
@@ -227,6 +242,15 @@ public open class Element <: Node & Equatable<Element> {
      */
     public func childrenSize(): Int64 {
         return childElementsList().size
+    }
+
+    /*
+     * Get this element's child elements.
+     *
+     * @return child elements. If this element has no children, returns an empty list.
+     */
+    public func children(): Elements {
+        return Elements(childElementsList())
     }
 
     /*
@@ -250,6 +274,67 @@ public open class Element <: Node & Equatable<Element> {
             }
         }
         return children
+    }
+
+    /*
+     * Get this element's child text nodes. The list is unmodifiable but the text nodes may be manipulated.
+     *
+     * @return child text nodes. If this element has no text nodes, returns an empty list.
+     */
+    public func textNodes(): ArrayList<TextNode> {
+        var textNodes: ArrayList<TextNode> = ArrayList<TextNode>()
+        for (node in childNodesValue) {
+            match (node) {
+                case v: TextNode => textNodes.append(v)
+                case _ => ()
+            }
+        }
+        return textNodes
+    }
+
+    /*
+     * Get this element's child data nodes. The list is unmodifiable but the data nodes may be manipulated.
+     *
+     * @return child data nodes. If this element has no data nodes, returns an empty list.
+     */
+    public func dataNodes(): ArrayList<DataNode> {
+        var dataNodes: ArrayList<DataNode> = ArrayList<DataNode>()
+        for (node in childNodesValue) {
+            match (node) {
+                case v: DataNode => dataNodes.append(v)
+                case _ => ()
+            }
+        }
+        return dataNodes
+    }
+
+    /*
+     * Check if this element matches the given evaluator.
+     *
+     * @param evaluator an element evaluator
+     * @return if this element matches
+     */
+    public func check(evaluator: Evaluator): Bool {
+        return evaluator.matches(this.root(), this)
+    }
+
+    /*
+     * Find the closest element up the tree of parents that matches the specified evaluator. Will return itself, an
+     * ancestor, or null if there is no such matching element.
+     *
+     * @param evaluator a query evaluator
+     * @return the closest ancestor element (possibly itself) that matches the provided evaluator. null if not found.
+     */
+    public func closest(evaluator: Evaluator): ?Element {
+        var el: ?Element = this
+        let root: Element = root()
+        do {
+            if (evaluator.matches(root, el())) {
+                return el
+            }
+            el = el().parentElement()
+        } while (el != None)
+        return None
     }
 
     /*
@@ -358,6 +443,40 @@ public open class Element <: Node & Equatable<Element> {
     }
 
     /*
+     * Create and append a new TextNode to this element.
+     *
+     * @param text the (un-encoded) text to add
+     * @return this element
+     */
+    public func appendText(text: String): Element {
+        var node: TextNode = TextNode(text)
+        appendChild(node)
+        return this
+    }
+
+    /*
+     * Create and prepend a new TextNode to this element.
+     *
+     * @param text the decoded text to add
+     * @return this element
+     */
+    public func prependText(text: String): Element {
+        var node: TextNode = TextNode(text)
+        prependChild(node)
+        return this
+    }
+
+    /*
+     * Insert the specified HTML into the DOM before this element (as a preceding sibling).
+     *
+     * @param html HTML to add before this element
+     * @return this element, for chaining
+     */
+    public override func before(html: String): Element {
+        return (super.before(html) as Element)()
+    }
+
+    /*
      * Insert the specified node into the DOM before this node (as a preceding sibling).
      *
      * @param node to add before this element
@@ -365,6 +484,16 @@ public open class Element <: Node & Equatable<Element> {
      */
     public override func before(node: Node): Element {
         return (super.before(node) as Element)()
+    }
+
+    /*
+     * Insert the specified HTML into the DOM after this element (as a following sibling).
+     *
+     * @param html HTML to add after this element
+     * @return this element, for chaining
+     */
+    public override func after(html: String): Element {
+        return (super.after(html) as Element)()
     }
 
     /*
@@ -384,6 +513,416 @@ public open class Element <: Node & Equatable<Element> {
      */
     public override func empty(): Element {
         childNodesValue.clear()
+        return this
+    }
+
+    /*
+     * Wrap the supplied HTML around this element.
+     *
+     * @param html HTML to wrap around this element
+     * @return this element, for chaining.
+     */
+    public override func wrap(html: String): Element {
+        return (super.wrap(html) as Element)()
+    }
+
+    /*
+     * Get sibling elements. If the element has no sibling elements, returns an empty list. An element is not a sibling
+     * of itself, so will not be included in the returned list.
+     *
+     * @return sibling elements
+     */
+    public func siblingElements(): Elements {
+        if (parentNodeAll == None) {
+            return Elements(0)
+        }
+        var elements: ArrayList<Element> = parentElement()().childElementsList()
+        var siblings: Elements = Elements(elements.size - 1)
+        for (el in elements) {
+            if (el != this) {
+                siblings.elementArr.append(el)
+            }
+        }
+        return siblings
+    }
+
+    /*
+     * Gets the next sibling element of this element.
+     *
+     * @return the next element, or null if there is no next element
+     */
+    public func nextElementSibling(): ?Element {
+        if (parentNodeAll == None) {
+            return None
+        }
+        var siblings: ArrayList<Element> = (parent()() as Element)().childElementsList()
+        var index: Int64 = indexInList(this, siblings)
+        if (siblings.size > index + 1) {
+            return siblings[index + 1]
+        } else {
+            return None
+        }
+    }
+
+    /*
+     * Gets the previous element sibling of this element.
+     *
+     * @return the previous element, or null if there is no previous element
+     * @see #nextElementSibling()
+     */
+    public func previousElementSibling(): ?Element {
+        if (parentNodeAll == None) {
+            return None
+        }
+        var siblings: ArrayList<Element> = (parent()() as Element)().childElementsList()
+        var index: Int64 = indexInList(this, siblings)
+        if (index > 0) {
+            return siblings[index - 1]
+        } else {
+            return None
+        }
+    }
+
+    /*
+     * Gets the first Element sibling of this element. That may be this element.
+     *
+     * @return the first sibling that is an element (aka the parent's first element child)
+     */
+    public func firstElementSibling(): Element {
+        if (parent() != None) {
+            var siblings: ArrayList<Element> = parentElement()().childElementsList()
+            if (siblings.size > 1) {
+                return siblings[0]
+            } else {
+                return this
+            }
+        } else {
+            // orphan is its own first sibling
+            return this
+        }
+    }
+
+    /*
+     * Get the list index of this element in its element sibling list.
+     *
+     * @return position in element sibling list
+     */
+    public func elementSiblingIndex(): Int64 {
+        if (parent() == None) {
+            return 0
+        }
+        return indexInList(this, parentElement()().childElementsList())
+    }
+
+    /*
+     * Gets the last element sibling of this element. That may be this element.
+     *
+     * @return the last sibling that is an element (aka the parent's last element child)
+     */
+    public func lastElementSibling(): Element {
+        if (parent() != None) {
+            var siblings: ArrayList<Element> = parentElement()().childElementsList()
+            if (siblings.size > 1) {
+                return siblings[siblings.size - 1]
+            } else {
+                return this
+            }
+        } else {
+            return this
+        }
+    }
+
+    private static func indexInList(search: Element, elements: ArrayList<Element>): Int64 {
+        var size: Int64 = elements.size
+        for (i in 0..size) {
+            if (elements[i] == search) {
+                return i
+            }
+        }
+        return 0
+    }
+
+    /*
+     * Gets the first child of this Element that is an Element, or code null if there is none.
+     *
+     * @return the first Element child node, or null.
+     */
+    public func firstElementChild(): ?Element {
+        var size: Int64 = childNodeSize()
+        if (size == 0) {
+            return None
+        }
+        var children: ArrayList<Node> = ensureChildNodes()
+        for (i in 0..size) {
+            var node: Node = children[i]
+            match (node) {
+                case v: Element => return v
+                case _ => ()
+            }
+        }
+        return None
+    }
+
+    /*
+     * Gets the last child of this Element that is an Element, or code null if there is none.
+     *
+     * @return the last Element child node, or null.
+     */
+    public func lastElementChild(): ?Element {
+        let size: Int64 = childNodeSize()
+        if (size == 0) {
+            return None
+        }
+        var children: ArrayList<Node> = ensureChildNodes()
+        for (i in (size - 1)..=0 : -1) {
+            var node: Node = children[i]
+            match (node) {
+                case v: Element => return v
+                case _ => ()
+            }
+        }
+        return None
+    }
+
+    /*
+     * Get the non-normalized, decoded text of this element and its children, including only any newlines and spaces present in the original source.
+     *
+     * @return decoded, non-normalized text
+     */
+    public func wholeText(): String {
+        var accum: StringBuilder = StringUtil.borrowBuilder()
+        NodeTraversor.traverse(WholeTextNodeVisitor(this, accum), this)
+        return StringUtil.releaseBuilder(accum)
+    }
+
+    static func appendWholeText(node: Node, accum: StringBuilder): Unit {
+        match (node) {
+            case v: TextNode => accum.append(v.getWholeText())
+            case v where v.isNodeNew("br") => accum.append("\n")
+            case _ => ()
+        }
+    }
+
+    /*
+     * Get the non-normalized, decoded text of this element, not including any child elements, including only any newlines and spaces present in the original source.
+     *
+     * @return decoded, non-normalized text that is a direct child of this Element
+     */
+    public func wholeOwnText(): String {
+        var accum: StringBuilder = StringUtil.borrowBuilder()
+        var size: Int64 = childNodeSize()
+        for (i in 0..size) {
+            var node: Node = childNodesValue[i]
+            appendWholeText(node, accum)
+        }
+        return StringUtil.releaseBuilder(accum)
+    }
+
+    /*
+     * Gets the (normalized) text owned by this element only; does not get the combined text of all children.
+     *
+     * @return decoded text, or empty string if none.
+     */
+    public func ownText(): String {
+        var sb: StringBuilder = StringUtil.borrowBuilder()
+        ownText(sb)
+        return StringUtil.releaseBuilder(sb).strip()
+    }
+
+    private func ownText(accum: StringBuilder): Unit {
+        for (i in 0..childNodeSize()) {
+            var child: Node = childNodesValue[i]
+            if (child is TextNode) {
+                var textNode: TextNode = (child as TextNode)()
+                appendNormalisedText(accum, textNode)
+            } else if (child.isNodeNew("br") && !TextNode.lastCharIsWhitespace(accum)) {
+                accum.append(" ")
+            }
+        }
+    }
+
+    static func appendNormalisedText(accum: StringBuilder, textNode: TextNode): Unit {
+        var text: String = textNode.getWholeText()
+        if (preserveWhitespace(textNode.parentNodeAll) || textNode is CDataNode) {
+            accum.append(text)
+        } else {
+            StringUtil.appendNormalisedWhitespace(accum, text, TextNode.lastCharIsWhitespace(accum))
+        }
+    }
+
+    static func preserveWhitespace(node: ?Node): Bool {
+        // looks only at this element and five levels up, to prevent recursion & needless stack searches
+        match (node) {
+            case Some(v: Element) =>
+                var el: ?Element = v
+                var i: Int64 = 0
+                do {
+                    if (el().tagValue.preserveWhitespace()) {
+                        return true
+                    }
+                    el = match (el().parent()) {
+                        case Some(v: Element) => v
+                        case _ => None
+                    }
+                    i++
+                } while (i < 6 && el != None)
+                return false
+            case _ => return false
+        }
+    }
+
+    /*
+     * Checks if the current element or any of its child elements contain non-whitespace text.
+     *
+     * @return true if the element has non-blank text content, false otherwise.
+     */
+    public func hasText(): Bool {
+        var hasText: AtomicBool = AtomicBool(false)
+        filter(HasTextNodeFilter(hasText))
+        return hasText.load()
+    }
+
+    /*
+     * Get the combined data of this element.
+     *
+     * @return the data, or empty string if none
+     */
+    public func data(): String {
+        var sb: StringBuilder = StringUtil.borrowBuilder()
+        traverse(DataNodeVisitor(sb))
+        return StringUtil.releaseBuilder(sb)
+    }
+
+    /*
+     * Gets the literal value of this element's "class" attribute, which may include multiple class names, space separated.
+     *
+     * @return The literal class attribute, or <b>empty string</b> if no class attribute set.
+     */
+    public func className(): String {
+        return attr("class").strip()
+    }
+
+    /*
+     * Get each of the element's class names.
+     *
+     * @return set of classnames, empty if no class attribute
+     */
+    public func classNames(): Set<String> {
+        var names: Array<String> = classSplit.matcher(className()).split()
+        var classNames: Set<String> = HashSet<String>(names)
+
+        // if classNames() was empty, would include an empty class
+        classNames.remove("")
+        return classNames
+    }
+
+    /*
+     * Set the element's class attribute to the supplied class names.
+     *
+     * @param classNames set of classes
+     * @return this element, for chaining
+     */
+    public func classNames(classNames: Set<String>): Element {
+        if (classNames.isEmpty()) {
+            attributes().remove("class")
+        } else {
+            attributes().put("class", StringUtil.join(classNames, " "))
+        }
+        return this
+    }
+
+    /*
+     * Tests if this element has a class. Case-insensitive.(performance sensitive)
+     *
+     * @param className name of class to check for
+     * @return true if it does, false if not
+     */
+    public func hasClass(className: String): Bool {
+        if (attributesValue == None) {
+            return false
+        }
+        var classAttr: String = attributesValue().getIgnoreCase("class")
+        var len: Int64 = classAttr.size
+        var wantLen: Int64 = className.size
+        if (len == 0 || len < wantLen) {
+            return false
+        }
+
+        // if both lengths are equal, only need compare the className with the attribute
+        if (len == wantLen) {
+            return className.equalsIgnoreCase(classAttr)
+        }
+
+        // otherwise, scan for whitespace and compare regions (with no string or arraylist allocations)
+        var inClass: Bool = false
+        var start: Int64 = 0
+        var charList: Array<Char> = classAttr.toArray()
+        for (i in 0..len) {
+            if (StringUtil.isWhitespace(charList[i])) {
+                if (inClass) {
+                    // white space ends a class name, compare it with the requested one, ignore case
+                    if (i - start == wantLen && classAttr.slice(start, wantLen).toLower().equals(
+                        className.slice(0, wantLen).toLower())) {
+                        return true
+                    }
+                    inClass = false
+                }
+            } else {
+                if (!inClass) {
+                    // we're in a class name : keep the start of the substring
+                    inClass = true
+                    start = i
+                }
+            }
+        }
+
+        // check the last entry
+        if (inClass && len - start == wantLen) {
+            return classAttr.slice(start, wantLen).toLower().equals(className.slice(0, wantLen).toLower())
+        }
+        return false
+    }
+
+    /*
+     * Add a class name to this element's class attribute.
+     *
+     * @param className class name to add
+     * @return this element
+     */
+    public func addClass(className: String): Element {
+        var classes: Set<String> = classNames()
+        classes.put(className)
+        classNames(classes)
+        return this
+    }
+
+    /*
+     * Remove a class name from this element's class attribute.
+     *
+     * @param className class name to remove
+     * @return this element
+     */
+    public func removeClass(className: String): Element {
+        var classes: Set<String> = classNames()
+        classes.remove(className)
+        classNames(classes)
+        return this
+    }
+
+    /*
+     * Toggle a class name on this element's class attribute: if present, remove it; otherwise add it.
+     *
+     * @param className class name to toggle
+     * @return this element
+     */
+    public func toggleClass(className: String): Element {
+        var classes: Set<String> = classNames()
+        if (classes.contains(className)) {
+            classes.remove(className)
+        } else {
+            classes.put(className)
+        }
+        classNames(classes)
         return this
     }
 
@@ -434,6 +973,92 @@ public open class Element <: Node & Equatable<Element> {
         }
     }
 
+    /*
+     * Retrieves the element's inner HTML.
+     *
+     * @return String of HTML.
+     */
+    public func html(): String {
+        var accum: StringBuilder = StringUtil.borrowBuilder()
+        html(accum)
+        var htmlValue: String = StringUtil.releaseBuilder(accum)
+        if (NodeUtils.outputSettings(this).prettyPrint()) {
+            return htmlValue.strip()
+        } else {
+            return htmlValue
+        }
+    }
+
+    public override func html(appendable: StringBuilder): StringBuilder {
+        let size: Int64 = childNodesValue.size
+        for (i in 0..size) {
+            childNodesValue[i].outerHtml(appendable)
+        }
+        return appendable
+    }
+
+    public open override func clone(): Element {
+        // splits for orphan
+        var thisClone: Element = doClone(None)
+
+        // Queue up nodes that need their children cloned (BFS).
+        var nodesToProcess: LinkedList<Node> = LinkedList<Node>()
+        nodesToProcess.append(thisClone)
+        while (!nodesToProcess.isEmpty()) {
+            var currParent: Node = nodesToProcess.get(0)
+            nodesToProcess.remove(0)
+            let size: Int64 = currParent.childNodeSize()
+            for (i in 0..size) {
+                let childNodes: ArrayList<Node> = currParent.ensureChildNodes()
+                var childClone: Node = childNodes[i].doClone(currParent)
+                childNodes.set(i, childClone)
+                nodesToProcess.append(childClone)
+            }
+        }
+        return thisClone
+    }
+
+    public open override func shallowClone(): Element {
+        // simpler than implementing a clone version with no child copy
+        match (attributesValue) {
+            case None => return Element(tagValue, baseUri(), None)
+            case Some(v) => return Element(tagValue, baseUri(), v.clone())
+        }
+    }
+
+    protected override func doClone(parent: ?Node): Element {
+        var clone: Element = match (attributesValue) {
+            case None => Element(tagValue, baseUri(), None)
+            case Some(v) => Element(tagValue, baseUri(), v.clone())
+        }
+
+        // can be null, to create an orphan split
+        clone.parentNodeAll = parent
+        if (parent == None) {
+            clone.siblingIndexInt = 0
+        } else {
+            clone.siblingIndexInt = siblingIndexInt
+        }
+
+        // if not keeping the parent, shallowClone the ownerDocument to preserve its settings
+        if (parent == None && !(this is Document)) {
+            var doc: ?Document = ownerDocument()
+            if (doc != None) {
+                var docClone: Document = doc().shallowClone()
+                clone.parentNodeAll = docClone
+                docClone.ensureChildNodes().append(clone)
+            }
+        }
+        if (attributesValue != None) {
+            clone.attributesValue = attributesValue().clone()
+        } else {
+            clone.attributesValue = None
+        }
+        clone.childNodesValue = ArrayList<Node>(childNodesValue.size)
+        clone.childNodesValue.appendAll(childNodesValue)
+        return clone
+    }
+
     public override func clearAttributes(): Element {
         if (attributesValue != None) {
             super.clearAttributes()
@@ -453,6 +1078,16 @@ public open class Element <: Node & Equatable<Element> {
         return element
     }
 
+    public override func traverse(nodeVisitor: NodeVisitor): Element {
+        var element: Element = (super.traverse(nodeVisitor) as Element)()
+        return element
+    }
+
+    public override func filter(nodeFilter: NodeFilter): Element {
+        var element: Element = (super.filter(nodeFilter) as Element)()
+        return element
+    }
+
     private func isFormatAsBlock(out: DocumentOutputSettings): Bool {
         return tagValue.formatAsBlock() || (parent() != None && (parent()() as Element)().tag().formatAsBlock()) ||
             out.outline()
@@ -469,5 +1104,106 @@ public open class Element <: Node & Equatable<Element> {
 
     public operator func ==(that: Element): Bool {
         return refEq(this, that)
+    }
+}
+
+class WholeTextNodeVisitor <: NodeVisitor {
+    var el: Element
+    var accum: StringBuilder
+
+    init(el: Element, accum: StringBuilder) {
+        this.el = el
+        this.accum = accum
+    }
+
+    public override func head(node: Node, depth: Int64): Unit {
+        Element.appendWholeText(node, accum)
+    }
+}
+
+class HasTextNodeFilter <: NodeFilter {
+    var hasText: AtomicBool = AtomicBool(false)
+
+    init(hasText: AtomicBool) {
+        this.hasText = hasText
+    }
+
+    public override func head(node: Node, depth: Int64): FilterResult {
+        if (node is TextNode) {
+            var textNode: TextNode = (node as TextNode)()
+            if (!textNode.isBlank()) {
+                hasText.store(true)
+                return FilterResult.STOP
+            }
+        }
+        return FilterResult.CONTINUE
+    }
+}
+
+class DataNodeVisitor <: NodeVisitor {
+    var sb: StringBuilder
+
+    init(sb: StringBuilder) {
+        this.sb = sb
+    }
+
+    public override func head(childNode: Node, depth: Int64): Unit {
+        if (childNode is DataNode) {
+            var data: DataNode = (childNode as DataNode)()
+            sb.append(data.getWholeData())
+        } else if (childNode is Comment) {
+            var comment: Comment = (childNode as Comment)()
+            sb.append(comment.getData())
+        } else if (childNode is CDataNode) {
+            // this shouldn't really happen because the html parser won't see the cdata as anything special when parsing script.
+            // but in case another type gets through.
+            var cDataNode: CDataNode = (childNode as CDataNode)()
+            sb.append(cDataNode.getWholeText())
+        }
+    }
+}
+
+class TextNodeVisitor <: NodeVisitor {
+    var accum: StringBuilder = StringBuilder()
+
+    init(accum: StringBuilder) {
+        this.accum = accum
+    }
+
+    public override func head(node: Node, depth: Int64): Unit {
+        if (node is TextNode) {
+            var textNode: TextNode = (node as TextNode)()
+            Element.appendNormalisedText(accum, textNode)
+        } else if (node is Element) {
+            var element: Element = (node as Element)()
+            if (accum.size > 0 && (element.isBlock() || element.isNodeNew("br")) &&
+                !TextNode.lastCharIsWhitespace(accum)) {
+                accum.append(' ')
+            }
+        }
+    }
+
+    public override func tail(node: Node, depth: Int64): Unit {
+        // make sure there is a space between block tags and 
+        // immediately following text nodes or inline elements <div>One</div>Two should be "One Two".
+        if (node is Element) {
+            var element: Element = (node as Element)()
+            var next: ?Node = node.nextSibling()
+            if (next == None) {
+                return
+            }
+            var isBlock = element.isBlock()
+            var isTextNode = next() is TextNode
+            var isElement = next() is Element
+            var isFormatAsBlock = false
+            if (isElement) {
+                isFormatAsBlock = (next() as Element)().tagValue.formatAsBlock()
+            }
+            var isLastCharIsWhitespace = !TextNode.lastCharIsWhitespace(accum)
+
+            if (isBlock && (isTextNode || isElement && !isFormatAsBlock) && isLastCharIsWhitespace) {
+                accum.append(' ')
+            }
+        }
     }
 }

@@ -725,7 +725,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
      *
      * @return outer HTML.
      */
-    public open override func toString(): String {
+    public open func toString(): String {
         return outerHtml()
     }
 
