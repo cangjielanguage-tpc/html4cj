@@ -878,94 +878,707 @@ class BeforeAttributeValue <: TokeniserState {
     }
 }
 class AttributeValue_doubleQuoted <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let value = r.consumeAttributeQuoted(false)
+        if (value.size > 0) {
+            t.tagPending.appendAttributeValue(value)
+        } else {
+            t.tagPending.setEmptyAttributeValue()
+        }
+
+        let c = r.consume()
+        match (c) {
+            case '"' => t.transition(AfterAttributeValue_quoted)
+            case '&' =>
+                let ref = t.consumeCharacterReference('"', true)
+                if (ref != None) {
+                    t.tagPending.appendAttributeValue(ref())
+                } else {
+                    t.tagPending.appendAttributeValue('&')
+                }
+            case v where v == nullChar =>
+                t.error(this)
+                t.tagPending.appendAttributeValue(replacementChar)
+            case v where v == eof =>
+                t.eofError(this)
+                t.transition(Data)
+            case _ => // hit end of buffer in first read, still in attribute
+                t.tagPending.appendAttributeValue(c)
+        }
+    }
 }
 class AttributeValue_singleQuoted <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let value = r.consumeAttributeQuoted(true)
+        if (value.size > 0) {
+            t.tagPending.appendAttributeValue(value)
+        } else {
+            t.tagPending.setEmptyAttributeValue()
+        }
+
+        let c = r.consume()
+        match (c) {
+            case '\'' => t.transition(AfterAttributeValue_quoted)
+            case '&' =>
+                let ref = t.consumeCharacterReference('\'', true)
+                if (ref != None) {
+                    t.tagPending.appendAttributeValue(ref())
+                } else {
+                    t.tagPending.appendAttributeValue('&')
+                }
+            case v where v == nullChar =>
+                t.error(this)
+                t.tagPending.appendAttributeValue(replacementChar)
+            case v where v == eof =>
+                t.eofError(this)
+                t.transition(Data)
+            case _ => // hit end of buffer in first read, still in attribute
+                t.tagPending.appendAttributeValue(c)
+        }
+    }
 }
 class AttributeValue_unquoted <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let value = r.consumeToAnySorted(attributeValueUnquoted)
+        if (value.size > 0) {
+            t.tagPending.appendAttributeValue(value)
+        }
+
+        let c = r.consume()
+        match (c) {
+            case '\t' | '\n' | '\r' | '\f' | ' ' => t.transition(BeforeAttributeName)
+            case '&' =>
+                let ref = t.consumeCharacterReference('>', true)
+                if (ref != None) {
+                    t.tagPending.appendAttributeValue(ref())
+                } else {
+                    t.tagPending.appendAttributeValue('&')
+                }
+            case '>' =>
+                t.emitTagPending()
+                t.transition(Data)
+            case v where v == nullChar =>
+                t.error(this)
+                t.tagPending.appendAttributeValue(replacementChar)
+            case v where v == eof =>
+                t.eofError(this)
+                t.transition(Data)
+            case '"' | '\'' | '<' | '=' | '`' =>
+                t.error(this)
+                t.tagPending.appendAttributeValue(c)
+            case _ => // hit end of buffer in first read, still in attribute
+                t.tagPending.appendAttributeValue(c)
+        }
+    }
 }
 
 // CharacterReferenceInAttributeValue state handled inline
 class AfterAttributeValue_quoted <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '\t' | '\n' | '\r' | '\f' | ' ' => t.transition(BeforeAttributeName)
+            case '/' => t.transition(SelfClosingStartTag)
+            case '>' =>
+                t.emitTagPending()
+                t.transition(Data)
+            case v where v == eof =>
+                t.eofError(this)
+                t.transition(Data)
+            case _ =>
+                r.unconsume()
+                t.error(this)
+                t.transition(BeforeAttributeName)
+        }
+    }
 }
 class SelfClosingStartTag <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '>' =>
+                t.tagPending.selfClosing = true
+                t.emitTagPending()
+                t.transition(Data)
+            case v where v == eof =>
+                t.eofError(this)
+                t.transition(Data)
+            case _ =>
+                r.unconsume()
+                t.error(this)
+                t.transition(BeforeAttributeName)
+        }
+    }
 }
 class BogusComment <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        t.commentPending.append(r.consumeTo('>'))
+        let next = r.current()
+        if (next == '>' || next == eof) {
+            r.consume()
+            t.emitCommentPending()
+            t.transition(Data)
+        }
+    }
 }
 class MarkupDeclarationOpen <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        if (r.matchConsume("--")) {
+            t.createCommentPending()
+            t.transition(CommentStart)
+        } else if (r.matchConsumeIgnoreCase("DOCTYPE")) {
+            t.transition(Doctype)
+        } else if (r.matchConsume("[CDATA[")) {
+            t.createTempBuffer()
+            t.transition(CdataSection)
+        } else {
+            t.error(this)
+            t.createBogusCommentPending()
+            t.transition(BogusComment)
+        }
+    }
 }
 class CommentStart <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '-' => t.transition(CommentStartDash)
+            case v where v == nullChar =>
+                t.error(this)
+                t.commentPending.append(replacementChar)
+                t.transition(Comment)
+            case '>' =>
+                t.error(this)
+                t.emitCommentPending()
+                t.transition(Data)
+            case v where v == eof =>
+                t.eofError(this)
+                t.emitCommentPending()
+                t.transition(Data)
+            case _ =>
+                r.unconsume()
+                t.transition(Comment)
+        }
+    }
 }
 class CommentStartDash <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '-' => t.transition(CommentEnd)
+            case v where v == nullChar =>
+                t.error(this)
+                t.commentPending.append(replacementChar)
+                t.transition(Comment)
+            case '>' =>
+                t.error(this)
+                t.emitCommentPending()
+                t.transition(Data)
+            case v where v == eof =>
+                t.eofError(this)
+                t.emitCommentPending()
+                t.transition(Data)
+            case _ =>
+                t.commentPending.append(c)
+                t.transition(Comment)
+        }
+    }
 }
 class CommentState <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.current()
+        match (c) {
+            case '-' => t.advanceTransition(CommentEndDash)
+            case v where v == nullChar =>
+                t.error(this)
+                r.advance()
+                t.commentPending.append(replacementChar)
+            case v where v == eof =>
+                t.eofError(this)
+                t.emitCommentPending()
+                t.transition(Data)
+            case _ => t.commentPending.append(r.consumeToAny(['-', nullChar]))
+        }
+    }
 }
 class CommentEndDash <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '-' => t.transition(CommentEnd)
+            case v where v == nullChar =>
+                t.error(this)
+                t.commentPending.append('-').append(replacementChar)
+                t.transition(Comment)
+            case v where v == eof =>
+                t.eofError(this)
+                t.emitCommentPending()
+                t.transition(Data)
+            case _ =>
+                t.commentPending.append('-').append(c)
+                t.transition(Comment)
+        }
+    }
 }
 class CommentEnd <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '>' =>
+                t.emitCommentPending()
+                t.transition(Data)
+            case v where v == nullChar =>
+                t.error(this)
+                t.commentPending.append("--").append(replacementChar)
+                t.transition(Comment)
+            case '!' => t.transition(CommentEndBang)
+            case '-' => t.commentPending.append('-')
+            case v where v == eof =>
+                t.eofError(this)
+                t.emitCommentPending()
+                t.transition(Data)
+            case _ =>
+                t.commentPending.append("--").append(c)
+                t.transition(Comment)
+        }
+    }
 }
 class CommentEndBang <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '-' =>
+                t.commentPending.append("--!")
+                t.transition(CommentEndDash)
+            case '>' =>
+                t.emitCommentPending()
+                t.transition(Data)
+            case v where v == nullChar =>
+                t.error(this)
+                t.commentPending.append("--!").append(replacementChar)
+                t.transition(Comment)
+            case v where v == eof =>
+                t.eofError(this)
+                t.emitCommentPending()
+                t.transition(Data)
+            case _ =>
+                t.commentPending.append("--!").append(c)
+                t.transition(Comment)
+        }
+    }
 }
 class DoctypeState <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '\t' | '\n' | '\r' | '\f' | ' ' => t.transition(BeforeDoctypeName)
+            case v where v == eof =>
+                t.eofError(this)
+
+                // note: fall through to > case
+                t.error(this)
+                t.createDoctypePending()
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case '>' =>
+                // catch invalid <!DOCTYPE>
+                t.error(this)
+                t.createDoctypePending()
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case _ =>
+                t.error(this)
+                t.transition(BeforeDoctypeName)
+        }
+    }
 }
 class BeforeDoctypeName <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        if (r.matchesAsciiAlpha()) {
+            t.createDoctypePending()
+            t.transition(DoctypeName)
+            return
+        }
+        let c = r.consume()
+        match (c) {
+            case '\t' | '\n' | '\r' | '\f' | ' ' => () // ignore whitespace
+            case v where v == nullChar =>
+                t.error(this)
+                t.createDoctypePending()
+                t.doctypePending.name.append(replacementChar)
+                t.transition(DoctypeName)
+            case v where v == eof =>
+                t.eofError(this)
+                t.createDoctypePending()
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case _ =>
+                t.createDoctypePending()
+                t.doctypePending.name.append(c)
+                t.transition(DoctypeName)
+        }
+    }
 }
 class DoctypeName <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        if (r.matchesLetter()) {
+            let name = r.consumeLetterSequence()
+            t.doctypePending.name.append(name)
+            return
+        }
+        let c = r.consume()
+        match (c) {
+            case '>' =>
+                t.emitDoctypePending()
+                t.transition(Data)
+            case '\t' | '\n' | '\r' | '\f' | ' ' => t.transition(AfterDoctypeName)
+            case v where v == nullChar =>
+                t.error(this)
+                t.doctypePending.name.append(replacementChar)
+            case v where v == eof =>
+                t.eofError(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case _ => t.doctypePending.name.append(c)
+        }
+    }
 }
 class AfterDoctypeName <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        if (r.isEmpty()) {
+            t.eofError(this)
+            t.doctypePending.forceQuirks = true
+            t.emitDoctypePending()
+            t.transition(Data)
+            return
+        }
+        if (r.matchesAny('\t', '\n', '\r', '\f', ' ')) {
+            r.advance() // ignore whitespace
+        } else if (r.matches('>')) {
+            t.emitDoctypePending()
+            t.advanceTransition(Data)
+        } else if (r.matchConsumeIgnoreCase(DocumentType.PUBLIC_KEY)) {
+            t.doctypePending.pubSysKey = DocumentType.PUBLIC_KEY
+            t.transition(AfterDoctypePublicKeyword)
+        } else if (r.matchConsumeIgnoreCase(DocumentType.SYSTEM_KEY)) {
+            t.doctypePending.pubSysKey = DocumentType.SYSTEM_KEY
+            t.transition(AfterDoctypeSystemKeyword)
+        } else {
+            t.error(this)
+            t.doctypePending.forceQuirks = true
+            t.advanceTransition(BogusDoctype)
+        }
+    }
 }
 class AfterDoctypePublicKeyword <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '\t' | '\n' | '\r' | '\f' | ' ' => t.transition(BeforeDoctypePublicIdentifier)
+            case '"' =>
+                t.error(this)
+
+                // set public id to empty string
+                t.transition(DoctypePublicIdentifier_doubleQuoted)
+            case '\'' =>
+                t.error(this)
+
+                // set public id to empty string
+                t.transition(DoctypePublicIdentifier_singleQuoted)
+            case '>' =>
+                t.error(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case v where v == eof =>
+                t.eofError(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case _ =>
+                t.error(this)
+                t.doctypePending.forceQuirks = true
+                t.transition(BogusDoctype)
+        }
+    }
 }
 class BeforeDoctypePublicIdentifier <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '\t' | '\n' | '\r' | '\f' | ' ' => ()
+            case '"' => // set public id to empty string
+                t.transition(DoctypePublicIdentifier_doubleQuoted)
+            case '\'' => // set public id to empty string
+                t.transition(DoctypePublicIdentifier_singleQuoted)
+            case '>' =>
+                t.error(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case v where v == eof =>
+                t.eofError(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case _ =>
+                t.error(this)
+                t.doctypePending.forceQuirks = true
+                t.transition(BogusDoctype)
+        }
+    }
 }
 class DoctypePublicIdentifier_doubleQuoted <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '"' => t.transition(AfterDoctypePublicIdentifier)
+            case v where v == nullChar =>
+                t.error(this)
+                t.doctypePending.publicIdentifier.append(replacementChar)
+            case '>' =>
+                t.error(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case v where v == eof =>
+                t.eofError(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case _ => t.doctypePending.publicIdentifier.append(c)
+        }
+    }
 }
 class DoctypePublicIdentifier_singleQuoted <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '\'' => t.transition(AfterDoctypePublicIdentifier)
+            case v where v == nullChar =>
+                t.error(this)
+                t.doctypePending.publicIdentifier.append(replacementChar)
+            case '>' =>
+                t.error(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case v where v == eof =>
+                t.eofError(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case _ => t.doctypePending.publicIdentifier.append(c)
+        }
+    }
 }
 class AfterDoctypePublicIdentifier <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '\t' | '\n' | '\r' | '\f' | ' ' => t.transition(BetweenDoctypePublicAndSystemIdentifiers)
+            case '>' =>
+                t.emitDoctypePending()
+                t.transition(Data)
+            case '"' =>
+                t.error(this)
+
+                // system id empty
+                t.transition(DoctypeSystemIdentifier_doubleQuoted)
+            case '\'' =>
+                t.error(this)
+
+                // system id empty
+                t.transition(DoctypeSystemIdentifier_singleQuoted)
+            case v where v == eof =>
+                t.eofError(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case _ =>
+                t.error(this)
+                t.doctypePending.forceQuirks = true
+                t.transition(BogusDoctype)
+        }
+    }
 }
 class BetweenDoctypePublicAndSystemIdentifiers <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '\t' | '\n' | '\r' | '\f' | ' ' => ()
+            case '>' =>
+                t.emitDoctypePending()
+                t.transition(Data)
+            case '"' =>
+                t.error(this)
+
+                // system id empty
+                t.transition(DoctypeSystemIdentifier_doubleQuoted)
+            case '\'' =>
+                t.error(this)
+
+                // system id empty
+                t.transition(DoctypeSystemIdentifier_singleQuoted)
+            case v where v == eof =>
+                t.eofError(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case _ =>
+                t.error(this)
+                t.doctypePending.forceQuirks = true
+                t.transition(BogusDoctype)
+        }
+    }
 }
 class AfterDoctypeSystemKeyword <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '\t' | '\n' | '\r' | '\f' | ' ' => t.transition(BeforeDoctypeSystemIdentifier)
+            case '>' =>
+                t.error(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case '"' =>
+                t.error(this)
+
+                // system id empty
+                t.transition(DoctypeSystemIdentifier_doubleQuoted)
+            case '\'' =>
+                t.error(this)
+
+                // system id empty
+                t.transition(DoctypeSystemIdentifier_singleQuoted)
+            case v where v == eof =>
+                t.eofError(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case _ =>
+                t.error(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+        }
+    }
 }
 class BeforeDoctypeSystemIdentifier <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '\t' | '\n' | '\r' | '\f' | ' ' => ()
+            case '"' => // set system id to empty string
+                t.transition(DoctypeSystemIdentifier_doubleQuoted)
+            case '\'' => // set public id to empty string
+                t.transition(DoctypeSystemIdentifier_singleQuoted)
+            case '>' =>
+                t.error(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case v where v == eof =>
+                t.eofError(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case _ =>
+                t.error(this)
+                t.doctypePending.forceQuirks = true
+                t.transition(BogusDoctype)
+        }
+    }
 }
 class DoctypeSystemIdentifier_doubleQuoted <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '"' => t.transition(AfterDoctypeSystemIdentifier)
+            case v where v == nullChar =>
+                t.error(this)
+                t.doctypePending.systemIdentifier.append(replacementChar)
+            case '>' =>
+                t.error(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case v where v == eof =>
+                t.eofError(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case _ => t.doctypePending.systemIdentifier.append(c)
+        }
+    }
 }
 class DoctypeSystemIdentifier_singleQuoted <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '\'' => t.transition(AfterDoctypeSystemIdentifier)
+            case v where v == nullChar =>
+                t.error(this)
+                t.doctypePending.systemIdentifier.append(replacementChar)
+            case '>' =>
+                t.error(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case v where v == eof =>
+                t.eofError(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case _ => t.doctypePending.systemIdentifier.append(c)
+        }
+    }
 }
 class AfterDoctypeSystemIdentifier <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '\t' | '\n' | '\r' | '\f' | ' ' => ()
+            case '>' =>
+                t.emitDoctypePending()
+                t.transition(Data)
+            case v where v == eof =>
+                t.eofError(this)
+                t.doctypePending.forceQuirks = true
+                t.emitDoctypePending()
+                t.transition(Data)
+            case _ =>
+                // NOT force quirks
+                t.error(this)
+                t.transition(BogusDoctype)
+        }
+    }
 }
 class BogusDoctype <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '>' =>
+                t.emitDoctypePending()
+                t.transition(Data)
+            case v where v == eof =>
+                t.emitDoctypePending()
+                t.transition(Data)
+            case _ => () // ignore char
+        }
+    }
 }
 class CdataSection <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let data = r.consumeTo("]]>")
+        t.dataBuffer.append(data)
+        if (r.matchConsume("]]>") || r.isEmpty()) {
+            t.emit(CDataToken(t.dataBuffer.toString()))
+            t.transition(Data)
+        } // otherwise, buffer underrun, stay in data section
+    }
 }

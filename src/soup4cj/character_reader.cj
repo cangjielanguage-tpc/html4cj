@@ -6,7 +6,6 @@ let nullStringReader = StringReader("")
  * CharacterReader consumes tokens off a string. Used internally by jsoup. API subject to changes.
  */
 class CharacterReader {
-    // todo java eof -1
     public static let EOF = '\u{FFFF}'
 
     private static let maxStringCacheLen: Int64 = 12
