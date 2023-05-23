@@ -165,7 +165,7 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
      */
     public func html(): String {
         var sb: StringBuilder = StringUtil.borrowBuilder()
-        html(sb, DocumentOutputSettings())
+        html(sb, Document("").outputSettings())
         return StringUtil.releaseBuilder(sb)
     }
 

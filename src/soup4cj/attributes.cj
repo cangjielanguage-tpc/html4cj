@@ -453,7 +453,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
         var sb: StringBuilder = StringUtil.borrowBuilder()
 
         // output settings a bit funky, but this html() seldom used
-        html(sb, DocumentOutputSettings())
+        html(sb, Document("").outputSettings())
         return StringUtil.releaseBuilder(sb)
     }
 
