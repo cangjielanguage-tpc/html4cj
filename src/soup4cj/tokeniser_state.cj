@@ -169,146 +169,713 @@ abstract class TokeniserState <: ToString {
      * Handles RawtextEndTagName, ScriptDataEndTagName, and ScriptDataEscapedEndTagName. Same body impl, just
      * different else exit transitions.
      */
-    protected static func handleDataEndTag(t: Tokeniser, r: CharacterReader, elseTransition: TokeniserState): Unit {}
+    protected static func handleDataEndTag(t: Tokeniser, r: CharacterReader, elseTransition: TokeniserState): Unit {
+        if (r.matchesLetter()) {
+            let name: String = r.consumeLetterSequence()
+            t.tagPending.appendTagName(name)
+            t.dataBuffer.append(name)
+            return
+        }
+
+        var needsExitTransition: Bool = false
+        if (t.isAppropriateEndTagToken() && !r.isEmpty()) {
+            let c: Char = r.consume()
+            match (c) {
+                case '\t' | '\n' | '\r' | '\f' | ' ' => t.transition(BeforeAttributeName)
+                case '/' => t.transition(SelfClosingStartTag)
+                case '>' =>
+                    t.emitTagPending()
+                    t.transition(Data)
+                case _ =>
+                    t.dataBuffer.append(c)
+                    needsExitTransition = true
+            }
+        } else {
+            needsExitTransition = true
+        }
+
+        if (needsExitTransition) {
+            t.emit("</")
+            t.emit(t.dataBuffer)
+            t.transition(elseTransition)
+        }
+    }
 
     protected static func readRawData(
         t: Tokeniser,
         r: CharacterReader,
         current: TokeniserState,
         advance: TokeniserState
-    ): Unit {}
+    ): Unit {
+        match (r.current()) {
+            case '<' => t.advanceTransition(advance)
+            case v where v == nullChar =>
+                t.error(current)
+                r.advance()
+                t.emit(replacementChar)
+            case v where v == eof => t.emit(EOFToken())
+            case _ =>
+                let data: String = r.consumeRawData()
+                t.emit(data)
+        }
+    }
 
-    protected static func readCharRef(t: Tokeniser, advance: TokeniserState): Unit {}
+    protected static func readCharRef(t: Tokeniser, advance: TokeniserState): Unit {
+        let c = t.consumeCharacterReference(None, false)
+        if (c == None) {
+            t.emit('&')
+        } else {
+            t.emit(c())
+        }
+        t.transition(advance)
+    }
 
-    protected static func readEndTag(t: Tokeniser, r: CharacterReader, a: TokeniserState, b: TokeniserState): Unit {}
+    protected static func readEndTag(t: Tokeniser, r: CharacterReader, a: TokeniserState, b: TokeniserState): Unit {
+        if (r.matchesAsciiAlpha()) {
+            t.createTagPending(false)
+            t.transition(a)
+        } else {
+            t.emit("</")
+            t.transition(b)
+        }
+    }
 
     protected static func handleDataDoubleEscapeTag(
         t: Tokeniser,
         r: CharacterReader,
         primary: TokeniserState,
         fallback: TokeniserState
-    ): Unit {}
+    ): Unit {
+        if (r.matchesLetter()) {
+            let name: String = r.consumeLetterSequence()
+            t.dataBuffer.append(name)
+            t.emit(name)
+            return
+        }
+
+        let c = r.consume()
+        match (c) {
+            case '\t' | '\n' | '\r' | '\f' | ' ' | '/' | '>' =>
+                if (t.dataBuffer.toString().equals("script")) {
+                    t.transition(primary)
+                } else {
+                    t.transition(fallback)
+                }
+                t.emit(c)
+            case _ =>
+                r.unconsume()
+                t.transition(fallback)
+        }
+    }
 }
 
 class Data <: TokeniserState {
     // in data state, gather characters until a character reference or tag is found
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        match (r.current()) {
+            case '&' => t.advanceTransition(CharacterReferenceInData)
+            case '<' => t.advanceTransition(TagOpen)
+            case v where v == nullChar =>
+                t.error(this) // NOT replacement character (oddly?)
+                t.emit(r.consume())
+            case v where v == eof => t.emit(EOFToken())
+            case _ =>
+                let data = r.consumeData()
+                t.emit(data)
+        }
+    }
 }
 class CharacterReferenceInData <: TokeniserState {
     // from & in data
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        readCharRef(t, Data)
+    }
 }
 class Rcdata <: TokeniserState {
     // handles data in title, textarea etc
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        match (r.current()) {
+            case '&' => t.advanceTransition(CharacterReferenceInRcdata)
+            case '<' => t.advanceTransition(RcdataLessthanSign)
+            case v where v == nullChar =>
+                t.error(this)
+                r.advance()
+                t.emit(replacementChar)
+            case v where v == eof => t.emit(EOFToken())
+            case _ =>
+                let data = r.consumeData()
+                t.emit(data)
+        }
+    }
 }
 class CharacterReferenceInRcdata <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        readCharRef(t, Rcdata)
+    }
 }
 class Rawtext <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        readRawData(t, r, this, RawtextLessthanSign)
+    }
 }
 class ScriptData <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        readRawData(t, r, this, ScriptDataLessthanSign)
+    }
 }
 class PLAINTEXT <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        match (r.current()) {
+            case v where v == nullChar =>
+                t.error(this)
+                r.advance()
+                t.emit(replacementChar)
+            case v where v == eof => t.emit(EOFToken())
+            case _ =>
+                let data = r.consumeTo(nullChar)
+                t.emit(data)
+        }
+    }
 }
 class TagOpen <: TokeniserState {
     // from < in data
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        match (r.current()) {
+            case '!' => t.advanceTransition(MarkupDeclarationOpen)
+            case '/' => t.advanceTransition(EndTagOpen)
+            case '?' =>
+                t.createBogusCommentPending()
+                t.transition(BogusComment)
+            case _ =>
+                if (r.matchesAsciiAlpha()) {
+                    t.createTagPending(true)
+                    t.transition(TagName)
+                } else {
+                    t.error(this)
+                    t.emit('<') // char that got us here
+                    t.transition(Data)
+                }
+        }
+    }
 }
 class EndTagOpen <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        if (r.isEmpty()) {
+            t.eofError(this)
+            t.emit("</")
+            t.transition(Data)
+        } else if (r.matchesAsciiAlpha()) {
+            t.createTagPending(false)
+            t.transition(TagName)
+        } else if (r.matches('>')) {
+            t.error(this)
+            t.advanceTransition(Data)
+        } else {
+            t.error(this)
+            t.createBogusCommentPending()
+            t.commentPending.append('/') // push the / back on that got us here
+            t.transition(BogusComment)
+        }
+    }
 }
 class TagName <: TokeniserState {
     // from < or </ in data, will have start or end tag pending
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        // previous TagOpen state did NOT consume, will have a letter char in current
+        let tagName = r.consumeTagName()
+        t.tagPending.appendTagName(tagName)
+
+        let c = r.consume()
+        match (c) {
+            case '\t' | '\n' | '\r' | '\f' | ' ' => t.transition(BeforeAttributeName)
+            case '/' => t.transition(SelfClosingStartTag)
+            case '<' =>
+                // NOTE=> out of spec, but clear author intent
+                r.unconsume()
+                t.error(this)
+
+                // intended fall through to next >
+                t.emitTagPending()
+                t.transition(Data)
+            case '>' =>
+                t.emitTagPending()
+                t.transition(Data)
+            case v where v == nullChar => // replacement
+                t.tagPending.appendTagName(replacementStr)
+            case v where v == eof =>
+                // should emit pending tag?
+                t.eofError(this)
+                t.transition(Data)
+            case _ => // buffer underrun
+                t.tagPending.appendTagName(c)
+        }
+    }
 }
 class RcdataLessthanSign <: TokeniserState {
     // from < in rcdata
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        if (r.matches('/')) {
+            t.createTempBuffer()
+            t.advanceTransition(RCDATAEndTagOpen)
+        } else if (r.matchesAsciiAlpha() && t.appropriateEndTagName() != None &&
+            !r.containsIgnoreCase(t.appropriateEndTagSeq())) {
+            // diverge from spec: got a start tag, but there's no appropriate end tag (</title>), 
+            // so rather than consuming to EOF break out here
+            t.tagPending = t.createTagPending(false).name(t.appropriateEndTagName()())
+            t.emitTagPending()
+            t.transition(TagOpen) // straight into TagOpen, as we came from < and looks like we're on a start tag
+        } else {
+            t.emit("<")
+            t.transition(Rcdata)
+        }
+    }
 }
 class RCDATAEndTagOpen <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        if (r.matchesAsciiAlpha()) {
+            t.createTagPending(false)
+            t.tagPending.appendTagName(r.current())
+            t.dataBuffer.append(r.current())
+            t.advanceTransition(RCDATAEndTagName)
+        } else {
+            t.emit("</")
+            t.transition(Rcdata)
+        }
+    }
 }
 class RCDATAEndTagName <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
-    private func anythingElse(t: Tokeniser, r: CharacterReader) {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        if (r.matchesAsciiAlpha()) {
+            let name = r.consumeLetterSequence()
+            t.tagPending.appendTagName(name)
+            t.dataBuffer.append(name)
+            return
+        }
+
+        let c = r.consume()
+        match (c) {
+            case '\t' | '\n' | '\r' | '\f' | ' ' =>
+                if (t.isAppropriateEndTagToken()) {
+                    t.transition(BeforeAttributeName)
+                } else {
+                    anythingElse(t, r)
+                }
+            case '/' =>
+                if (t.isAppropriateEndTagToken()) {
+                    t.transition(SelfClosingStartTag)
+                } else {
+                    anythingElse(t, r)
+                }
+            case '>' =>
+                if (t.isAppropriateEndTagToken()) {
+                    t.emitTagPending()
+                    t.transition(Data)
+                } else {
+                    anythingElse(t, r)
+                }
+            case _ => anythingElse(t, r)
+        }
+    }
+    private func anythingElse(t: Tokeniser, r: CharacterReader) {
+        t.emit("</")
+        t.emit(t.dataBuffer)
+        r.unconsume()
+        t.transition(Rcdata)
+    }
 }
 class RawtextLessthanSign <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        if (r.matches('/')) {
+            t.createTempBuffer()
+            t.advanceTransition(RawtextEndTagOpen)
+        } else {
+            t.emit('<')
+            t.transition(Rawtext)
+        }
+    }
 }
 class RawtextEndTagOpen <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        readEndTag(t, r, RawtextEndTagName, Rawtext)
+    }
 }
 class RawtextEndTagName <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        handleDataEndTag(t, r, Rawtext)
+    }
 }
 class ScriptDataLessthanSign <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '/' =>
+                t.createTempBuffer()
+                t.transition(ScriptDataEndTagOpen)
+            case '!' =>
+                t.emit("<!")
+                t.transition(ScriptDataEscapeStart)
+            case v where v == eof =>
+                t.emit("<")
+                t.eofError(this)
+                t.transition(Data)
+            case _ =>
+                t.emit("<")
+                r.unconsume()
+                t.transition(ScriptData)
+        }
+    }
 }
 class ScriptDataEndTagOpen <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        readEndTag(t, r, ScriptDataEndTagName, ScriptData)
+    }
 }
 class ScriptDataEndTagName <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        handleDataEndTag(t, r, ScriptData)
+    }
 }
 class ScriptDataEscapeStart <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        if (r.matches('-')) {
+            t.emit('-')
+            t.advanceTransition(ScriptDataEscapeStartDash)
+        } else {
+            t.transition(ScriptData)
+        }
+    }
 }
 class ScriptDataEscapeStartDash <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        if (r.matches('-')) {
+            t.emit('-')
+            t.advanceTransition(ScriptDataEscapedDashDash)
+        } else {
+            t.transition(ScriptData)
+        }
+    }
 }
 class ScriptDataEscaped <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        if (r.isEmpty()) {
+            t.eofError(this)
+            t.transition(Data)
+            return
+        }
+        let c = r.current()
+        match (c) {
+            case '-' =>
+                t.emit('-')
+                t.advanceTransition(ScriptDataEscapedDash)
+            case '<' => t.advanceTransition(ScriptDataEscapedLessthanSign)
+            case v where v == nullChar =>
+                t.error(this)
+                r.advance()
+                t.emit(replacementChar)
+            case _ =>
+                let data = r.consumeToAny('-', '<', nullChar)
+                t.emit(data)
+        }
+    }
 }
 class ScriptDataEscapedDash <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        if (r.isEmpty()) {
+            t.eofError(this)
+            t.transition(Data)
+            return
+        }
+        let c = r.consume()
+        match (c) {
+            case '-' =>
+                t.emit(c)
+                t.transition(ScriptDataEscapedDashDash)
+            case '<' => t.transition(ScriptDataEscapedLessthanSign)
+            case v where v == nullChar =>
+                t.error(this)
+                t.emit(replacementChar)
+                t.transition(ScriptDataEscaped)
+            case _ =>
+                t.emit(c)
+                t.transition(ScriptDataEscaped)
+        }
+    }
 }
 class ScriptDataEscapedDashDash <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        if (r.isEmpty()) {
+            t.eofError(this)
+            t.transition(Data)
+            return
+        }
+        let c = r.consume()
+        match (c) {
+            case '-' => t.emit(c)
+            case '<' => t.transition(ScriptDataEscapedLessthanSign)
+            case '>' =>
+                t.emit(c)
+                t.transition(ScriptData)
+            case v where v == nullChar =>
+                t.error(this)
+                t.emit(replacementChar)
+                t.transition(ScriptDataEscaped)
+            case _ =>
+                t.emit(c)
+                t.transition(ScriptDataEscaped)
+        }
+    }
 }
 class ScriptDataEscapedLessthanSign <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        if (r.matchesAsciiAlpha()) {
+            t.createTempBuffer()
+            t.dataBuffer.append(r.current())
+            t.emit("<")
+            t.emit(r.current())
+            t.advanceTransition(ScriptDataDoubleEscapeStart)
+        } else if (r.matches('/')) {
+            t.createTempBuffer()
+            t.advanceTransition(ScriptDataEscapedEndTagOpen)
+        } else {
+            t.emit('<')
+            t.transition(ScriptDataEscaped)
+        }
+    }
 }
 class ScriptDataEscapedEndTagOpen <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        if (r.matchesAsciiAlpha()) {
+            t.createTagPending(false)
+            t.tagPending.appendTagName(r.current())
+            t.dataBuffer.append(r.current())
+            t.advanceTransition(ScriptDataEscapedEndTagName)
+        } else {
+            t.emit("</")
+            t.transition(ScriptDataEscaped)
+        }
+    }
 }
 class ScriptDataEscapedEndTagName <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        handleDataEndTag(t, r, ScriptDataEscaped)
+    }
 }
 class ScriptDataDoubleEscapeStart <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        handleDataDoubleEscapeTag(t, r, ScriptDataDoubleEscaped, ScriptDataEscaped)
+    }
 }
 class ScriptDataDoubleEscaped <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.current()
+        match (c) {
+            case '-' =>
+                t.emit(c)
+                t.advanceTransition(ScriptDataDoubleEscapedDash)
+            case '<' =>
+                t.emit(c)
+                t.advanceTransition(ScriptDataDoubleEscapedLessthanSign)
+            case v where v == nullChar =>
+                t.error(this)
+                r.advance()
+                t.emit(replacementChar)
+            case v where v == eof =>
+                t.eofError(this)
+                t.transition(Data)
+            case _ =>
+                let data = r.consumeToAny('-', '<', nullChar)
+                t.emit(data)
+        }
+    }
 }
 class ScriptDataDoubleEscapedDash <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '-' =>
+                t.emit(c)
+                t.transition(ScriptDataDoubleEscapedDashDash)
+            case '<' =>
+                t.emit(c)
+                t.transition(ScriptDataDoubleEscapedLessthanSign)
+            case v where v == nullChar =>
+                t.error(this)
+                t.emit(replacementChar)
+                t.transition(ScriptDataDoubleEscaped)
+            case v where v == eof =>
+                t.eofError(this)
+                t.transition(Data)
+            case _ =>
+                t.emit(c)
+                t.transition(ScriptDataDoubleEscaped)
+        }
+    }
 }
 class ScriptDataDoubleEscapedDashDash <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '-' => t.emit(c)
+            case '<' =>
+                t.emit(c)
+                t.transition(ScriptDataDoubleEscapedLessthanSign)
+            case '>' =>
+                t.emit(c)
+                t.transition(ScriptData)
+            case v where v == nullChar =>
+                t.error(this)
+                t.emit(replacementChar)
+                t.transition(ScriptDataDoubleEscaped)
+            case v where v == eof =>
+                t.eofError(this)
+                t.transition(Data)
+            case _ =>
+                t.emit(c)
+                t.transition(ScriptDataDoubleEscaped)
+        }
+    }
 }
 class ScriptDataDoubleEscapedLessthanSign <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        if (r.matches('/')) {
+            t.emit('/')
+            t.createTempBuffer()
+            t.advanceTransition(ScriptDataDoubleEscapeEnd)
+        } else {
+            t.transition(ScriptDataDoubleEscaped)
+        }
+    }
 }
 class ScriptDataDoubleEscapeEnd <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        handleDataDoubleEscapeTag(t, r, ScriptDataEscaped, ScriptDataDoubleEscaped)
+    }
 }
 class BeforeAttributeName <: TokeniserState {
     // from tagname <xxx
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '\t' | '\n' | '\r' | '\f' | ' ' => () // ignore whitespace
+            case '/' => t.transition(SelfClosingStartTag)
+            case '<' =>
+                // NOTE=> out of spec, but clear (spec has this as a part of the attribute name)
+                r.unconsume()
+                t.error(this)
+
+                // intended fall through as if >
+                t.emitTagPending()
+                t.transition(Data)
+            case '>' =>
+                t.emitTagPending()
+                t.transition(Data)
+            case v where v == nullChar =>
+                r.unconsume()
+                t.error(this)
+                t.tagPending.newAttribute()
+                t.transition(AttributeName)
+            case v where v == eof =>
+                t.eofError(this)
+                t.transition(Data)
+            case '"' | '\'' | '=' =>
+                t.error(this)
+                t.tagPending.newAttribute()
+                t.tagPending.appendAttributeName(c)
+                t.transition(AttributeName)
+            case _ =>
+                // A-Z, anything else
+                t.tagPending.newAttribute()
+                r.unconsume()
+                t.transition(AttributeName)
+        }
+    }
 }
 class AttributeName <: TokeniserState {
     // from before attribute name
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let name = r.consumeToAnySorted(attributeNameCharsSorted) // spec deviate - consume and emit nulls in one hit vs stepping
+        t.tagPending.appendAttributeName(name)
+
+        let c = r.consume()
+        match (c) {
+            case '\t' | '\n' | '\r' | '\f' | ' ' => t.transition(AfterAttributeName)
+            case '/' => t.transition(SelfClosingStartTag)
+            case '=' => t.transition(BeforeAttributeValue)
+            case '>' =>
+                t.emitTagPending()
+                t.transition(Data)
+            case v where v == eof =>
+                t.eofError(this)
+                t.transition(Data)
+            case '"' | '\'' | '<' =>
+                t.error(this)
+                t.tagPending.appendAttributeName(c)
+            case _ => // buffer underrun
+                t.tagPending.appendAttributeName(c)
+        }
+    }
 }
 class AfterAttributeName <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '\t' | '\n' | '\r' | '\f' | ' ' => () // ignore
+            case '/' => t.transition(SelfClosingStartTag)
+            case '=' => t.transition(BeforeAttributeValue)
+            case '>' =>
+                t.emitTagPending()
+                t.transition(Data)
+            case v where v == nullChar =>
+                t.error(this)
+                t.tagPending.appendAttributeName(replacementChar)
+                t.transition(AttributeName)
+            case v where v == eof =>
+                t.eofError(this)
+                t.transition(Data)
+            case '"' | '\'' | '<' =>
+                t.error(this)
+                t.tagPending.newAttribute()
+                t.tagPending.appendAttributeName(c)
+                t.transition(AttributeName)
+            case _ =>
+                // A-Z, anything else
+                t.tagPending.newAttribute()
+                r.unconsume()
+                t.transition(AttributeName)
+        }
+    }
 }
 class BeforeAttributeValue <: TokeniserState {
-    protected override func read(t: Tokeniser, r: CharacterReader): Unit {}
+    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+        let c = r.consume()
+        match (c) {
+            case '\t' | '\n' | '\r' | '\f' | ' ' => () // ignore
+            case '"' => t.transition(AttributeValue_doubleQuoted)
+            case '&' =>
+                r.unconsume()
+                t.transition(AttributeValue_unquoted)
+            case '\'' => t.transition(AttributeValue_singleQuoted)
+            case v where v == nullChar =>
+                t.error(this)
+                t.tagPending.appendAttributeValue(replacementChar)
+                t.transition(AttributeValue_unquoted)
+            case v where v == eof =>
+                t.eofError(this)
+                t.emitTagPending()
+                t.transition(Data)
+            case '>' =>
+                t.error(this)
+                t.emitTagPending()
+                t.transition(Data)
+            case '<' | '=' | '`' =>
+                t.error(this)
+                t.tagPending.appendAttributeValue(c)
+                t.transition(AttributeValue_unquoted)
+            case _ =>
+                r.unconsume()
+                t.transition(AttributeValue_unquoted)
+        }
+    }
 }
 class AttributeValue_doubleQuoted <: TokeniserState {
     protected override func read(t: Tokeniser, r: CharacterReader): Unit {}

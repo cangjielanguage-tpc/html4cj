@@ -72,5 +72,317 @@ class Tokeniser {
         this.errors = errors
     }
 
-    
+    func read(): Token {
+        while (!isEmitPending) {
+            state.read(this, reader)
+        }
+
+        // if emit is pending, a non-Character token was found: return any Chars in buffer, and leave token for next read:
+        let cb: StringBuilder = this.CharsBuilder
+        if (cb.size != 0) {
+            let str: String = cb.toString()
+            cb.clear()
+            let token: Token = CharPending.data(str)
+            CharsString = None
+            return token
+        } else if (CharsString != None) {
+            let token: Token = CharPending.data(CharsString())
+            CharsString = None
+            return token
+        } else {
+            isEmitPending = false
+            Validate.notNull(emitPending)
+            return emitPending()
+        }
+    }
+
+    func emit(token: Token): Unit {
+        Validate.isFalse(isEmitPending)
+
+        emitPending = token
+        isEmitPending = true
+        token.startPos(markupStartPos)
+        token.endPos(reader.pos())
+        CharStartPos = Unset
+
+        if (token.typ == TokenType.StartTag) {
+            let startTag: StartTagToken = token.asStartTag()
+            lastStartTag = startTag.tagName
+            lastStartCloseSeq = None // only lazy inits
+        } else if (token.typ == TokenType.EndTag) {
+            let endTag: EndTagToken = token.asEndTag()
+            if (endTag.hasAttributes()) {
+                error("Attributes incorrectly present on end tag [/${endTag.normalName()}]")
+            }
+        }
+    }
+
+    func emit(str: String): Unit {
+        // buffer strings up until last string token found, to emit only one token for a run of Character refs etc.
+        // does not set isEmitPending read checks that
+        if (CharsString == None) {
+            CharsString = str
+        } else {
+            if (CharsBuilder.size == 0) { // matching to string builder as more than one emit before read
+                CharsBuilder.append(CharsString())
+            }
+            CharsBuilder.append(str)
+        }
+        CharPending.startPos(CharStartPos)
+        CharPending.endPos(reader.pos())
+    }
+
+    // variations to limit need to create temp strings
+    func emit(str: StringBuilder): Unit {
+        if (CharsString == None) {
+            CharsString = str.toString()
+        } else {
+            if (CharsBuilder.size == 0) {
+                CharsBuilder.append(CharsString())
+            }
+            CharsBuilder.append(str)
+        }
+        CharPending.startPos(CharStartPos)
+        CharPending.endPos(reader.pos())
+    }
+
+    func emit(c: Char): Unit {
+        if (CharsString == None) {
+            CharsString = c.toString()
+        } else {
+            if (CharsBuilder.size == 0) {
+                CharsBuilder.append(CharsString())
+            }
+            CharsBuilder.append(c)
+        }
+        CharPending.startPos(CharStartPos)
+        CharPending.endPos(reader.pos())
+    }
+
+    func emit(chars: Array<Char>): Unit {
+        emit(String(chars))
+    }
+
+    func getState(): TokeniserState {
+        return state
+    }
+
+    func transition(newState: TokeniserState): Unit {
+        // track markup / data position on state transitions
+        match (newState) {
+            case v: TagOpen => markupStartPos = reader.pos()
+            case v: Data =>
+                if (CharStartPos == Unset) {
+                    // don't reset when we are jumping between e.g data -> Char ref -> data
+                    CharStartPos = reader.pos()
+                }
+            case _ => ()
+        }
+
+        this.state = newState
+    }
+
+    func advanceTransition(newState: TokeniserState): Unit {
+        transition(newState)
+        reader.advance()
+    }
+
+    private let codepointHolder: Array<Char> = [TokeniserState.nullChar] // holder to not have to keep creating arrays
+    private let multipointHolder: Array<Char> = [TokeniserState.nullChar, TokeniserState.nullChar]
+
+    func consumeCharacterReference(additionalAllowedCharacter: ?Char, inAttribute: Bool): ?Array<Char> {
+        if (reader.isEmpty()) {
+            return None
+        }
+        if (additionalAllowedCharacter != None && additionalAllowedCharacter == reader.current()) {
+            return None
+        }
+        if (reader.matchesAnySorted(notCharRefCharsSorted)) {
+            return None
+        }
+
+        let codeRef: Array<Char> = codepointHolder
+        reader.mark()
+        if (reader.matchConsume("#")) { // numbered
+            let isHexMode: Bool = reader.matchConsumeIgnoreCase("X")
+            let numRef: String = if (isHexMode) {
+                reader.consumeHexSequence()
+            } else {
+                reader.consumeDigitSequence()
+            }
+            if (numRef.size == 0) { // didn't match anything
+                CharacterReferenceError("numeric reference with no numerals")
+                reader.rewindToMark()
+                return None
+            }
+
+            reader.unmark()
+            if (!reader.matchConsume(";")) {
+                CharacterReferenceError("missing semicolon on [&#${numRef}]") // missing semi
+            }
+            var charval: Int64 = -1
+            try {
+                charval = if (isHexMode) {
+                    Int64.parse("0x${numRef}")
+                } else {
+                    Int64.parse(numRef)
+                }
+            } catch (ignored: IllegalArgumentException) {} // skip
+            if (charval == -1 || (charval >= 0xD800 && charval <= 0xDFFF) || charval > 0x10FFFF) {
+                CharacterReferenceError("character [${charval}] outside of valid range")
+                codeRef[0] = replacementChar
+            } else {
+                // fix illegal unicode Characters to match browser behavior
+                if (charval >= win1252ExtensionsStart && charval < win1252ExtensionsStart + win1252Extensions.size) {
+                    CharacterReferenceError("Character [${charval}] is not a valid unicode code point")
+                    charval = win1252Extensions[charval - win1252ExtensionsStart]
+                }
+
+                let c = Char.parse("'\\u{${charval.format("x")}}'")
+                codeRef[0] = c
+            }
+            return codeRef
+        } else { // named
+            // get as many letters as possible, and look for matching entities.
+            let nameRef: String = reader.consumeLetterThenDigitSequence()
+            let looksLegit: Bool = reader.matches(';')
+
+            // found if a base named entity without a , or an extended entity with the .
+            let found: Bool = (Entities.isBaseNamedEntity(nameRef) || (Entities.isNamedEntity(nameRef) && looksLegit))
+
+            if (!found) {
+                reader.rewindToMark()
+                if (looksLegit) {
+                    // named with semicolon
+                    CharacterReferenceError("invalid named reference [${nameRef}]")
+                }
+                return None
+            }
+            if (inAttribute && (reader.matchesLetter() || reader.matchesDigit() || reader.matchesAny('=', '-', '_'))) {
+                // don't want that to match
+                reader.rewindToMark()
+                return None
+            }
+
+            reader.unmark()
+            if (!reader.matchConsume(";")) {
+                CharacterReferenceError("missing semicolon on [&${nameRef}]") // missing semi
+            }
+            let numChars: Int64 = Entities.codepointsForName(nameRef, multipointHolder)
+            if (numChars == 1) {
+                codeRef[0] = multipointHolder[0]
+                return codeRef
+            } else if (numChars == 2) {
+                return multipointHolder
+            } else {
+                Validate.fail("Unexpected Characters returned for ${nameRef}")
+                return multipointHolder
+            }
+        }
+    }
+
+    func createTagPending(start: Bool): TagToken {
+        tagPending = if (start) {
+            startPending.reset()
+        } else {
+            endPending.reset()
+        }
+        return tagPending
+    }
+
+    func emitTagPending(): Unit {
+        tagPending.finaliseTag()
+        emit(tagPending)
+    }
+
+    func createCommentPending(): Unit {
+        commentPending.reset()
+    }
+
+    func emitCommentPending(): Unit {
+        emit(commentPending)
+    }
+
+    func createBogusCommentPending(): Unit {
+        commentPending.reset()
+        commentPending.bogus = true
+    }
+
+    func createDoctypePending(): Unit {
+        doctypePending.reset()
+    }
+
+    func emitDoctypePending(): Unit {
+        emit(doctypePending)
+    }
+
+    func createTempBuffer(): Unit {
+        dataBuffer.clear()
+    }
+
+    func isAppropriateEndTagToken(): Bool {
+        return lastStartTag != None && tagPending.name().equalsIgnoreCase(lastStartTag())
+    }
+
+    func appropriateEndTagName(): ?String {
+        // could be null
+        return lastStartTag
+    }
+
+    /* Returns the closer sequence </lastStart */
+    func appropriateEndTagSeq(): String {
+        if (lastStartCloseSeq == None) {
+            // reset on start tag emit
+            lastStartCloseSeq = "</" + lastStartTag()
+        }
+        return lastStartCloseSeq()
+    }
+    func error(state: TokeniserState): Unit {
+        if (errors.canAddError()) {
+            errors.add(
+                ParseError(reader, "Unexpected Character '${reader.current()}' in input state [${state.toString()}]"))
+        }
+    }
+
+    func eofError(state: TokeniserState): Unit {
+        if (errors.canAddError()) {
+            errors.add(ParseError(reader, "Unexpectedly reached end of file (EOF) in input state [${state}]"))
+        }
+    }
+
+    private func CharacterReferenceError(message: String): Unit {
+        if (errors.canAddError()) {
+            errors.add(ParseError(reader, "Invalid character reference: " + message))
+        }
+    }
+    func error(errorMsg: String): Unit {
+        if (errors.canAddError()) {
+            errors.add(ParseError(reader, errorMsg))
+        }
+    }
+    func currentNodeInHtmlNS(): Bool {
+        return true
+    }
+
+    /*
+     * Utility method to consume reader and unescape entities found within.
+     * @param inAttribute if the text to be unescaped is in an attribute
+     * @return unescaped string from reader
+     */
+    func unescapeEntities(inAttribute: Bool): String {
+        let builder: StringBuilder = StringUtil.borrowBuilder()
+        while (!reader.isEmpty()) {
+            builder.append(reader.consumeTo('&'))
+            if (reader.matches('&')) {
+                reader.consume()
+                let c = consumeCharacterReference(Option<Char>.None, inAttribute)
+                if (c == None) {
+                    builder.append('&')
+                } else {
+                    builder.append(c())
+                }
+            }
+        }
+        return StringUtil.releaseBuilder(builder)
+    }
 }
