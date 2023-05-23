@@ -60,9 +60,43 @@ public open class Document <: Element & Equatable<Document> {
         return Element(Tag.valueOf(tagName, ParseSettings.preserveCase), this.baseUri())
     }
 
+    /*
+     * merge multiple or contents into one, delete the remainder, and ensure they are owned by
+     */
+    private func normaliseStructure(tag: String, htmlEl: Element): Unit {
+        var elements: Elements = this.getElementsByTag(tag)
+
+        // will always be available as created above if not existent
+        var master: ?Element = elements.first()
+        if (elements.elementArr.size > 1) {
+            // dupes, move contents to master
+            var toMove: ArrayList<Node> = ArrayList<Node>()
+            for (i in 1..elements.elementArr.size) {
+                var dupe: Node = elements.elementArr[i]
+                toMove.appendAll(dupe.ensureChildNodes())
+                dupe.remove()
+            }
+            for (dupe in toMove) {
+                master().appendChild(dupe)
+            }
+        }
+
+        // ensure parented by <html>
+        if (master().parentElement() != None && master().parentElement()() != htmlEl) {
+            // includes remove()          
+            htmlEl.appendChild(master())
+        }
+    }
+
+    public override func outerHtml(): String {
+        // no outer wrapper tag
+        return super.html()
+    }
+
     public override func nodeName(): String {
         return "#document"
     }
+
     /*
      * Returns the charset used in this document.
      *

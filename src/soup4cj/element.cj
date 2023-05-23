@@ -309,6 +309,26 @@ public open class Element <: Node & Equatable<Element> {
     }
 
     /*
+     * Finds the first Element that matches the supplied Evaluator, with this element as the starting context, or null if none match.
+     *
+     * @param evaluator an element evaluator
+     * @return the first matching element (walking down the tree, starting from this element), or null if none match.
+     */
+    public func selectFirst(evaluator: Evaluator): ?Element {
+        return Collector.findFirst(evaluator, this)
+    }
+
+    /*
+     * Checks if this element matches the given Selector CSS query. Also knows as matches() in the Web DOM.
+     *
+     * @param cssQuery a Selector CSS query
+     * @return if this element matches the query
+     */
+    public func check(cssQuery: String): Bool {
+        return check(QueryParser.parse(cssQuery))
+    }
+
+    /*
      * Check if this element matches the given evaluator.
      *
      * @param evaluator an element evaluator
@@ -316,6 +336,17 @@ public open class Element <: Node & Equatable<Element> {
      */
     public func check(evaluator: Evaluator): Bool {
         return evaluator.matches(this.root(), this)
+    }
+
+    /*
+     * Find the closest element up the tree of parents that matches the specified CSS query. Will return itself, an
+     * ancestor, or null if there is no such matching element.
+     *
+     * @param cssQuery a Selector CSS query
+     * @return the closest ancestor element (possibly itself) that matches the provided evaluator. null if not found.
+     */
+    public func closest(cssQuery: String): ?Element {
+        return closest(QueryParser.parse(cssQuery))
     }
 
     /*
@@ -682,6 +713,263 @@ public open class Element <: Node & Equatable<Element> {
             }
         }
         return None
+    }
+
+    /*
+     * Finds elements, including and recursively under this element, with the specified tag name.
+     *
+     * @param tagName The tag name to search for (case insensitively).
+     * @return a matching unmodifiable list of elements. Will be empty if this element and none of its children match.
+     */
+    public func getElementsByTag(tagName: String): Elements {
+        Validate.notEmpty(tagName)
+        var tagNameNew = tagName
+        tagNameNew = Normalizer.normalize(tagNameNew)
+        return Collector.collect(EvaluatorTag(tagName), this)
+    }
+
+    /*
+     * Find an element by ID, including or under this element.
+     *
+     * @param id The ID to search for.
+     * @return The first matching element by ID, starting with this element, or null if none found.
+     */
+    public func getElementById(id: String): ?Element {
+        Validate.notEmpty(id)
+        var elements: Elements = Collector.collect(EvaluatorId(id), this)
+        if (elements.elementArr.size > 0) {
+            return elements.elementArr[0]
+        } else {
+            return None
+        }
+    }
+
+    /*
+     * Find elements that have this class, including or under this element. Case-insensitive.
+     *
+     * @param className the name of the class to search for.
+     * @return elements with the supplied class name, empty if none
+     */
+    public func getElementsByClass(className: String): Elements {
+        Validate.notEmpty(className)
+        return Collector.collect(EvaluatorClass(className), this)
+    }
+
+    /*
+     * Find elements that have a named attribute set. Case-insensitive.
+     *
+     * @param key name of the attribute
+     * @return elements that have this attribute, empty if none
+     */
+    public func getElementsByAttribute(key: String): Elements {
+        Validate.notEmpty(key)
+        var keyNew: String = key.strip()
+        return Collector.collect(EvaluatorAttribute(keyNew), this)
+    }
+
+    /*
+     * Find elements that have an attribute name starting with the supplied prefix.
+     *
+     * @param keyPrefix name prefix of the attribute
+     * @return elements that have attribute names that start with the prefix, empty if none.
+     */
+    public func getElementsByAttributeStarting(keyPrefix: String): Elements {
+        Validate.notEmpty(keyPrefix)
+        var keyPrefixNew: String = keyPrefix.strip()
+        return Collector.collect(EvaluatorAttributeStarting(keyPrefixNew), this)
+    }
+
+    /*
+     * Find elements that have an attribute with the specific value. Case-insensitive.
+     *
+     * @param key name of the attribute
+     * @param value value of the attribute
+     * @return elements that have this attribute with this value, empty if none
+     */
+    public func getElementsByAttributeValue(key: String, value: String): Elements {
+        return Collector.collect(EvaluatorAttributeWithValue(key, value), this)
+    }
+
+    /*
+     * Find elements that either do not have this attribute, or have it with a different value. Case-insensitive.
+     *
+     * @param key name of the attribute
+     * @param value value of the attribute
+     * @return elements that do not have a matching attribute
+     */
+    public func getElementsByAttributeValueNot(key: String, value: String): Elements {
+        return Collector.collect(EvaluatorAttributeWithValueNot(key, value), this)
+    }
+
+    /*
+     * Find elements that have attributes that start with the value prefix. Case-insensitive.
+     *
+     * @param key name of the attribute
+     * @param valuePrefix start of attribute value
+     * @return elements that have attributes that start with the value prefix
+     */
+    public func getElementsByAttributeValueStarting(key: String, valuePrefix: String): Elements {
+        return Collector.collect(EvaluatorAttributeWithValueStarting(key, valuePrefix), this)
+    }
+
+    /*
+     * Find elements that have attributes that end with the value suffix. Case-insensitive.
+     *
+     * @param key name of the attribute
+     * @param valueSuffix end of the attribute value
+     * @return elements that have attributes that end with the value suffix
+     */
+    public func getElementsByAttributeValueEnding(key: String, valueSuffix: String): Elements {
+        return Collector.collect(EvaluatorAttributeWithValueEnding(key, valueSuffix), this);
+    }
+
+    /*
+     * Find elements that have attributes whose value contains the match string. Case-insensitive.
+     *
+     * @param key name of the attribute
+     * @param match substring of value to search for
+     * @return elements that have attributes containing this text
+     */
+    public func getElementsByAttributeValueContaining(key: String, matchValue: String): Elements {
+        return Collector.collect(EvaluatorAttributeWithValueContaining(key, matchValue), this)
+    }
+
+    /*
+     * Find elements that have an attribute whose value matches the supplied regular expression.
+     *
+     * @param key name of the attribute
+     * @param pattern compiled regular expression to match against attribute values
+     * @return elements that have attributes matching this regular expression
+     */
+    public func getElementsByAttributeValueMatching(key: String, pattern: Regex): Elements {
+        return Collector.collect(EvaluatorAttributeWithValueMatching(key, pattern), this)
+    }
+
+    /*
+     * Find elements that have attributes whose values match the supplied regular expression.
+     *
+     * @param key name of the attribute
+     * @param regex regular expression to match against attribute values.
+     * @return elements that have attributes matching this regular expression
+     */
+    public func getElementsByAttributeValueMatching(key: String, regex: String): Elements {
+        try {
+            var pattern: Regex = Regex(regex)
+            return getElementsByAttributeValueMatching(key, pattern)
+        } catch (e: IllegalArgumentException) {
+            throw IllegalArgumentException("Pattern syntax error: ${regex}")
+        }
+    }
+
+    /*
+     * Find elements whose sibling index is less than the supplied index.
+     *
+     * @param index 0-based index
+     * @return elements less than index
+     */
+    public func getElementsByIndexLessThan(index: Int64): Elements {
+        return Collector.collect(EvaluatorIndexLessThan(index), this)
+    }
+
+    /*
+     * Find elements whose sibling index is greater than the supplied index.
+     *
+     * @param index 0-based index
+     * @return elements greater than index
+     */
+    public func getElementsByIndexGreaterThan(index: Int64): Elements {
+        return Collector.collect(EvaluatorIndexGreaterThan(index), this)
+    }
+
+    /*
+     * Find elements whose sibling index is equal to the supplied index.
+     *
+     * @param index 0-based index
+     * @return elements equal to index
+     */
+    public func getElementsByIndexEquals(index: Int64): Elements {
+        return Collector.collect(EvaluatorIndexEquals(index), this)
+    }
+
+    /*
+     * Find elements that contain the specified string. The search is case-insensitive. The text may appear directly
+     * in the element, or in any of its descendants.
+     *
+     * @param searchText to look for in the element's text
+     * @return elements that contain the string, case-insensitive.
+     */
+    public func getElementsContainingText(searchText: String): Elements {
+        return Collector.collect(EvaluatorContainsText(searchText), this)
+    }
+
+    /*
+     * Find elements that directly contain the specified string. The search is case-insensitive. The text must appear directly
+     * in the element, not in any of its descendants.
+     *
+     * @param searchText to look for in the element's own text
+     * @return elements that contain the string, case-insensitive.
+     */
+    public func getElementsContainingOwnText(searchText: String): Elements {
+        return Collector.collect(EvaluatorContainsOwnText(searchText), this)
+    }
+
+    /*
+     * Find elements whose text matches the supplied regular expression.
+     *
+     * @param pattern regular expression to match text against
+     * @return elements matching the supplied regular expression.
+     */
+    public func getElementsMatchingText(pattern: Regex): Elements {
+        return Collector.collect(EvaluatorMatches(pattern), this)
+    }
+
+    /*
+     * Find elements whose text matches the supplied regular expression.
+     *
+     * @param regex regular expression to match text against.
+     * @return elements matching the supplied regular expression.
+     */
+    public func getElementsMatchingText(regex: String): Elements {
+        try {
+            var pattern: Regex = Regex(regex)
+            return getElementsMatchingText(pattern)
+        } catch (e: IllegalArgumentException) {
+            throw IllegalArgumentException("Pattern syntax error: ${regex}")
+        }
+    }
+
+    /*
+     * Find elements whose own text matches the supplied regular expression.
+     *
+     * @param pattern regular expression to match text against
+     * @return elements matching the supplied regular expression.
+     */
+    public func getElementsMatchingOwnText(pattern: Regex): Elements {
+        return Collector.collect(EvaluatorMatchesOwn(pattern), this)
+    }
+
+    /*
+     * Find elements whose own text matches the supplied regular expression.
+     *
+     * @param regex regular expression to match text against.
+     * @return elements matching the supplied regular expression.
+     */
+    public func getElementsMatchingOwnText(regex: String): Elements {
+        try {
+            var pattern: Regex = Regex(regex)
+            return getElementsMatchingOwnText(pattern)
+        } catch (e: IllegalArgumentException) {
+            throw IllegalArgumentException("Pattern syntax error: ${regex}")
+        }
+    }
+
+    /*
+     * Find all elements under this element (including self, and children of children).
+     *
+     * @return all elements
+     */
+    public func getAllElements(): Elements {
+        return Collector.collect(EvaluatorAllElements(), this)
     }
 
     /*
