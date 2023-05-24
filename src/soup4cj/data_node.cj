@@ -45,7 +45,10 @@ public class DataNode <: LeafNode {
     protected override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {}
 
     public func toString(): String {
-        // TODO
-        return ""
+        return outerHtml()
+    }
+
+    public override func clone(): DataNode {
+        return (super.clone() as DataNode)()
     }
 }

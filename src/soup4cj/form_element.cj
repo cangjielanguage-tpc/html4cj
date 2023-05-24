@@ -46,4 +46,8 @@ public class FormElement <: Element {
             }
         }
     }
+
+    public override func clone(): FormElement {
+        return (super.clone() as FormElement)()
+    }
 }
