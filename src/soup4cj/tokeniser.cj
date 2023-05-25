@@ -268,11 +268,11 @@ class Tokeniser {
             if (!reader.matchConsume(";")) {
                 CharacterReferenceError("missing semicolon on [&${nameRef}]") // missing semi
             }
-            let numChars: Int64 = Entities.codepointsForName(nameRef, multipointHolder)
-            if (numChars == 1) {
+            let numberChars: Int64 = Entities.codepointsForName(nameRef, multipointHolder)
+            if (numberChars == 1) {
                 codeRef[0] = multipointHolder[0]
                 return codeRef
-            } else if (numChars == 2) {
+            } else if (numberChars == 2) {
                 return multipointHolder
             } else {
                 Validate.fail("Unexpected Characters returned for ${nameRef}")

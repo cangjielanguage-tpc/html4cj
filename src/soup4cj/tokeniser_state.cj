@@ -163,31 +163,31 @@ abstract class TokeniserState <: ToString {
         }
     }
 
-    protected open func read(t: Tokeniser, r: CharacterReader): Unit
+    protected open func read(tker: Tokeniser, r: CharacterReader): Unit
 
     /*
      * Handles RawtextEndTagName, ScriptDataEndTagName, and ScriptDataEscapedEndTagName. Same body impl, just
      * different else exit transitions.
      */
-    protected static func handleDataEndTag(t: Tokeniser, r: CharacterReader, elseTransition: TokeniserState): Unit {
+    protected static func handleDataEndTag(tker: Tokeniser, r: CharacterReader, elseTransition: TokeniserState): Unit {
         if (r.matchesLetter()) {
             let name: String = r.consumeLetterSequence()
-            t.tagPending.appendTagName(name)
-            t.dataBuffer.append(name)
+            tker.tagPending.appendTagName(name)
+            tker.dataBuffer.append(name)
             return
         }
 
         var needsExitTransition: Bool = false
-        if (t.isAppropriateEndTagToken() && !r.isEmpty()) {
+        if (tker.isAppropriateEndTagToken() && !r.isEmpty()) {
             let c: Char = r.consume()
             match (c) {
-                case '\t' | '\n' | '\r' | '\f' | ' ' => t.transition(BeforeAttributeName)
-                case '/' => t.transition(SelfClosingStartTag)
+                case '\t' | '\n' | '\r' | '\f' | ' ' => tker.transition(BeforeAttributeName)
+                case '/' => tker.transition(SelfClosingStartTag)
                 case '>' =>
-                    t.emitTagPending()
-                    t.transition(Data)
+                    tker.emitTagPending()
+                    tker.transition(Data)
                 case _ =>
-                    t.dataBuffer.append(c)
+                    tker.dataBuffer.append(c)
                     needsExitTransition = true
             }
         } else {
@@ -195,1390 +195,1390 @@ abstract class TokeniserState <: ToString {
         }
 
         if (needsExitTransition) {
-            t.emit("</")
-            t.emit(t.dataBuffer)
-            t.transition(elseTransition)
+            tker.emit("</")
+            tker.emit(tker.dataBuffer)
+            tker.transition(elseTransition)
         }
     }
 
     protected static func readRawData(
-        t: Tokeniser,
+        tker: Tokeniser,
         r: CharacterReader,
         current: TokeniserState,
         advance: TokeniserState
     ): Unit {
         match (r.current()) {
-            case '<' => t.advanceTransition(advance)
+            case '<' => tker.advanceTransition(advance)
             case v where v == nullChar =>
-                t.error(current)
+                tker.error(current)
                 r.advance()
-                t.emit(replacementChar)
-            case v where v == eof => t.emit(EOFToken())
+                tker.emit(replacementChar)
+            case v where v == eof => tker.emit(EOFToken())
             case _ =>
                 let data: String = r.consumeRawData()
-                t.emit(data)
+                tker.emit(data)
         }
     }
 
-    protected static func readCharRef(t: Tokeniser, advance: TokeniserState): Unit {
-        let c = t.consumeCharacterReference(None, false)
+    protected static func readCharRef(tker: Tokeniser, advance: TokeniserState): Unit {
+        let c = tker.consumeCharacterReference(None, false)
         if (c == None) {
-            t.emit('&')
+            tker.emit('&')
         } else {
-            t.emit(c())
+            tker.emit(c())
         }
-        t.transition(advance)
+        tker.transition(advance)
     }
 
-    protected static func readEndTag(t: Tokeniser, r: CharacterReader, a: TokeniserState, b: TokeniserState): Unit {
+    protected static func readEndTag(tker: Tokeniser, r: CharacterReader, a: TokeniserState, b: TokeniserState): Unit {
         if (r.matchesAsciiAlpha()) {
-            t.createTagPending(false)
-            t.transition(a)
+            tker.createTagPending(false)
+            tker.transition(a)
         } else {
-            t.emit("</")
-            t.transition(b)
+            tker.emit("</")
+            tker.transition(b)
         }
     }
 
     protected static func handleDataDoubleEscapeTag(
-        t: Tokeniser,
+        tker: Tokeniser,
         r: CharacterReader,
         primary: TokeniserState,
         fallback: TokeniserState
     ): Unit {
         if (r.matchesLetter()) {
             let name: String = r.consumeLetterSequence()
-            t.dataBuffer.append(name)
-            t.emit(name)
+            tker.dataBuffer.append(name)
+            tker.emit(name)
             return
         }
 
         let c = r.consume()
         match (c) {
             case '\t' | '\n' | '\r' | '\f' | ' ' | '/' | '>' =>
-                if (t.dataBuffer.toString().equals("script")) {
-                    t.transition(primary)
+                if (tker.dataBuffer.toString().equals("script")) {
+                    tker.transition(primary)
                 } else {
-                    t.transition(fallback)
+                    tker.transition(fallback)
                 }
-                t.emit(c)
+                tker.emit(c)
             case _ =>
                 r.unconsume()
-                t.transition(fallback)
+                tker.transition(fallback)
         }
     }
 }
 
 class Data <: TokeniserState {
     // in data state, gather characters until a character reference or tag is found
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         match (r.current()) {
-            case '&' => t.advanceTransition(CharacterReferenceInData)
-            case '<' => t.advanceTransition(TagOpen)
+            case '&' => tker.advanceTransition(CharacterReferenceInData)
+            case '<' => tker.advanceTransition(TagOpen)
             case v where v == nullChar =>
-                t.error(this) // NOT replacement character (oddly?)
-                t.emit(r.consume())
-            case v where v == eof => t.emit(EOFToken())
+                tker.error(this) // NOT replacement character (oddly?)
+                tker.emit(r.consume())
+            case v where v == eof => tker.emit(EOFToken())
             case _ =>
                 let data = r.consumeData()
-                t.emit(data)
+                tker.emit(data)
         }
     }
 }
 class CharacterReferenceInData <: TokeniserState {
     // from & in data
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
-        readCharRef(t, Data)
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
+        readCharRef(tker, Data)
     }
 }
 class Rcdata <: TokeniserState {
     // handles data in title, textarea etc
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         match (r.current()) {
-            case '&' => t.advanceTransition(CharacterReferenceInRcdata)
-            case '<' => t.advanceTransition(RcdataLessthanSign)
+            case '&' => tker.advanceTransition(CharacterReferenceInRcdata)
+            case '<' => tker.advanceTransition(RcdataLessthanSign)
             case v where v == nullChar =>
-                t.error(this)
+                tker.error(this)
                 r.advance()
-                t.emit(replacementChar)
-            case v where v == eof => t.emit(EOFToken())
+                tker.emit(replacementChar)
+            case v where v == eof => tker.emit(EOFToken())
             case _ =>
                 let data = r.consumeData()
-                t.emit(data)
+                tker.emit(data)
         }
     }
 }
 class CharacterReferenceInRcdata <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
-        readCharRef(t, Rcdata)
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
+        readCharRef(tker, Rcdata)
     }
 }
 class Rawtext <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
-        readRawData(t, r, this, RawtextLessthanSign)
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
+        readRawData(tker, r, this, RawtextLessthanSign)
     }
 }
 class ScriptData <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
-        readRawData(t, r, this, ScriptDataLessthanSign)
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
+        readRawData(tker, r, this, ScriptDataLessthanSign)
     }
 }
 class PLAINTEXT <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         match (r.current()) {
             case v where v == nullChar =>
-                t.error(this)
+                tker.error(this)
                 r.advance()
-                t.emit(replacementChar)
-            case v where v == eof => t.emit(EOFToken())
+                tker.emit(replacementChar)
+            case v where v == eof => tker.emit(EOFToken())
             case _ =>
                 let data = r.consumeTo(nullChar)
-                t.emit(data)
+                tker.emit(data)
         }
     }
 }
 class TagOpen <: TokeniserState {
     // from < in data
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         match (r.current()) {
-            case '!' => t.advanceTransition(MarkupDeclarationOpen)
-            case '/' => t.advanceTransition(EndTagOpen)
+            case '!' => tker.advanceTransition(MarkupDeclarationOpen)
+            case '/' => tker.advanceTransition(EndTagOpen)
             case '?' =>
-                t.createBogusCommentPending()
-                t.transition(BogusComment)
+                tker.createBogusCommentPending()
+                tker.transition(BogusComment)
             case _ =>
                 if (r.matchesAsciiAlpha()) {
-                    t.createTagPending(true)
-                    t.transition(TagName)
+                    tker.createTagPending(true)
+                    tker.transition(TagName)
                 } else {
-                    t.error(this)
-                    t.emit('<') // char that got us here
-                    t.transition(Data)
+                    tker.error(this)
+                    tker.emit('<') // char that got us here
+                    tker.transition(Data)
                 }
         }
     }
 }
 class EndTagOpen <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         if (r.isEmpty()) {
-            t.eofError(this)
-            t.emit("</")
-            t.transition(Data)
+            tker.eofError(this)
+            tker.emit("</")
+            tker.transition(Data)
         } else if (r.matchesAsciiAlpha()) {
-            t.createTagPending(false)
-            t.transition(TagName)
+            tker.createTagPending(false)
+            tker.transition(TagName)
         } else if (r.matches('>')) {
-            t.error(this)
-            t.advanceTransition(Data)
+            tker.error(this)
+            tker.advanceTransition(Data)
         } else {
-            t.error(this)
-            t.createBogusCommentPending()
-            t.commentPending.append('/') // push the / back on that got us here
-            t.transition(BogusComment)
+            tker.error(this)
+            tker.createBogusCommentPending()
+            tker.commentPending.append('/') // push the / back on that got us here
+            tker.transition(BogusComment)
         }
     }
 }
 class TagName <: TokeniserState {
     // from < or </ in data, will have start or end tag pending
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         // previous TagOpen state did NOT consume, will have a letter char in current
         let tagName = r.consumeTagName()
-        t.tagPending.appendTagName(tagName)
+        tker.tagPending.appendTagName(tagName)
 
         let c = r.consume()
         match (c) {
-            case '\t' | '\n' | '\r' | '\f' | ' ' => t.transition(BeforeAttributeName)
-            case '/' => t.transition(SelfClosingStartTag)
+            case '\t' | '\n' | '\r' | '\f' | ' ' => tker.transition(BeforeAttributeName)
+            case '/' => tker.transition(SelfClosingStartTag)
             case '<' =>
                 // NOTE=> out of spec, but clear author intent
                 r.unconsume()
-                t.error(this)
+                tker.error(this)
 
                 // intended fall through to next >
-                t.emitTagPending()
-                t.transition(Data)
+                tker.emitTagPending()
+                tker.transition(Data)
             case '>' =>
-                t.emitTagPending()
-                t.transition(Data)
+                tker.emitTagPending()
+                tker.transition(Data)
             case v where v == nullChar => // replacement
-                t.tagPending.appendTagName(replacementStr)
+                tker.tagPending.appendTagName(replacementStr)
             case v where v == eof =>
                 // should emit pending tag?
-                t.eofError(this)
-                t.transition(Data)
+                tker.eofError(this)
+                tker.transition(Data)
             case _ => // buffer underrun
-                t.tagPending.appendTagName(c)
+                tker.tagPending.appendTagName(c)
         }
     }
 }
 class RcdataLessthanSign <: TokeniserState {
     // from < in rcdata
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         if (r.matches('/')) {
-            t.createTempBuffer()
-            t.advanceTransition(RCDATAEndTagOpen)
-        } else if (r.matchesAsciiAlpha() && t.appropriateEndTagName() != None &&
-            !r.containsIgnoreCase(t.appropriateEndTagSeq())) {
+            tker.createTempBuffer()
+            tker.advanceTransition(RCDATAEndTagOpen)
+        } else if (r.matchesAsciiAlpha() && tker.appropriateEndTagName() != None &&
+            !r.containsIgnoreCase(tker.appropriateEndTagSeq())) {
             // diverge from spec: got a start tag, but there's no appropriate end tag (</title>), 
             // so rather than consuming to EOF break out here
-            t.tagPending = t.createTagPending(false).name(t.appropriateEndTagName()())
-            t.emitTagPending()
-            t.transition(TagOpen) // straight into TagOpen, as we came from < and looks like we're on a start tag
+            tker.tagPending = tker.createTagPending(false).name(tker.appropriateEndTagName()())
+            tker.emitTagPending()
+            tker.transition(TagOpen) // straight into TagOpen, as we came from < and looks like we're on a start tag
         } else {
-            t.emit("<")
-            t.transition(Rcdata)
+            tker.emit("<")
+            tker.transition(Rcdata)
         }
     }
 }
 class RCDATAEndTagOpen <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         if (r.matchesAsciiAlpha()) {
-            t.createTagPending(false)
-            t.tagPending.appendTagName(r.current())
-            t.dataBuffer.append(r.current())
-            t.advanceTransition(RCDATAEndTagName)
+            tker.createTagPending(false)
+            tker.tagPending.appendTagName(r.current())
+            tker.dataBuffer.append(r.current())
+            tker.advanceTransition(RCDATAEndTagName)
         } else {
-            t.emit("</")
-            t.transition(Rcdata)
+            tker.emit("</")
+            tker.transition(Rcdata)
         }
     }
 }
 class RCDATAEndTagName <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         if (r.matchesAsciiAlpha()) {
             let name = r.consumeLetterSequence()
-            t.tagPending.appendTagName(name)
-            t.dataBuffer.append(name)
+            tker.tagPending.appendTagName(name)
+            tker.dataBuffer.append(name)
             return
         }
 
         let c = r.consume()
         match (c) {
             case '\t' | '\n' | '\r' | '\f' | ' ' =>
-                if (t.isAppropriateEndTagToken()) {
-                    t.transition(BeforeAttributeName)
+                if (tker.isAppropriateEndTagToken()) {
+                    tker.transition(BeforeAttributeName)
                 } else {
-                    anythingElse(t, r)
+                    anythingElse(tker, r)
                 }
             case '/' =>
-                if (t.isAppropriateEndTagToken()) {
-                    t.transition(SelfClosingStartTag)
+                if (tker.isAppropriateEndTagToken()) {
+                    tker.transition(SelfClosingStartTag)
                 } else {
-                    anythingElse(t, r)
+                    anythingElse(tker, r)
                 }
             case '>' =>
-                if (t.isAppropriateEndTagToken()) {
-                    t.emitTagPending()
-                    t.transition(Data)
+                if (tker.isAppropriateEndTagToken()) {
+                    tker.emitTagPending()
+                    tker.transition(Data)
                 } else {
-                    anythingElse(t, r)
+                    anythingElse(tker, r)
                 }
-            case _ => anythingElse(t, r)
+            case _ => anythingElse(tker, r)
         }
     }
-    private func anythingElse(t: Tokeniser, r: CharacterReader) {
-        t.emit("</")
-        t.emit(t.dataBuffer)
+    private func anythingElse(tker: Tokeniser, r: CharacterReader) {
+        tker.emit("</")
+        tker.emit(tker.dataBuffer)
         r.unconsume()
-        t.transition(Rcdata)
+        tker.transition(Rcdata)
     }
 }
 class RawtextLessthanSign <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         if (r.matches('/')) {
-            t.createTempBuffer()
-            t.advanceTransition(RawtextEndTagOpen)
+            tker.createTempBuffer()
+            tker.advanceTransition(RawtextEndTagOpen)
         } else {
-            t.emit('<')
-            t.transition(Rawtext)
+            tker.emit('<')
+            tker.transition(Rawtext)
         }
     }
 }
 class RawtextEndTagOpen <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
-        readEndTag(t, r, RawtextEndTagName, Rawtext)
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
+        readEndTag(tker, r, RawtextEndTagName, Rawtext)
     }
 }
 class RawtextEndTagName <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
-        handleDataEndTag(t, r, Rawtext)
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
+        handleDataEndTag(tker, r, Rawtext)
     }
 }
 class ScriptDataLessthanSign <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
             case '/' =>
-                t.createTempBuffer()
-                t.transition(ScriptDataEndTagOpen)
+                tker.createTempBuffer()
+                tker.transition(ScriptDataEndTagOpen)
             case '!' =>
-                t.emit("<!")
-                t.transition(ScriptDataEscapeStart)
+                tker.emit("<!")
+                tker.transition(ScriptDataEscapeStart)
             case v where v == eof =>
-                t.emit("<")
-                t.eofError(this)
-                t.transition(Data)
+                tker.emit("<")
+                tker.eofError(this)
+                tker.transition(Data)
             case _ =>
-                t.emit("<")
+                tker.emit("<")
                 r.unconsume()
-                t.transition(ScriptData)
+                tker.transition(ScriptData)
         }
     }
 }
 class ScriptDataEndTagOpen <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
-        readEndTag(t, r, ScriptDataEndTagName, ScriptData)
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
+        readEndTag(tker, r, ScriptDataEndTagName, ScriptData)
     }
 }
 class ScriptDataEndTagName <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
-        handleDataEndTag(t, r, ScriptData)
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
+        handleDataEndTag(tker, r, ScriptData)
     }
 }
 class ScriptDataEscapeStart <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         if (r.matches('-')) {
-            t.emit('-')
-            t.advanceTransition(ScriptDataEscapeStartDash)
+            tker.emit('-')
+            tker.advanceTransition(ScriptDataEscapeStartDash)
         } else {
-            t.transition(ScriptData)
+            tker.transition(ScriptData)
         }
     }
 }
 class ScriptDataEscapeStartDash <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         if (r.matches('-')) {
-            t.emit('-')
-            t.advanceTransition(ScriptDataEscapedDashDash)
+            tker.emit('-')
+            tker.advanceTransition(ScriptDataEscapedDashDash)
         } else {
-            t.transition(ScriptData)
+            tker.transition(ScriptData)
         }
     }
 }
 class ScriptDataEscaped <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         if (r.isEmpty()) {
-            t.eofError(this)
-            t.transition(Data)
+            tker.eofError(this)
+            tker.transition(Data)
             return
         }
         let c = r.current()
         match (c) {
             case '-' =>
-                t.emit('-')
-                t.advanceTransition(ScriptDataEscapedDash)
-            case '<' => t.advanceTransition(ScriptDataEscapedLessthanSign)
+                tker.emit('-')
+                tker.advanceTransition(ScriptDataEscapedDash)
+            case '<' => tker.advanceTransition(ScriptDataEscapedLessthanSign)
             case v where v == nullChar =>
-                t.error(this)
+                tker.error(this)
                 r.advance()
-                t.emit(replacementChar)
+                tker.emit(replacementChar)
             case _ =>
                 let data = r.consumeToAny('-', '<', nullChar)
-                t.emit(data)
+                tker.emit(data)
         }
     }
 }
 class ScriptDataEscapedDash <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         if (r.isEmpty()) {
-            t.eofError(this)
-            t.transition(Data)
+            tker.eofError(this)
+            tker.transition(Data)
             return
         }
         let c = r.consume()
         match (c) {
             case '-' =>
-                t.emit(c)
-                t.transition(ScriptDataEscapedDashDash)
-            case '<' => t.transition(ScriptDataEscapedLessthanSign)
+                tker.emit(c)
+                tker.transition(ScriptDataEscapedDashDash)
+            case '<' => tker.transition(ScriptDataEscapedLessthanSign)
             case v where v == nullChar =>
-                t.error(this)
-                t.emit(replacementChar)
-                t.transition(ScriptDataEscaped)
+                tker.error(this)
+                tker.emit(replacementChar)
+                tker.transition(ScriptDataEscaped)
             case _ =>
-                t.emit(c)
-                t.transition(ScriptDataEscaped)
+                tker.emit(c)
+                tker.transition(ScriptDataEscaped)
         }
     }
 }
 class ScriptDataEscapedDashDash <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         if (r.isEmpty()) {
-            t.eofError(this)
-            t.transition(Data)
+            tker.eofError(this)
+            tker.transition(Data)
             return
         }
         let c = r.consume()
         match (c) {
-            case '-' => t.emit(c)
-            case '<' => t.transition(ScriptDataEscapedLessthanSign)
+            case '-' => tker.emit(c)
+            case '<' => tker.transition(ScriptDataEscapedLessthanSign)
             case '>' =>
-                t.emit(c)
-                t.transition(ScriptData)
+                tker.emit(c)
+                tker.transition(ScriptData)
             case v where v == nullChar =>
-                t.error(this)
-                t.emit(replacementChar)
-                t.transition(ScriptDataEscaped)
+                tker.error(this)
+                tker.emit(replacementChar)
+                tker.transition(ScriptDataEscaped)
             case _ =>
-                t.emit(c)
-                t.transition(ScriptDataEscaped)
+                tker.emit(c)
+                tker.transition(ScriptDataEscaped)
         }
     }
 }
 class ScriptDataEscapedLessthanSign <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         if (r.matchesAsciiAlpha()) {
-            t.createTempBuffer()
-            t.dataBuffer.append(r.current())
-            t.emit("<")
-            t.emit(r.current())
-            t.advanceTransition(ScriptDataDoubleEscapeStart)
+            tker.createTempBuffer()
+            tker.dataBuffer.append(r.current())
+            tker.emit("<")
+            tker.emit(r.current())
+            tker.advanceTransition(ScriptDataDoubleEscapeStart)
         } else if (r.matches('/')) {
-            t.createTempBuffer()
-            t.advanceTransition(ScriptDataEscapedEndTagOpen)
+            tker.createTempBuffer()
+            tker.advanceTransition(ScriptDataEscapedEndTagOpen)
         } else {
-            t.emit('<')
-            t.transition(ScriptDataEscaped)
+            tker.emit('<')
+            tker.transition(ScriptDataEscaped)
         }
     }
 }
 class ScriptDataEscapedEndTagOpen <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         if (r.matchesAsciiAlpha()) {
-            t.createTagPending(false)
-            t.tagPending.appendTagName(r.current())
-            t.dataBuffer.append(r.current())
-            t.advanceTransition(ScriptDataEscapedEndTagName)
+            tker.createTagPending(false)
+            tker.tagPending.appendTagName(r.current())
+            tker.dataBuffer.append(r.current())
+            tker.advanceTransition(ScriptDataEscapedEndTagName)
         } else {
-            t.emit("</")
-            t.transition(ScriptDataEscaped)
+            tker.emit("</")
+            tker.transition(ScriptDataEscaped)
         }
     }
 }
 class ScriptDataEscapedEndTagName <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
-        handleDataEndTag(t, r, ScriptDataEscaped)
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
+        handleDataEndTag(tker, r, ScriptDataEscaped)
     }
 }
 class ScriptDataDoubleEscapeStart <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
-        handleDataDoubleEscapeTag(t, r, ScriptDataDoubleEscaped, ScriptDataEscaped)
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
+        handleDataDoubleEscapeTag(tker, r, ScriptDataDoubleEscaped, ScriptDataEscaped)
     }
 }
 class ScriptDataDoubleEscaped <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.current()
         match (c) {
             case '-' =>
-                t.emit(c)
-                t.advanceTransition(ScriptDataDoubleEscapedDash)
+                tker.emit(c)
+                tker.advanceTransition(ScriptDataDoubleEscapedDash)
             case '<' =>
-                t.emit(c)
-                t.advanceTransition(ScriptDataDoubleEscapedLessthanSign)
+                tker.emit(c)
+                tker.advanceTransition(ScriptDataDoubleEscapedLessthanSign)
             case v where v == nullChar =>
-                t.error(this)
+                tker.error(this)
                 r.advance()
-                t.emit(replacementChar)
+                tker.emit(replacementChar)
             case v where v == eof =>
-                t.eofError(this)
-                t.transition(Data)
+                tker.eofError(this)
+                tker.transition(Data)
             case _ =>
                 let data = r.consumeToAny('-', '<', nullChar)
-                t.emit(data)
+                tker.emit(data)
         }
     }
 }
 class ScriptDataDoubleEscapedDash <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
             case '-' =>
-                t.emit(c)
-                t.transition(ScriptDataDoubleEscapedDashDash)
+                tker.emit(c)
+                tker.transition(ScriptDataDoubleEscapedDashDash)
             case '<' =>
-                t.emit(c)
-                t.transition(ScriptDataDoubleEscapedLessthanSign)
+                tker.emit(c)
+                tker.transition(ScriptDataDoubleEscapedLessthanSign)
             case v where v == nullChar =>
-                t.error(this)
-                t.emit(replacementChar)
-                t.transition(ScriptDataDoubleEscaped)
+                tker.error(this)
+                tker.emit(replacementChar)
+                tker.transition(ScriptDataDoubleEscaped)
             case v where v == eof =>
-                t.eofError(this)
-                t.transition(Data)
+                tker.eofError(this)
+                tker.transition(Data)
             case _ =>
-                t.emit(c)
-                t.transition(ScriptDataDoubleEscaped)
+                tker.emit(c)
+                tker.transition(ScriptDataDoubleEscaped)
         }
     }
 }
 class ScriptDataDoubleEscapedDashDash <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
-            case '-' => t.emit(c)
+            case '-' => tker.emit(c)
             case '<' =>
-                t.emit(c)
-                t.transition(ScriptDataDoubleEscapedLessthanSign)
+                tker.emit(c)
+                tker.transition(ScriptDataDoubleEscapedLessthanSign)
             case '>' =>
-                t.emit(c)
-                t.transition(ScriptData)
+                tker.emit(c)
+                tker.transition(ScriptData)
             case v where v == nullChar =>
-                t.error(this)
-                t.emit(replacementChar)
-                t.transition(ScriptDataDoubleEscaped)
+                tker.error(this)
+                tker.emit(replacementChar)
+                tker.transition(ScriptDataDoubleEscaped)
             case v where v == eof =>
-                t.eofError(this)
-                t.transition(Data)
+                tker.eofError(this)
+                tker.transition(Data)
             case _ =>
-                t.emit(c)
-                t.transition(ScriptDataDoubleEscaped)
+                tker.emit(c)
+                tker.transition(ScriptDataDoubleEscaped)
         }
     }
 }
 class ScriptDataDoubleEscapedLessthanSign <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         if (r.matches('/')) {
-            t.emit('/')
-            t.createTempBuffer()
-            t.advanceTransition(ScriptDataDoubleEscapeEnd)
+            tker.emit('/')
+            tker.createTempBuffer()
+            tker.advanceTransition(ScriptDataDoubleEscapeEnd)
         } else {
-            t.transition(ScriptDataDoubleEscaped)
+            tker.transition(ScriptDataDoubleEscaped)
         }
     }
 }
 class ScriptDataDoubleEscapeEnd <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
-        handleDataDoubleEscapeTag(t, r, ScriptDataEscaped, ScriptDataDoubleEscaped)
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
+        handleDataDoubleEscapeTag(tker, r, ScriptDataEscaped, ScriptDataDoubleEscaped)
     }
 }
 class BeforeAttributeName <: TokeniserState {
     // from tagname <xxx
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
             case '\t' | '\n' | '\r' | '\f' | ' ' => () // ignore whitespace
-            case '/' => t.transition(SelfClosingStartTag)
+            case '/' => tker.transition(SelfClosingStartTag)
             case '<' =>
                 // NOTE=> out of spec, but clear (spec has this as a part of the attribute name)
                 r.unconsume()
-                t.error(this)
+                tker.error(this)
 
                 // intended fall through as if >
-                t.emitTagPending()
-                t.transition(Data)
+                tker.emitTagPending()
+                tker.transition(Data)
             case '>' =>
-                t.emitTagPending()
-                t.transition(Data)
+                tker.emitTagPending()
+                tker.transition(Data)
             case v where v == nullChar =>
                 r.unconsume()
-                t.error(this)
-                t.tagPending.newAttribute()
-                t.transition(AttributeName)
+                tker.error(this)
+                tker.tagPending.newAttribute()
+                tker.transition(AttributeName)
             case v where v == eof =>
-                t.eofError(this)
-                t.transition(Data)
+                tker.eofError(this)
+                tker.transition(Data)
             case '"' | '\'' | '=' =>
-                t.error(this)
-                t.tagPending.newAttribute()
-                t.tagPending.appendAttributeName(c)
-                t.transition(AttributeName)
+                tker.error(this)
+                tker.tagPending.newAttribute()
+                tker.tagPending.appendAttributeName(c)
+                tker.transition(AttributeName)
             case _ =>
                 // A-Z, anything else
-                t.tagPending.newAttribute()
+                tker.tagPending.newAttribute()
                 r.unconsume()
-                t.transition(AttributeName)
+                tker.transition(AttributeName)
         }
     }
 }
 class AttributeName <: TokeniserState {
     // from before attribute name
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let name = r.consumeToAnySorted(attributeNameCharsSorted) // spec deviate - consume and emit nulls in one hit vs stepping
-        t.tagPending.appendAttributeName(name)
+        tker.tagPending.appendAttributeName(name)
 
         let c = r.consume()
         match (c) {
-            case '\t' | '\n' | '\r' | '\f' | ' ' => t.transition(AfterAttributeName)
-            case '/' => t.transition(SelfClosingStartTag)
-            case '=' => t.transition(BeforeAttributeValue)
+            case '\t' | '\n' | '\r' | '\f' | ' ' => tker.transition(AfterAttributeName)
+            case '/' => tker.transition(SelfClosingStartTag)
+            case '=' => tker.transition(BeforeAttributeValue)
             case '>' =>
-                t.emitTagPending()
-                t.transition(Data)
+                tker.emitTagPending()
+                tker.transition(Data)
             case v where v == eof =>
-                t.eofError(this)
-                t.transition(Data)
+                tker.eofError(this)
+                tker.transition(Data)
             case '"' | '\'' | '<' =>
-                t.error(this)
-                t.tagPending.appendAttributeName(c)
+                tker.error(this)
+                tker.tagPending.appendAttributeName(c)
             case _ => // buffer underrun
-                t.tagPending.appendAttributeName(c)
+                tker.tagPending.appendAttributeName(c)
         }
     }
 }
 class AfterAttributeName <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
             case '\t' | '\n' | '\r' | '\f' | ' ' => () // ignore
-            case '/' => t.transition(SelfClosingStartTag)
-            case '=' => t.transition(BeforeAttributeValue)
+            case '/' => tker.transition(SelfClosingStartTag)
+            case '=' => tker.transition(BeforeAttributeValue)
             case '>' =>
-                t.emitTagPending()
-                t.transition(Data)
+                tker.emitTagPending()
+                tker.transition(Data)
             case v where v == nullChar =>
-                t.error(this)
-                t.tagPending.appendAttributeName(replacementChar)
-                t.transition(AttributeName)
+                tker.error(this)
+                tker.tagPending.appendAttributeName(replacementChar)
+                tker.transition(AttributeName)
             case v where v == eof =>
-                t.eofError(this)
-                t.transition(Data)
+                tker.eofError(this)
+                tker.transition(Data)
             case '"' | '\'' | '<' =>
-                t.error(this)
-                t.tagPending.newAttribute()
-                t.tagPending.appendAttributeName(c)
-                t.transition(AttributeName)
+                tker.error(this)
+                tker.tagPending.newAttribute()
+                tker.tagPending.appendAttributeName(c)
+                tker.transition(AttributeName)
             case _ =>
                 // A-Z, anything else
-                t.tagPending.newAttribute()
+                tker.tagPending.newAttribute()
                 r.unconsume()
-                t.transition(AttributeName)
+                tker.transition(AttributeName)
         }
     }
 }
 class BeforeAttributeValue <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
             case '\t' | '\n' | '\r' | '\f' | ' ' => () // ignore
-            case '"' => t.transition(AttributeValue_doubleQuoted)
+            case '"' => tker.transition(AttributeValue_doubleQuoted)
             case '&' =>
                 r.unconsume()
-                t.transition(AttributeValue_unquoted)
-            case '\'' => t.transition(AttributeValue_singleQuoted)
+                tker.transition(AttributeValue_unquoted)
+            case '\'' => tker.transition(AttributeValue_singleQuoted)
             case v where v == nullChar =>
-                t.error(this)
-                t.tagPending.appendAttributeValue(replacementChar)
-                t.transition(AttributeValue_unquoted)
+                tker.error(this)
+                tker.tagPending.appendAttributeValue(replacementChar)
+                tker.transition(AttributeValue_unquoted)
             case v where v == eof =>
-                t.eofError(this)
-                t.emitTagPending()
-                t.transition(Data)
+                tker.eofError(this)
+                tker.emitTagPending()
+                tker.transition(Data)
             case '>' =>
-                t.error(this)
-                t.emitTagPending()
-                t.transition(Data)
+                tker.error(this)
+                tker.emitTagPending()
+                tker.transition(Data)
             case '<' | '=' | '`' =>
-                t.error(this)
-                t.tagPending.appendAttributeValue(c)
-                t.transition(AttributeValue_unquoted)
+                tker.error(this)
+                tker.tagPending.appendAttributeValue(c)
+                tker.transition(AttributeValue_unquoted)
             case _ =>
                 r.unconsume()
-                t.transition(AttributeValue_unquoted)
+                tker.transition(AttributeValue_unquoted)
         }
     }
 }
 class AttributeValue_doubleQuoted <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let value = r.consumeAttributeQuoted(false)
         if (value.size > 0) {
-            t.tagPending.appendAttributeValue(value)
+            tker.tagPending.appendAttributeValue(value)
         } else {
-            t.tagPending.setEmptyAttributeValue()
+            tker.tagPending.setEmptyAttributeValue()
         }
 
         let c = r.consume()
         match (c) {
-            case '"' => t.transition(AfterAttributeValue_quoted)
+            case '"' => tker.transition(AfterAttributeValue_quoted)
             case '&' =>
-                let ref = t.consumeCharacterReference('"', true)
+                let ref = tker.consumeCharacterReference('"', true)
                 if (ref != None) {
-                    t.tagPending.appendAttributeValue(ref())
+                    tker.tagPending.appendAttributeValue(ref())
                 } else {
-                    t.tagPending.appendAttributeValue('&')
+                    tker.tagPending.appendAttributeValue('&')
                 }
             case v where v == nullChar =>
-                t.error(this)
-                t.tagPending.appendAttributeValue(replacementChar)
+                tker.error(this)
+                tker.tagPending.appendAttributeValue(replacementChar)
             case v where v == eof =>
-                t.eofError(this)
-                t.transition(Data)
+                tker.eofError(this)
+                tker.transition(Data)
             case _ => // hit end of buffer in first read, still in attribute
-                t.tagPending.appendAttributeValue(c)
+                tker.tagPending.appendAttributeValue(c)
         }
     }
 }
 class AttributeValue_singleQuoted <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let value = r.consumeAttributeQuoted(true)
         if (value.size > 0) {
-            t.tagPending.appendAttributeValue(value)
+            tker.tagPending.appendAttributeValue(value)
         } else {
-            t.tagPending.setEmptyAttributeValue()
+            tker.tagPending.setEmptyAttributeValue()
         }
 
         let c = r.consume()
         match (c) {
-            case '\'' => t.transition(AfterAttributeValue_quoted)
+            case '\'' => tker.transition(AfterAttributeValue_quoted)
             case '&' =>
-                let ref = t.consumeCharacterReference('\'', true)
+                let ref = tker.consumeCharacterReference('\'', true)
                 if (ref != None) {
-                    t.tagPending.appendAttributeValue(ref())
+                    tker.tagPending.appendAttributeValue(ref())
                 } else {
-                    t.tagPending.appendAttributeValue('&')
+                    tker.tagPending.appendAttributeValue('&')
                 }
             case v where v == nullChar =>
-                t.error(this)
-                t.tagPending.appendAttributeValue(replacementChar)
+                tker.error(this)
+                tker.tagPending.appendAttributeValue(replacementChar)
             case v where v == eof =>
-                t.eofError(this)
-                t.transition(Data)
+                tker.eofError(this)
+                tker.transition(Data)
             case _ => // hit end of buffer in first read, still in attribute
-                t.tagPending.appendAttributeValue(c)
+                tker.tagPending.appendAttributeValue(c)
         }
     }
 }
 class AttributeValue_unquoted <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let value = r.consumeToAnySorted(attributeValueUnquoted)
         if (value.size > 0) {
-            t.tagPending.appendAttributeValue(value)
+            tker.tagPending.appendAttributeValue(value)
         }
 
         let c = r.consume()
         match (c) {
-            case '\t' | '\n' | '\r' | '\f' | ' ' => t.transition(BeforeAttributeName)
+            case '\t' | '\n' | '\r' | '\f' | ' ' => tker.transition(BeforeAttributeName)
             case '&' =>
-                let ref = t.consumeCharacterReference('>', true)
+                let ref = tker.consumeCharacterReference('>', true)
                 if (ref != None) {
-                    t.tagPending.appendAttributeValue(ref())
+                    tker.tagPending.appendAttributeValue(ref())
                 } else {
-                    t.tagPending.appendAttributeValue('&')
+                    tker.tagPending.appendAttributeValue('&')
                 }
             case '>' =>
-                t.emitTagPending()
-                t.transition(Data)
+                tker.emitTagPending()
+                tker.transition(Data)
             case v where v == nullChar =>
-                t.error(this)
-                t.tagPending.appendAttributeValue(replacementChar)
+                tker.error(this)
+                tker.tagPending.appendAttributeValue(replacementChar)
             case v where v == eof =>
-                t.eofError(this)
-                t.transition(Data)
+                tker.eofError(this)
+                tker.transition(Data)
             case '"' | '\'' | '<' | '=' | '`' =>
-                t.error(this)
-                t.tagPending.appendAttributeValue(c)
+                tker.error(this)
+                tker.tagPending.appendAttributeValue(c)
             case _ => // hit end of buffer in first read, still in attribute
-                t.tagPending.appendAttributeValue(c)
+                tker.tagPending.appendAttributeValue(c)
         }
     }
 }
 
 // CharacterReferenceInAttributeValue state handled inline
 class AfterAttributeValue_quoted <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
-            case '\t' | '\n' | '\r' | '\f' | ' ' => t.transition(BeforeAttributeName)
-            case '/' => t.transition(SelfClosingStartTag)
+            case '\t' | '\n' | '\r' | '\f' | ' ' => tker.transition(BeforeAttributeName)
+            case '/' => tker.transition(SelfClosingStartTag)
             case '>' =>
-                t.emitTagPending()
-                t.transition(Data)
+                tker.emitTagPending()
+                tker.transition(Data)
             case v where v == eof =>
-                t.eofError(this)
-                t.transition(Data)
+                tker.eofError(this)
+                tker.transition(Data)
             case _ =>
                 r.unconsume()
-                t.error(this)
-                t.transition(BeforeAttributeName)
+                tker.error(this)
+                tker.transition(BeforeAttributeName)
         }
     }
 }
 class SelfClosingStartTag <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
             case '>' =>
-                t.tagPending.selfClosing = true
-                t.emitTagPending()
-                t.transition(Data)
+                tker.tagPending.selfClosing = true
+                tker.emitTagPending()
+                tker.transition(Data)
             case v where v == eof =>
-                t.eofError(this)
-                t.transition(Data)
+                tker.eofError(this)
+                tker.transition(Data)
             case _ =>
                 r.unconsume()
-                t.error(this)
-                t.transition(BeforeAttributeName)
+                tker.error(this)
+                tker.transition(BeforeAttributeName)
         }
     }
 }
 class BogusComment <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
-        t.commentPending.append(r.consumeTo('>'))
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
+        tker.commentPending.append(r.consumeTo('>'))
         let next = r.current()
         if (next == '>' || next == eof) {
             r.consume()
-            t.emitCommentPending()
-            t.transition(Data)
+            tker.emitCommentPending()
+            tker.transition(Data)
         }
     }
 }
 class MarkupDeclarationOpen <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         if (r.matchConsume("--")) {
-            t.createCommentPending()
-            t.transition(CommentStart)
+            tker.createCommentPending()
+            tker.transition(CommentStart)
         } else if (r.matchConsumeIgnoreCase("DOCTYPE")) {
-            t.transition(Doctype)
+            tker.transition(Doctype)
         } else if (r.matchConsume("[CDATA[")) {
-            t.createTempBuffer()
-            t.transition(CdataSection)
+            tker.createTempBuffer()
+            tker.transition(CdataSection)
         } else {
-            t.error(this)
-            t.createBogusCommentPending()
-            t.transition(BogusComment)
+            tker.error(this)
+            tker.createBogusCommentPending()
+            tker.transition(BogusComment)
         }
     }
 }
 class CommentStart <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
-            case '-' => t.transition(CommentStartDash)
+            case '-' => tker.transition(CommentStartDash)
             case v where v == nullChar =>
-                t.error(this)
-                t.commentPending.append(replacementChar)
-                t.transition(Comment)
+                tker.error(this)
+                tker.commentPending.append(replacementChar)
+                tker.transition(Comment)
             case '>' =>
-                t.error(this)
-                t.emitCommentPending()
-                t.transition(Data)
+                tker.error(this)
+                tker.emitCommentPending()
+                tker.transition(Data)
             case v where v == eof =>
-                t.eofError(this)
-                t.emitCommentPending()
-                t.transition(Data)
+                tker.eofError(this)
+                tker.emitCommentPending()
+                tker.transition(Data)
             case _ =>
                 r.unconsume()
-                t.transition(Comment)
+                tker.transition(Comment)
         }
     }
 }
 class CommentStartDash <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
-            case '-' => t.transition(CommentEnd)
+            case '-' => tker.transition(CommentEnd)
             case v where v == nullChar =>
-                t.error(this)
-                t.commentPending.append(replacementChar)
-                t.transition(Comment)
+                tker.error(this)
+                tker.commentPending.append(replacementChar)
+                tker.transition(Comment)
             case '>' =>
-                t.error(this)
-                t.emitCommentPending()
-                t.transition(Data)
+                tker.error(this)
+                tker.emitCommentPending()
+                tker.transition(Data)
             case v where v == eof =>
-                t.eofError(this)
-                t.emitCommentPending()
-                t.transition(Data)
+                tker.eofError(this)
+                tker.emitCommentPending()
+                tker.transition(Data)
             case _ =>
-                t.commentPending.append(c)
-                t.transition(Comment)
+                tker.commentPending.append(c)
+                tker.transition(Comment)
         }
     }
 }
 class CommentState <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.current()
         match (c) {
-            case '-' => t.advanceTransition(CommentEndDash)
+            case '-' => tker.advanceTransition(CommentEndDash)
             case v where v == nullChar =>
-                t.error(this)
+                tker.error(this)
                 r.advance()
-                t.commentPending.append(replacementChar)
+                tker.commentPending.append(replacementChar)
             case v where v == eof =>
-                t.eofError(this)
-                t.emitCommentPending()
-                t.transition(Data)
-            case _ => t.commentPending.append(r.consumeToAny(['-', nullChar]))
+                tker.eofError(this)
+                tker.emitCommentPending()
+                tker.transition(Data)
+            case _ => tker.commentPending.append(r.consumeToAny(['-', nullChar]))
         }
     }
 }
 class CommentEndDash <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
-            case '-' => t.transition(CommentEnd)
+            case '-' => tker.transition(CommentEnd)
             case v where v == nullChar =>
-                t.error(this)
-                t.commentPending.append('-').append(replacementChar)
-                t.transition(Comment)
+                tker.error(this)
+                tker.commentPending.append('-').append(replacementChar)
+                tker.transition(Comment)
             case v where v == eof =>
-                t.eofError(this)
-                t.emitCommentPending()
-                t.transition(Data)
+                tker.eofError(this)
+                tker.emitCommentPending()
+                tker.transition(Data)
             case _ =>
-                t.commentPending.append('-').append(c)
-                t.transition(Comment)
+                tker.commentPending.append('-').append(c)
+                tker.transition(Comment)
         }
     }
 }
 class CommentEnd <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
             case '>' =>
-                t.emitCommentPending()
-                t.transition(Data)
+                tker.emitCommentPending()
+                tker.transition(Data)
             case v where v == nullChar =>
-                t.error(this)
-                t.commentPending.append("--").append(replacementChar)
-                t.transition(Comment)
-            case '!' => t.transition(CommentEndBang)
-            case '-' => t.commentPending.append('-')
+                tker.error(this)
+                tker.commentPending.append("--").append(replacementChar)
+                tker.transition(Comment)
+            case '!' => tker.transition(CommentEndBang)
+            case '-' => tker.commentPending.append('-')
             case v where v == eof =>
-                t.eofError(this)
-                t.emitCommentPending()
-                t.transition(Data)
+                tker.eofError(this)
+                tker.emitCommentPending()
+                tker.transition(Data)
             case _ =>
-                t.commentPending.append("--").append(c)
-                t.transition(Comment)
+                tker.commentPending.append("--").append(c)
+                tker.transition(Comment)
         }
     }
 }
 class CommentEndBang <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
             case '-' =>
-                t.commentPending.append("--!")
-                t.transition(CommentEndDash)
+                tker.commentPending.append("--!")
+                tker.transition(CommentEndDash)
             case '>' =>
-                t.emitCommentPending()
-                t.transition(Data)
+                tker.emitCommentPending()
+                tker.transition(Data)
             case v where v == nullChar =>
-                t.error(this)
-                t.commentPending.append("--!").append(replacementChar)
-                t.transition(Comment)
+                tker.error(this)
+                tker.commentPending.append("--!").append(replacementChar)
+                tker.transition(Comment)
             case v where v == eof =>
-                t.eofError(this)
-                t.emitCommentPending()
-                t.transition(Data)
+                tker.eofError(this)
+                tker.emitCommentPending()
+                tker.transition(Data)
             case _ =>
-                t.commentPending.append("--!").append(c)
-                t.transition(Comment)
+                tker.commentPending.append("--!").append(c)
+                tker.transition(Comment)
         }
     }
 }
 class DoctypeState <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
-            case '\t' | '\n' | '\r' | '\f' | ' ' => t.transition(BeforeDoctypeName)
+            case '\t' | '\n' | '\r' | '\f' | ' ' => tker.transition(BeforeDoctypeName)
             case v where v == eof =>
-                t.eofError(this)
+                tker.eofError(this)
 
                 // note: fall through to > case
-                t.error(this)
-                t.createDoctypePending()
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.error(this)
+                tker.createDoctypePending()
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case '>' =>
                 // catch invalid <!DOCTYPE>
-                t.error(this)
-                t.createDoctypePending()
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.error(this)
+                tker.createDoctypePending()
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case _ =>
-                t.error(this)
-                t.transition(BeforeDoctypeName)
+                tker.error(this)
+                tker.transition(BeforeDoctypeName)
         }
     }
 }
 class BeforeDoctypeName <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         if (r.matchesAsciiAlpha()) {
-            t.createDoctypePending()
-            t.transition(DoctypeName)
+            tker.createDoctypePending()
+            tker.transition(DoctypeName)
             return
         }
         let c = r.consume()
         match (c) {
             case '\t' | '\n' | '\r' | '\f' | ' ' => () // ignore whitespace
             case v where v == nullChar =>
-                t.error(this)
-                t.createDoctypePending()
-                t.doctypePending.name.append(replacementChar)
-                t.transition(DoctypeName)
+                tker.error(this)
+                tker.createDoctypePending()
+                tker.doctypePending.name.append(replacementChar)
+                tker.transition(DoctypeName)
             case v where v == eof =>
-                t.eofError(this)
-                t.createDoctypePending()
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.eofError(this)
+                tker.createDoctypePending()
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case _ =>
-                t.createDoctypePending()
-                t.doctypePending.name.append(c)
-                t.transition(DoctypeName)
+                tker.createDoctypePending()
+                tker.doctypePending.name.append(c)
+                tker.transition(DoctypeName)
         }
     }
 }
 class DoctypeName <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         if (r.matchesLetter()) {
             let name = r.consumeLetterSequence()
-            t.doctypePending.name.append(name)
+            tker.doctypePending.name.append(name)
             return
         }
         let c = r.consume()
         match (c) {
             case '>' =>
-                t.emitDoctypePending()
-                t.transition(Data)
-            case '\t' | '\n' | '\r' | '\f' | ' ' => t.transition(AfterDoctypeName)
+                tker.emitDoctypePending()
+                tker.transition(Data)
+            case '\t' | '\n' | '\r' | '\f' | ' ' => tker.transition(AfterDoctypeName)
             case v where v == nullChar =>
-                t.error(this)
-                t.doctypePending.name.append(replacementChar)
+                tker.error(this)
+                tker.doctypePending.name.append(replacementChar)
             case v where v == eof =>
-                t.eofError(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
-            case _ => t.doctypePending.name.append(c)
+                tker.eofError(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
+            case _ => tker.doctypePending.name.append(c)
         }
     }
 }
 class AfterDoctypeName <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         if (r.isEmpty()) {
-            t.eofError(this)
-            t.doctypePending.forceQuirks = true
-            t.emitDoctypePending()
-            t.transition(Data)
+            tker.eofError(this)
+            tker.doctypePending.forceQuirks = true
+            tker.emitDoctypePending()
+            tker.transition(Data)
             return
         }
         if (r.matchesAny('\t', '\n', '\r', '\f', ' ')) {
             r.advance() // ignore whitespace
         } else if (r.matches('>')) {
-            t.emitDoctypePending()
-            t.advanceTransition(Data)
+            tker.emitDoctypePending()
+            tker.advanceTransition(Data)
         } else if (r.matchConsumeIgnoreCase(DocumentType.PUBLIC_KEY)) {
-            t.doctypePending.pubSysKey = DocumentType.PUBLIC_KEY
-            t.transition(AfterDoctypePublicKeyword)
+            tker.doctypePending.pubSysKey = DocumentType.PUBLIC_KEY
+            tker.transition(AfterDoctypePublicKeyword)
         } else if (r.matchConsumeIgnoreCase(DocumentType.SYSTEM_KEY)) {
-            t.doctypePending.pubSysKey = DocumentType.SYSTEM_KEY
-            t.transition(AfterDoctypeSystemKeyword)
+            tker.doctypePending.pubSysKey = DocumentType.SYSTEM_KEY
+            tker.transition(AfterDoctypeSystemKeyword)
         } else {
-            t.error(this)
-            t.doctypePending.forceQuirks = true
-            t.advanceTransition(BogusDoctype)
+            tker.error(this)
+            tker.doctypePending.forceQuirks = true
+            tker.advanceTransition(BogusDoctype)
         }
     }
 }
 class AfterDoctypePublicKeyword <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
-            case '\t' | '\n' | '\r' | '\f' | ' ' => t.transition(BeforeDoctypePublicIdentifier)
+            case '\t' | '\n' | '\r' | '\f' | ' ' => tker.transition(BeforeDoctypePublicIdentifier)
             case '"' =>
-                t.error(this)
+                tker.error(this)
 
                 // set public id to empty string
-                t.transition(DoctypePublicIdentifier_doubleQuoted)
+                tker.transition(DoctypePublicIdentifier_doubleQuoted)
             case '\'' =>
-                t.error(this)
+                tker.error(this)
 
                 // set public id to empty string
-                t.transition(DoctypePublicIdentifier_singleQuoted)
+                tker.transition(DoctypePublicIdentifier_singleQuoted)
             case '>' =>
-                t.error(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.error(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case v where v == eof =>
-                t.eofError(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.eofError(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case _ =>
-                t.error(this)
-                t.doctypePending.forceQuirks = true
-                t.transition(BogusDoctype)
+                tker.error(this)
+                tker.doctypePending.forceQuirks = true
+                tker.transition(BogusDoctype)
         }
     }
 }
 class BeforeDoctypePublicIdentifier <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
             case '\t' | '\n' | '\r' | '\f' | ' ' => ()
             case '"' => // set public id to empty string
-                t.transition(DoctypePublicIdentifier_doubleQuoted)
+                tker.transition(DoctypePublicIdentifier_doubleQuoted)
             case '\'' => // set public id to empty string
-                t.transition(DoctypePublicIdentifier_singleQuoted)
+                tker.transition(DoctypePublicIdentifier_singleQuoted)
             case '>' =>
-                t.error(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.error(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case v where v == eof =>
-                t.eofError(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.eofError(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case _ =>
-                t.error(this)
-                t.doctypePending.forceQuirks = true
-                t.transition(BogusDoctype)
+                tker.error(this)
+                tker.doctypePending.forceQuirks = true
+                tker.transition(BogusDoctype)
         }
     }
 }
 class DoctypePublicIdentifier_doubleQuoted <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
-            case '"' => t.transition(AfterDoctypePublicIdentifier)
+            case '"' => tker.transition(AfterDoctypePublicIdentifier)
             case v where v == nullChar =>
-                t.error(this)
-                t.doctypePending.publicIdentifier.append(replacementChar)
+                tker.error(this)
+                tker.doctypePending.publicIdentifier.append(replacementChar)
             case '>' =>
-                t.error(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.error(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case v where v == eof =>
-                t.eofError(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
-            case _ => t.doctypePending.publicIdentifier.append(c)
+                tker.eofError(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
+            case _ => tker.doctypePending.publicIdentifier.append(c)
         }
     }
 }
 class DoctypePublicIdentifier_singleQuoted <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
-            case '\'' => t.transition(AfterDoctypePublicIdentifier)
+            case '\'' => tker.transition(AfterDoctypePublicIdentifier)
             case v where v == nullChar =>
-                t.error(this)
-                t.doctypePending.publicIdentifier.append(replacementChar)
+                tker.error(this)
+                tker.doctypePending.publicIdentifier.append(replacementChar)
             case '>' =>
-                t.error(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.error(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case v where v == eof =>
-                t.eofError(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
-            case _ => t.doctypePending.publicIdentifier.append(c)
+                tker.eofError(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
+            case _ => tker.doctypePending.publicIdentifier.append(c)
         }
     }
 }
 class AfterDoctypePublicIdentifier <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
-            case '\t' | '\n' | '\r' | '\f' | ' ' => t.transition(BetweenDoctypePublicAndSystemIdentifiers)
+            case '\t' | '\n' | '\r' | '\f' | ' ' => tker.transition(BetweenDoctypePublicAndSystemIdentifiers)
             case '>' =>
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case '"' =>
-                t.error(this)
+                tker.error(this)
 
                 // system id empty
-                t.transition(DoctypeSystemIdentifier_doubleQuoted)
+                tker.transition(DoctypeSystemIdentifier_doubleQuoted)
             case '\'' =>
-                t.error(this)
+                tker.error(this)
 
                 // system id empty
-                t.transition(DoctypeSystemIdentifier_singleQuoted)
+                tker.transition(DoctypeSystemIdentifier_singleQuoted)
             case v where v == eof =>
-                t.eofError(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.eofError(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case _ =>
-                t.error(this)
-                t.doctypePending.forceQuirks = true
-                t.transition(BogusDoctype)
+                tker.error(this)
+                tker.doctypePending.forceQuirks = true
+                tker.transition(BogusDoctype)
         }
     }
 }
 class BetweenDoctypePublicAndSystemIdentifiers <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
             case '\t' | '\n' | '\r' | '\f' | ' ' => ()
             case '>' =>
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case '"' =>
-                t.error(this)
+                tker.error(this)
 
                 // system id empty
-                t.transition(DoctypeSystemIdentifier_doubleQuoted)
+                tker.transition(DoctypeSystemIdentifier_doubleQuoted)
             case '\'' =>
-                t.error(this)
+                tker.error(this)
 
                 // system id empty
-                t.transition(DoctypeSystemIdentifier_singleQuoted)
+                tker.transition(DoctypeSystemIdentifier_singleQuoted)
             case v where v == eof =>
-                t.eofError(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.eofError(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case _ =>
-                t.error(this)
-                t.doctypePending.forceQuirks = true
-                t.transition(BogusDoctype)
+                tker.error(this)
+                tker.doctypePending.forceQuirks = true
+                tker.transition(BogusDoctype)
         }
     }
 }
 class AfterDoctypeSystemKeyword <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
-            case '\t' | '\n' | '\r' | '\f' | ' ' => t.transition(BeforeDoctypeSystemIdentifier)
+            case '\t' | '\n' | '\r' | '\f' | ' ' => tker.transition(BeforeDoctypeSystemIdentifier)
             case '>' =>
-                t.error(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.error(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case '"' =>
-                t.error(this)
+                tker.error(this)
 
                 // system id empty
-                t.transition(DoctypeSystemIdentifier_doubleQuoted)
+                tker.transition(DoctypeSystemIdentifier_doubleQuoted)
             case '\'' =>
-                t.error(this)
+                tker.error(this)
 
                 // system id empty
-                t.transition(DoctypeSystemIdentifier_singleQuoted)
+                tker.transition(DoctypeSystemIdentifier_singleQuoted)
             case v where v == eof =>
-                t.eofError(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.eofError(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case _ =>
-                t.error(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
+                tker.error(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
         }
     }
 }
 class BeforeDoctypeSystemIdentifier <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
             case '\t' | '\n' | '\r' | '\f' | ' ' => ()
             case '"' => // set system id to empty string
-                t.transition(DoctypeSystemIdentifier_doubleQuoted)
+                tker.transition(DoctypeSystemIdentifier_doubleQuoted)
             case '\'' => // set public id to empty string
-                t.transition(DoctypeSystemIdentifier_singleQuoted)
+                tker.transition(DoctypeSystemIdentifier_singleQuoted)
             case '>' =>
-                t.error(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.error(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case v where v == eof =>
-                t.eofError(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.eofError(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case _ =>
-                t.error(this)
-                t.doctypePending.forceQuirks = true
-                t.transition(BogusDoctype)
+                tker.error(this)
+                tker.doctypePending.forceQuirks = true
+                tker.transition(BogusDoctype)
         }
     }
 }
 class DoctypeSystemIdentifier_doubleQuoted <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
-            case '"' => t.transition(AfterDoctypeSystemIdentifier)
+            case '"' => tker.transition(AfterDoctypeSystemIdentifier)
             case v where v == nullChar =>
-                t.error(this)
-                t.doctypePending.systemIdentifier.append(replacementChar)
+                tker.error(this)
+                tker.doctypePending.systemIdentifier.append(replacementChar)
             case '>' =>
-                t.error(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.error(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case v where v == eof =>
-                t.eofError(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
-            case _ => t.doctypePending.systemIdentifier.append(c)
+                tker.eofError(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
+            case _ => tker.doctypePending.systemIdentifier.append(c)
         }
     }
 }
 class DoctypeSystemIdentifier_singleQuoted <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
-            case '\'' => t.transition(AfterDoctypeSystemIdentifier)
+            case '\'' => tker.transition(AfterDoctypeSystemIdentifier)
             case v where v == nullChar =>
-                t.error(this)
-                t.doctypePending.systemIdentifier.append(replacementChar)
+                tker.error(this)
+                tker.doctypePending.systemIdentifier.append(replacementChar)
             case '>' =>
-                t.error(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.error(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case v where v == eof =>
-                t.eofError(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
-            case _ => t.doctypePending.systemIdentifier.append(c)
+                tker.eofError(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
+            case _ => tker.doctypePending.systemIdentifier.append(c)
         }
     }
 }
 class AfterDoctypeSystemIdentifier <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
             case '\t' | '\n' | '\r' | '\f' | ' ' => ()
             case '>' =>
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case v where v == eof =>
-                t.eofError(this)
-                t.doctypePending.forceQuirks = true
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.eofError(this)
+                tker.doctypePending.forceQuirks = true
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case _ =>
                 // NOT force quirks
-                t.error(this)
-                t.transition(BogusDoctype)
+                tker.error(this)
+                tker.transition(BogusDoctype)
         }
     }
 }
 class BogusDoctype <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let c = r.consume()
         match (c) {
             case '>' =>
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case v where v == eof =>
-                t.emitDoctypePending()
-                t.transition(Data)
+                tker.emitDoctypePending()
+                tker.transition(Data)
             case _ => () // ignore char
         }
     }
 }
 class CdataSection <: TokeniserState {
-    protected func read(t: Tokeniser, r: CharacterReader): Unit {
+    protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let data = r.consumeTo("]]>")
-        t.dataBuffer.append(data)
+        tker.dataBuffer.append(data)
         if (r.matchConsume("]]>") || r.isEmpty()) {
-            t.emit(CDataToken(t.dataBuffer.toString()))
-            t.transition(Data)
+            tker.emit(CDataToken(tker.dataBuffer.toString()))
+            tker.transition(Data)
         } // otherwise, buffer underrun, stay in data section
     }
 }
