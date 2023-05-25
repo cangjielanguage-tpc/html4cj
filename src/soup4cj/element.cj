@@ -1287,14 +1287,14 @@ public open class Element <: Node & Equatable<Element> {
             return false
         }
         var classAttr: String = attributesValue().getIgnoreCase("class")
-        var len: Int64 = classAttr.size
-        var wantLen: Int64 = className.size
-        if (len == 0 || len < wantLen) {
+        var lenInt: Int64 = classAttr.size
+        var wantLenInt: Int64 = className.size
+        if (lenInt == 0 || lenInt < wantLenInt) {
             return false
         }
 
         // if both lengths are equal, only need compare the className with the attribute
-        if (len == wantLen) {
+        if (lenInt == wantLenInt) {
             return className.equalsIgnoreCase(classAttr)
         }
 
@@ -1302,12 +1302,12 @@ public open class Element <: Node & Equatable<Element> {
         var inClass: Bool = false
         var start: Int64 = 0
         var charList: Array<Char> = classAttr.toArray()
-        for (i in 0..len) {
+        for (i in 0..lenInt) {
             if (StringUtil.isWhitespace(charList[i])) {
                 if (inClass) {
                     // white space ends a class name, compare it with the requested one, ignore case
-                    if (i - start == wantLen && classAttr.slice(start, wantLen).toLower().equals(
-                        className.slice(0, wantLen).toLower())) {
+                    if (i - start == wantLenInt && classAttr.slice(start, wantLenInt).toLower().equals(
+                        className.slice(0, wantLenInt).toLower())) {
                         return true
                     }
                     inClass = false
@@ -1322,8 +1322,8 @@ public open class Element <: Node & Equatable<Element> {
         }
 
         // check the last entry
-        if (inClass && len - start == wantLen) {
-            return classAttr.slice(start, wantLen).toLower().equals(className.slice(0, wantLen).toLower())
+        if (inClass && lenInt - start == wantLenInt) {
+            return classAttr.slice(start, wantLenInt).toLower().equals(className.slice(0, wantLenInt).toLower())
         }
         return false
     }
