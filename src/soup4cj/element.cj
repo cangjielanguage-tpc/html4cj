@@ -130,6 +130,17 @@ public open class Element <: Node & Equatable<Element> {
     }
 
     /*
+     * Change (rename) the tag of this element.
+     *
+     * @param tagName new tag name for this element
+     * @return this element, for chaining
+     */
+    public func tagName(tagName: String): Element {
+        Validate.notEmptyParam(tagName, "tagName")
+        return this
+    }
+
+    /*
      * Get the Tag for this element.
      *
      * @return the tag object
@@ -309,6 +320,38 @@ public open class Element <: Node & Equatable<Element> {
     }
 
     /*
+     * Find elements that match the Selector CSS query, with this element as the starting context. Matched elements may include this element, or any of its children.
+     *
+     * @param cssQuery a Selector CSS-like query
+     * @return an Elements list containing elements that match the query (empty if none match)
+     */
+    public func select(cssQuery: String): Elements {
+        return Selector.select(cssQuery, this)
+    }
+
+    /*
+     * Find elements that match the supplied Evaluator. This has the same functionality as select(String), but
+     * may be useful if you are running the same query many times (on many documents) and want to save the overhead of
+     * repeatedly parsing the CSS query.
+     *
+     * @param evaluator an element evaluator
+     * @return an Elements list containing elements that match the query (empty if none match)
+     */
+    public func select(evaluator: Evaluator): Elements {
+        return Selector.select(evaluator, this)
+    }
+
+    /*
+     * Find the first Element that matches the Selector CSS query, with this element as the starting context.
+     *
+     * @param cssQuery cssQuery a Selector CSS-like query
+     * @return the first matching element, or null if there is no match.
+     */
+    public func selectFirst(cssQuery: String): ?Element {
+        return Selector.selectFirst(cssQuery, this)
+    }
+
+    /*
      * Finds the first Element that matches the supplied Evaluator, with this element as the starting context, or null if none match.
      *
      * @param evaluator an element evaluator
@@ -316,6 +359,20 @@ public open class Element <: Node & Equatable<Element> {
      */
     public func selectFirst(evaluator: Evaluator): ?Element {
         return Collector.findFirst(evaluator, this)
+    }
+
+    /*
+     * Just like selectFirst(String), but if there is no match, throws an IllegalArgumentException. This is useful if you want to simply abort processing on a failed match.
+     *
+     * @param cssQuery a Selector CSS-like query
+     * @return the first matching element
+     */
+    public func expectFirst(cssQuery: String): Element {
+        let message: String = match (parentElement()) {
+            case None => "No elements matched the query '${cssQuery}' in the document."
+            case _ => "No elements matched the query '${cssQuery}' on element '${this.tagName()}'."
+        }
+        return Validate.ensureNotNull(Selector.selectFirst(cssQuery, this), message)
     }
 
     /*
@@ -558,6 +615,50 @@ public open class Element <: Node & Equatable<Element> {
     }
 
     /*
+     * Get a CSS selector that will uniquely select this element.
+     *
+     * @return the CSS Path that can be used to retrieve the element in a selector.
+     */
+    public func cssSelector(): String {
+        if (id().size > 0) {
+            // prefer to return the ID - but check that it's actually unique first!
+            var idSel: String = "#" + TokenQueue.escapeCssIdentifier(id())
+            var doc: ?Document = ownerDocument()
+            match (doc) {
+                case None => return idSel
+                case Some(v) =>
+                    var els: Elements = v.select(idSel)
+
+                    // otherwise, continue to the nth-child impl
+                    if (els.elementArr.size == 1 && els.elementArr[0] == this) {
+                        return idSel
+                    }
+            }
+        }
+
+        // Escape tagname, and translate HTML namespace ns:tag to CSS namespace syntax ns|tag
+        var tagName: String = TokenQueue.escapeCssIdentifier(tagName()).replace("\\:", "|")
+        var selector: StringBuilder = StringUtil.borrowBuilder().append(tagName)
+        var escapedClasses: StringJoiner = StringJoiner(".")
+        for (name in classNames()) {
+            escapedClasses.add(TokenQueue.escapeCssIdentifier(name))
+        }
+        var classes: String = escapedClasses.complete()
+        if (classes.size > 0) {
+            selector.append('.').append(classes)
+        }
+        if (parent() == None || parentElement()() is Document) {
+            // don't add Document to selector, as will always have a html node
+            return StringUtil.releaseBuilder(selector)
+        }
+        selector.insert(0, " > ")
+        if (parentElement()().select(selector.toString()).elementArr.size > 1) {
+            selector.append(":nth-child(${elementSiblingIndex() + 1})")
+        }
+        return parentElement()().cssSelector() + StringUtil.releaseBuilder(selector)
+    }
+
+    /*
      * Get sibling elements. If the element has no sibling elements, returns an empty list. An element is not a sibling
      * of itself, so will not be included in the returned list.
      *
@@ -596,6 +697,15 @@ public open class Element <: Node & Equatable<Element> {
     }
 
     /*
+     * Get each of the sibling elements that come after this element.
+     *
+     * @return each of the element siblings after this element, or an empty list if there are no next sibling elements
+     */
+    public func nextElementSiblings(): Elements {
+        return nextElementSiblings(true)
+    }
+
+    /*
      * Gets the previous element sibling of this element.
      *
      * @return the previous element, or null if there is no previous element
@@ -611,6 +721,28 @@ public open class Element <: Node & Equatable<Element> {
             return siblings[index - 1]
         } else {
             return None
+        }
+    }
+
+    /*
+     * Get each of the element siblings before this element.
+     *
+     * @return the previous element siblings, or an empty list if there are none.
+     */
+    public func previousElementSiblings(): Elements {
+        return nextElementSiblings(false)
+    }
+
+    private func nextElementSiblings(next: Bool): Elements {
+        var els: Elements = Elements()
+        if (parentNodeAll == None) {
+            return els
+        }
+        els.elementArr.append(this)
+        if (next) {
+            return els.nextAll()
+        } else {
+            return els.prevAll()
         }
     }
 
@@ -973,6 +1105,17 @@ public open class Element <: Node & Equatable<Element> {
     }
 
     /*
+     * Gets the normalized, combined text of this element and all its children. Whitespace is normalized and trimmed.
+     *
+     * @return decoded, normalized text, or empty string if none.
+     */
+    public func text(): String {
+        var accum: StringBuilder = StringUtil.borrowBuilder()
+        NodeTraversor.traverse(TextNodeVisitor(accum), this)
+        return StringUtil.releaseBuilder(accum).strip()
+    }
+
+    /*
      * Get the non-normalized, decoded text of this element and its children, including only any newlines and spaces present in the original source.
      *
      * @return decoded, non-normalized text
@@ -1057,6 +1200,20 @@ public open class Element <: Node & Equatable<Element> {
                 return false
             case _ => return false
         }
+    }
+
+    /*
+     * Set the text of this element. Any existing contents (text or elements) will be cleared.
+     *
+     * @param text decoded text
+     * @return this element
+     */
+    public open func text(text: String): Element {
+        empty()
+
+        // special case for script/style in HTML: should be data node
+        var owner: ?Document = ownerDocument()
+        return this
     }
 
     /*
@@ -1215,6 +1372,34 @@ public open class Element <: Node & Equatable<Element> {
     }
 
     /*
+     * Get the value of a form element (input, textarea, etc).
+     *
+     * @return the value of the form element, or empty string if not set.
+     */
+    public func val(): String {
+        if (normalName().equals("textarea")) {
+            return text()
+        } else {
+            return attr("value")
+        }
+    }
+
+    /*
+     * Set the value of a form element (input, textarea, etc).
+     *
+     * @param value value to set
+     * @return this element (for chaining)
+     */
+    public func val(value: String): Element {
+        if (normalName().equals("textarea")) {
+            text(value)
+        } else {
+            attr("value", value)
+        }
+        return this
+    }
+
+    /*
      * Get the source range (start and end positions) of the end (closing) tag for this Element. Position tracking must be enabled prior to parsing the content.
      *
      * @return the range of the closing tag for this element, if it was explicitly closed in the source.
@@ -1283,6 +1468,17 @@ public open class Element <: Node & Equatable<Element> {
             childNodesValue[i].outerHtml(appendable)
         }
         return appendable
+    }
+
+    /*
+     * Set this element's inner HTML. Clears the existing HTML first.
+     *
+     * @param html HTML to parse and set into this element
+     * @return this element
+     */
+    public func html(html: String): Element {
+        empty()
+        return this
     }
 
     public open override func clone(): Element {

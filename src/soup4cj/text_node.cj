@@ -77,14 +77,57 @@ public open class TextNode <: LeafNode {
     }
 
     protected open override func outerHtmlHead(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {
-        // TODO
+        var prettyPrint: Bool = out.prettyPrint()
+        var parentElement: ?Element = match (parentNodeAll) {
+            case Some(v: Element) => v
+            case _ => None
+        }
+        var normaliseWhite: Bool = prettyPrint && !Element.preserveWhitespace(parentNodeAll)
+        var trimLikeBlock: Bool = parentElement != None && (parentElement().tag().isBlock() ||
+            parentElement().tag().formatAsBlock())
+        var trimLeading: Bool = false
+        var trimTrailing: Bool = false
+        if (normaliseWhite) {
+            trimLeading = (trimLikeBlock && siblingIndexInt == 0) || parentNodeAll.instanceof<Document>()
+            trimTrailing = trimLikeBlock && nextSibling() == None
+
+            // if this text is just whitespace, and the next node will cause an indent, skip this text
+            var next: ?Node = nextSibling()
+            var prev: ?Node = previousSibling()
+            var isBlank: Bool = isBlank()
+            var isElement = match (next) {
+                case Some(v: Element) => v.shouldIndent(out)
+                case _ => false
+            }
+            var isTextNode = match (next) {
+                case Some(v: TextNode) => v.isBlank()
+                case _ => false
+            }
+            var isBlockElement = match (prev) {
+                case Some(v: Element) => v.isBlock() || v.isNodeNew("br")
+                case _ => false
+            }
+            var couldSkip: Bool = isElement || isTextNode || isBlockElement
+            if (couldSkip && isBlank) {
+                return
+            }
+            if ((siblingIndexInt == 0 && parentElement != None && parentElement().tag().formatAsBlock() && !isBlank) || (out.
+            outline() && siblingNodes().size > 0 && !isBlank) || (siblingIndexInt > 0 && isNode(prev, "br"))) {
+                // special case wrap on inline <br> - doesn't make sense as a block tag) 
+                indent(accum, depth, out)
+            }
+        }
+        Entities.escape(accum, coreValue(), out, false, normaliseWhite, trimLeading, trimTrailing)
     }
 
     protected open override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {}
 
     public func toString(): String {
-        // TODO
-        return ""
+        return outerHtml()
+    }
+
+    public open override func clone(): TextNode {
+        return (super.clone() as TextNode)()
     }
 
     /*

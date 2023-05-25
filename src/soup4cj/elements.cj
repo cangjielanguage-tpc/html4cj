@@ -181,6 +181,49 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
     }
 
     /*
+     * Get the form element's value of the first matched element.
+     *
+     * @return The form element's value, or empty if not set.
+     */
+    public func val(): String {
+        if (elementsValue.size > 0) {
+            //noinspection ConstantConditions
+            return first()().val()
+        } else {
+            return ""
+        }
+    }
+
+    /*
+     * Set the form element's value in each of the matched elements.
+     *
+     * @param value The value to set into each matched element
+     * @return this (for chaining)
+     */
+    public func val(value: String): Elements {
+        for (element in elementsValue) {
+            element.val(value)
+        }
+        return this
+    }
+
+    /*
+     * Get the combined text of all the matched elements.
+     *
+     * @return string of all text: unescaped and no HTML.
+     */
+    public func text(): String {
+        var sb: StringBuilder = StringUtil.borrowBuilder()
+        for (element in elementsValue) {
+            if (sb.size != 0) {
+                sb.append(" ")
+            }
+            sb.append(element.text())
+        }
+        return StringUtil.releaseBuilder(sb)
+    }
+
+    /*
      * Test if any matched Element has any text content, that is not just whitespace.
      *
      * @return true if any element has non-blank text content.
@@ -192,6 +235,21 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
             }
         }
         return false
+    }
+
+    /*
+     * Get the text content of each of the matched elements. If an element has no text, then it is not included in the result.
+     *
+     * @return A list of each matched element's text content.
+     */
+    public func eachText(): ArrayList<String> {
+        var texts: ArrayList<String> = ArrayList<String>(elementsValue.size)
+        for (el in elementsValue) {
+            if (el.hasText()) {
+                texts.append(el.text())
+            }
+        }
+        return texts
     }
 
     /*
@@ -233,6 +291,33 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
      */
     public func toString(): String {
         return outerHtml()
+    }
+
+    /*
+     * Update (rename) the tag name of each matched element.
+     * For example, to change each <i> to a <em>, do doc.select("i").tagName("em");
+     *
+     * @param tagName the new tag name
+     * @return this, for chaining
+     */
+    public func tagName(tagName: String): Elements {
+        for (element in elementsValue) {
+            element.tagName(tagName)
+        }
+        return this
+    }
+
+    /*
+     * Set the inner HTML of each matched element.
+     *
+     * @param html HTML to parse and set into each matched element.
+     * @return this, for chaining
+     */
+    public func html(html: String): Elements {
+        for (element in elementsValue) {
+            element.html(html)
+        }
+        return this
     }
 
     /*
@@ -326,6 +411,30 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
     }
 
     /*
+     * Find matching elements within this element list.
+     *
+     * @param query A Selector query
+     * @return the filtered list of elements, or an empty list if none match.
+     */
+    public func select(query: String): Elements {
+        return Selector.select(query, this.elementsValue)
+    }
+
+    /*
+     * Remove elements from this list that match the Selector query.
+     * E.g. HTML: <div class=logo>One</div> <div>Two</div>
+     * let divs = doc.select("div").not(".logo")
+     * Result: divs: [<div>Two</div>]
+     *
+     * @param query the selector query whose results should be removed from these elements
+     * @return a new elements list that contains only the filtered results
+     */
+    public func not(query: String): Elements {
+        var out: Elements = Selector.select(query, this.elementsValue)
+        return Selector.filterOut(this.elementsValue, out.elementsValue)
+    }
+
+    /*
      * Get the nth matched element as an Elements object.
      *
      * @param index the (zero-based) index of the element in the list to retain
@@ -337,6 +446,127 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
         } else {
             Elements()
         }
+    }
+
+    /*
+     * Test if any of the matched elements match the supplied query.
+     *
+     * @param query A selector
+     * @return true if at least one element in the list matches the query.
+     */
+    public func check(query: String): Bool {
+        var eval: Evaluator = QueryParser.parse(query)
+        for (el in elementsValue) {
+            if (el.check(eval)) {
+                return true
+            }
+        }
+        return false
+    }
+
+    /*
+     * Get the immediate next element sibling of each element in this list.
+     *
+     * @return next element siblings.
+     */
+    public func next(): Elements {
+        return siblings(None, true, false)
+    }
+
+    /*
+     * Get the immediate next element sibling of each element in this list, filtered by the query.
+     *
+     * @param query CSS query to match siblings against
+     * @return next element siblings.
+     */
+    public func next(query: String): Elements {
+        return siblings(query, true, false)
+    }
+
+    /*
+     * Get each of the following element siblings of each element in this list.
+     *
+     * @return all following element siblings.
+     */
+    public func nextAll(): Elements {
+        return siblings(None, true, true)
+    }
+
+    /*
+     * Get each of the following element siblings of each element in this list, that match the query.
+     *
+     * @param query CSS query to match siblings against
+     * @return all following element siblings.
+     */
+    public func nextAll(query: String): Elements {
+        return siblings(query, true, true)
+    }
+
+    /*
+     * Get the immediate previous element sibling of each element in this list.
+     *
+     * @return previous element siblings.
+     */
+    public func prev(): Elements {
+        return siblings(None, false, false)
+    }
+
+    /*
+     * Get the immediate previous element sibling of each element in this list, filtered by the query.
+     *
+     * @param query CSS query to match siblings against
+     * @return previous element siblings.
+     */
+    public func prev(query: String): Elements {
+        return siblings(query, false, false)
+    }
+
+    /*
+     * Get each of the previous element siblings of each element in this list.
+     *
+     * @return all previous element siblings.
+     */
+    public func prevAll(): Elements {
+        return siblings(None, false, true)
+    }
+
+    /*
+     * Get each of the previous element siblings of each element in this list, that match the query.
+     *
+     * @param query CSS query to match siblings against
+     * @return all previous element siblings.
+     */
+    public func prevAll(query: String): Elements {
+        return siblings(query, false, true)
+    }
+
+    private func siblings(query: ?String, next: Bool, all: Bool): Elements {
+        let els: Elements = Elements()
+        let eval: ?Evaluator = if (query != None) {
+            QueryParser.parse(query())
+        } else {
+            None
+        }
+        for (i in 0..elementsValue.size) {
+            var e = elementsValue[i]
+            do {
+                let sib: ?Element = if (next) {
+                    e.nextElementSibling()
+                } else {
+                    e.previousElementSibling()
+                }
+                if (sib == None) {
+                    break
+                }
+                if (eval.isNone()) {
+                    els.elementsValue.append(sib())
+                } else if (sib().check(eval())) {
+                    els.elementsValue.append(sib())
+                }
+                e = sib()
+            } while (all)
+        }
+        return els
     }
 
     /*
