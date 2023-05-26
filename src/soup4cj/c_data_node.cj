@@ -28,4 +28,8 @@ public class CDataNode <: TextNode {
     protected override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {
         accum.append("]]>")
     }
+
+    public override func clone(): CDataNode {
+        return (super.clone() as CDataNode)()
+    }
 }

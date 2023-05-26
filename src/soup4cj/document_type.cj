@@ -83,30 +83,30 @@ public class DocumentType <: LeafNode {
         return "#doctype"
     }
 
-    protected override func outerHtmlHead(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {
+    protected override func outerHtmlHead(stringBuilder: StringBuilder, depth: Int64, documentOutputSettings: DocumentOutputSettings): Unit {
         // add a newline if the doctype has a preceding node (which must be a comment)
-        if (siblingIndexInt > 0 && out.prettyPrint()) {
-            accum.append('\n')
+        if (siblingIndexInt > 0 && documentOutputSettings.prettyPrint()) {
+            stringBuilder.append('\n')
         }
-        if (out.syntax() == Syntax.htmlSyntax && !has(PUBLIC_ID) && !has(SYSTEM_ID)) {
+        if (documentOutputSettings.syntax() == Syntax.htmlSyntax && !has(PUBLIC_ID) && !has(SYSTEM_ID)) {
             // looks like a html5 doctype, go lowercase for aesthetics
-            accum.append("<!doctype")
+            stringBuilder.append("<!doctype")
         } else {
-            accum.append("<!DOCTYPE")
+            stringBuilder.append("<!DOCTYPE")
         }
         if (has(NAME)) {
-            accum.append(" ").append(attr(NAME))
+            stringBuilder.append(" ").append(attr(NAME))
         }
         if (has(PUB_SYS_KEY)) {
-            accum.append(" ").append(attr(PUB_SYS_KEY))
+            stringBuilder.append(" ").append(attr(PUB_SYS_KEY))
         }
         if (has(PUBLIC_ID)) {
-            accum.append(" \"").append(attr(PUBLIC_ID)).append('"')
+            stringBuilder.append(" \"").append(attr(PUBLIC_ID)).append('"')
         }
         if (has(SYSTEM_ID)) {
-            accum.append(" \"").append(attr(SYSTEM_ID)).append('"')
+            stringBuilder.append(" \"").append(attr(SYSTEM_ID)).append('"')
         }
-        accum.append('>')
+        stringBuilder.append('>')
     }
 
     protected override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {}

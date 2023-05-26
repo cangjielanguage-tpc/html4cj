@@ -93,4 +93,14 @@ public abstract open class LeafNode <: Node {
     protected override func ensureChildNodes(): ArrayList<Node> {
         return EmptyNodes
     }
+
+    protected func doClone(parent: Node): LeafNode {
+        var clone: LeafNode = (super.doClone(parent) as LeafNode)()
+
+        // Object value could be plain string or attributes - need to clone
+        if (hasAttributes()) {
+            clone.value = ((value as Attributes)()).clone()
+        }
+        return clone
+    }
 }
