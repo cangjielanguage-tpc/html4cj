@@ -133,115 +133,590 @@ class HtmlTreeBuilder <: TreeBuilder {
     private var fosterInserts = false // if next inserts should be fostered
     private var fragmentParsing = false // if parsing a fragment of html
 
-    protected override func defaultSettings(): ParseSettings {throw Exception()}
+    protected override func defaultSettings(): ParseSettings {
+        return ParseSettings.htmlDefault
+    }
 
-    protected override func newInstance(): HtmlTreeBuilder {throw Exception()}
+    protected override func newInstance(): HtmlTreeBuilder {
+        return HtmlTreeBuilder()
+    }
 
-    protected func initialiseParse(input: StringReader, baseUri: String, parser: Parser): Unit {throw Exception()}
+    protected func initialiseParse(input: StringReader, baseUri: String, parser: Parser): Unit {
+        super.initialiseParse(input, baseUri, parser)
 
-    protected override func parseFragment(inputFragment: String, context: ?Element, baseUri: String, parser: Parser): ArrayList<Node> {throw Exception()}
+        _state = HtmlTreeBuilderState.Initial
+        _originalState = None
+        baseUriSetFromDoc = false
+        headElement = None
+        formElement = None
+        contextElement = None
+        formattingElements.clear()
+        tmplInsertMode.clear()
+        pendingTableCharacters.clear()
+        emptyEnd = EndTagToken()
+        _framesetOk = true
+        fosterInserts = false
+        fragmentParsing = false
+    }
 
-    protected func process(token: Token): Bool {throw Exception()}
+    protected override func parseFragment(inputFragment: String, context: ?Element, baseUri: String, parser: Parser): ArrayList<Node> {
+        // context may be None
+        this._state = HtmlTreeBuilderState.Initial
+        initialiseParse(StringReader(inputFragment), baseUri, parser)
+        contextElement = context
+        fragmentParsing = true
+        var root: ?Element = None
 
-    func process(token: Token, state: HtmlTreeBuilderState): Bool {throw Exception()}
+        if (context.notNone()) {
+            if (context().ownerDocument().notNone()) {
+                // quirks setup:
+                doc?.quirksMode(context().ownerDocument()().quirksMode())
+            }
 
-    func transition(state: HtmlTreeBuilderState): Unit {throw Exception()}
+            // initialise the tokeniser state:
+            let contextTag: String = context().normalName()
+            match (contextTag) {
+                case "title" | "textarea" => tokeniser?.transition(TokeniserState.Rcdata)
 
-    func state(): HtmlTreeBuilderState {throw Exception()}
+                case "iframe" | "noembed" | "noframes" | "style" | "xml" =>
+                    tokeniser?.transition(TokeniserState.Rawtext)
 
-    func markInsertionMode(): Unit {throw Exception()}
+                case "script" => tokeniser?.transition(TokeniserState.ScriptData)
 
-    func originalState(): HtmlTreeBuilderState {throw Exception()}
+                case "noscript" => tokeniser?.transition(TokeniserState.Data) // if scripting enabled, rawtext
 
-    func framesetOk(framesetOk: Bool): Unit {throw Exception()}
+                case "plaintext" => tokeniser?.transition(TokeniserState.PLAINTEXT)
 
-    func framesetOk(): Bool {throw Exception()}
+                case "template" =>
+                    tokeniser?.transition(TokeniserState.Data)
+                    pushTemplateMode(HtmlTreeBuilderState.InTemplate)
 
-    func getDocument(): Document {throw Exception()}
+                case _ => tokeniser?.transition(TokeniserState.Data)
+            }
+            root = Element(tagFor(contextTag, settings()), baseUri)
+            doc?.appendChild((root() as Node)())
+            stack?.append(root())
+            resetInsertionMode()
 
-    func getBaseUri(): String {throw Exception()}
+            // setup form element to nearest form on context (up ancestor chain). ensures form controls are associated
+            // with form correctly
+            var formSearch: ?Element = context
+            while (formSearch.notNone()) {
+                if (formSearch() is FormElement) {
+                    formElement = (formSearch() as FormElement)()
+                    break
+                }
+                formSearch = formSearch().parentElement()
+            }
+        }
 
-    func maybeSetBaseUri(base: Element): Unit {throw Exception()}
+        runParser()
+        match (context) {
+            case None => return doc().childNodes()
+            case _ =>
+                // depending on context and the input html, content may have been added outside of the root el
+                // e.g. context=p, input=div, the div will have been pushed out.
+                let nodes: ArrayList<Node> = root().siblingNodes()
+                if (!nodes.isEmpty()) {
+                    root?.insertChildren(-1, nodes)
+                }
+                return root().childNodes()
+        }
+    }
 
-    func isFragmentParsing(): Bool {throw Exception()}
+    protected func process(token: Token): Bool {
+        currentToken = token
+        return state().process(token, this)
+    }
 
-    func error(state: HtmlTreeBuilderState): Unit {throw Exception()}
+    func process(token: Token, state: HtmlTreeBuilderState): Bool {
+        currentToken = token
+        return state.process(token, this)
+    }
 
-    func insert(startTag: StartTagToken): Element {throw Exception()}
+    func transition(state: HtmlTreeBuilderState): Unit {
+        this._state = state
+    }
 
-    func insertStartTag(startTagName: String): Element {throw Exception()}
+    func state(): HtmlTreeBuilderState {
+        return this._state()
+    }
 
-    func insert(el: Element): Unit {throw Exception()}
+    func markInsertionMode(): Unit {
+        _originalState = _state
+    }
 
-    private func insert(el: Element, token: ?Token): Unit {throw Exception()}
+    func originalState(): HtmlTreeBuilderState {
+        return _originalState()
+    }
 
-    func insertEmpty(startTag: StartTagToken): Element {throw Exception()}
+    func framesetOk(framesetOk: Bool): Unit {
+        this._framesetOk = framesetOk
+    }
 
-    func insertForm(startTag: StartTagToken, onStackBool: Bool, checkTemplateStack: Bool): FormElement {throw Exception()}
+    func framesetOk(): Bool {
+        return _framesetOk
+    }
 
-    func insert(commentToken: CommentToken): Unit {throw Exception()}
+    func getDocument(): Document {
+        return doc()
+    }
 
-    func insert(characterToken: CharacterToken): Unit {throw Exception()}
+    func getBaseUri(): String {
+        return baseUri()
+    }
 
-    private func insertNode(node: Node, token: ?Token): Unit {throw Exception()}
+    func maybeSetBaseUri(base: Element): Unit {
+        if (baseUriSetFromDoc) {
+            // only listen to the first <base href> in parse
+            return
+        }
 
-    func pop(): Element {throw Exception()}
+        let href: String = base.absUrl("href")
+        if (href.size != 0) { // ignore <base target> etc
+            baseUri = href
+            baseUriSetFromDoc = true
+            doc?.setBaseUri(href) // set on the doc so doc.createElement(Tag) will get updated base, and to update all descendants
+        }
+    }
 
-    func push(element: Element): Unit {throw Exception()}
+    func isFragmentParsing(): Bool {
+        return fragmentParsing
+    }
 
-    func getStack(): ArrayList<Element> {throw Exception()}
+    func error(state: HtmlTreeBuilderState): Unit {
+        if (parser().getErrors().canAddError()) {
+            parser().getErrors().add(
+                ParseError(
+                    reader(),
+                    "Unexpected ${currentToken().tokenType()} token [${currentToken()}] when in state [${state}]"
+                )
+            )
+        }
+    }
 
-    func onStack(el: Element): Bool {throw Exception()}
+    func insert(startTag: StartTagToken): Element {
+        // cleanup duplicate attributes:
+        if (startTag.hasAttributes() && !startTag.attributes().isEmpty()) {
+            let dupes: Int64 = startTag.attributes().deduplicate(settings())
+            if (dupes > 0) {
+                error("Dropped duplicate attribute(s) in tag [${startTag.normalName()}]")
+            }
+        }
 
-    func onStack(elName: String): Bool {throw Exception()}
+        // handle empty unknown tags
+        // when the spec expects an empty tag, will directly hit insertEmpty, so won't generate this fake end tag.
+        if (startTag.isSelfClosing()) {
+            let el: Element = insertEmpty(startTag)
+            stack?.append(el)
+            tokeniser?.transition(TokeniserState.Data) // handles <script />, otherwise needs breakout steps from script data
+            tokeniser?.emit(emptyEnd().reset().name(el.tagName())) // ensure we get out of whatever state we are in. emitted for yielded processing
+            return el
+        }
+
+        let el: Element = Element(
+            tagFor(startTag.name(), settings()),
+            None,
+            settings().normalizeAttributes(startTag.attributes)
+        )
+        let token = (startTag as Token)
+        insert(el, token)
+        return el
+    }
+
+    func insertStartTag(startTagName: String): Element {
+        let el: Element = Element(tagFor(startTagName, settings()), None)
+        insert(el)
+        return el
+    }
+
+    func insert(el: Element): Unit {
+        insertNode(el, None)
+        stack?.append(el)
+    }
+
+    private func insert(el: Element, token: ?Token): Unit {
+        insertNode(el, token)
+        stack?.append(el)
+    }
+
+    func insertEmpty(startTag: StartTagToken): Element {
+        let tag: Tag = tagFor(startTag.name(), settings())
+        let el: Element = Element(tag, None, settings().normalizeAttributes(startTag.attributes))
+        insertNode(el, startTag)
+        if (startTag.isSelfClosing()) {
+            if (tag.isKnownTag()) {
+                if (!tag.isEmpty()) {
+                    tokeniser?.error("Tag [${tag.normalName()}] cannot be self closing; not a void tag")
+                }
+            } else {
+                // unknown tag, remember this is self closing for output
+                tag.setSelfClosing()
+            }
+        }
+        return el
+    }
+
+    func insertForm(startTag: StartTagToken, onStackBool: Bool, checkTemplateStack: Bool): FormElement {
+        let tag: Tag = tagFor(startTag.name(), settings())
+        let el: FormElement = FormElement(tag, None, settings().normalizeAttributes(startTag.attributes))
+        if (checkTemplateStack) {
+            if (!onStack("template")) {
+                setFormElement(el)
+            }
+        } else {
+            setFormElement(el)
+        }
+
+        insertNode(el, startTag)
+        if (onStackBool) {
+            stack?.append(el)
+        }
+        return el
+    }
+
+    func insert(commentToken: CommentToken): Unit {
+        let comment: Comment = soup4cj.Comment(commentToken.getData())
+        insertNode(comment, commentToken)
+    }
+
+    func insert(characterToken: CharacterToken): Unit {
+        let node: Node
+        let el: Element = currentElement() // will be doc if no current element; allows for whitespace to be inserted into the doc root object (not on the stack)
+        let tagName: String = el.normalName()
+        let data: String = characterToken.getData()
+
+        if (characterToken.isCData()) {
+            node = CDataNode(data)
+        } else if (isContentForTagData(tagName)) {
+            node = DataNode(data)
+        } else {
+            node = TextNode(data)
+        }
+        el.appendChild(node) // doesn't use insertNode, because we don't foster these; and will always have a stack.
+        onNodeInserted(node, characterToken)
+    }
+
+    private func insertNode(node: Node, token: ?Token): Unit {
+        // if the stack hasn't been set up yet, elements (doctype, comments) go into the doc
+        if (stack().isEmpty()) {
+            doc().appendChild(node)
+        } else if (isFosterInserts() && StringUtil.inSorted(currentElement().normalName(), InTableFoster)) {
+            insertInFosterParent(node)
+        } else {
+            currentElement().appendChild(node)
+        }
+
+        // connect form controls to their form element
+        if (node is Element && (node as Element)().tag().isFormListed()) {
+            if (formElement.notNone()) {
+                formElement?.addElement((node as Element)())
+            }
+        }
+        onNodeInserted(node, token)
+    }
+
+    func pop(): Element {
+        let size: Int64 = stack().size
+        return stack().remove(size - 1)
+    }
+
+    func push(element: Element): Unit {
+        stack?.append(element)
+    }
+
+    func getStack(): ArrayList<Element> {
+        return stack()
+    }
+
+    func onStack(el: Element): Bool {
+        return onStack(stack(), el)
+    }
+
+    func onStack(elName: String): Bool {
+        return getFromStack(elName).notNone()
+    }
 
     private static let maxQueueDepth: Int64 = 256 // an arbitrary tension poInt64 between real HTML and crafted pain
-    private func onStack(queue: ArrayList<Element>, element: Element): Bool {throw Exception()}
-    private func onStack(queue: ArrayList<?Element>, element: ?Element): Bool {throw Exception()}
+    private func onStack(queue: ArrayList<Element>, element: Element): Bool {
+        let bottom = queue.size - 1
+        let upper = if (bottom >= maxQueueDepth) {
+            bottom - maxQueueDepth
+        } else {
+            0
+        }
+        for (pos in bottom..=upper : -1) {
+            let next: Element = queue[pos]
+            if (next == element) {
+                return true
+            }
+        }
+        return false
+    }
+    private func onStack(queue: ArrayList<?Element>, element: ?Element): Bool {
+        let bottom = queue.size - 1
+        let upper = if (bottom >= maxQueueDepth) {
+            bottom - maxQueueDepth
+        } else {
+            0
+        }
+        for (pos in bottom..=upper : -1) {
+            let next: ?Element = queue[pos]
+            if (next == element) {
+                return true
+            }
+        }
+        return false
+    }
 
-    func getFromStack(elName: String): ?Element {throw Exception()}
+    func getFromStack(elName: String): ?Element {
+        let bottom = stack().size - 1
+        let upper = if (bottom >= maxQueueDepth) {
+            bottom - maxQueueDepth
+        } else {
+            0
+        }
+        for (pos in bottom..=upper : -1) {
+            let next: Element = stack()[pos]
+            if (next.normalName().equals(elName)) {
+                return next
+            }
+        }
+        return None
+    }
 
-    func removeFromStack(el: Element): Bool {throw Exception()}
+    func removeFromStack(el: Element): Bool {
+        for (pos in stack().size - 1..=0 : -1) {
+            let next: Element = stack()[pos]
+            if (next == el) {
+                stack?.remove(pos)
+                return true
+            }
+        }
+        return false
+    }
 
-    func popStackToClose(elName: String): ?Element {throw Exception()}
+    func popStackToClose(elName: String): ?Element {
+        for (pos in stack().size - 1..=0 : -1) {
+            let el: Element = stack()[pos]
+            stack?.remove(pos)
+            if (el.normalName().equals(elName)) {
+                match (currentToken) {
+                    case Some(v: EndTagToken) => onNodeClosed(el, v)
+                    case _ => ()
+                }
+                return el
+            }
+        }
+        return None
+    }
 
     // elnames is sorted, comes from Constants
-    func popStackToClose(elNames: Array<String>): Unit {throw Exception()}
+    func popStackToClose(elNames: Array<String>): Unit {
+        for (pos in stack().size - 1..=0 : -1) {
+            let next: Element = stack()[pos]
+            stack?.remove(pos)
+            if (inSorted(next.normalName(), elNames)) {
+                break
+            }
+        }
+    }
 
-    func popStackToBefore(elName: String): Unit {throw Exception()}
+    func popStackToBefore(elName: String): Unit {
+        for (pos in stack().size - 1..=0 : -1) {
+            let next: Element = stack()[pos]
+            if (next.normalName().equals(elName)) {
+                break
+            } else {
+                stack?.remove(pos)
+            }
+        }
+    }
 
-    func clearStackToTableContext(): Unit {throw Exception()}
+    func clearStackToTableContext(): Unit {
+        clearStackToContext("table", "template")
+    }
 
-    func clearStackToTableBodyContext(): Unit {throw Exception()}
+    func clearStackToTableBodyContext(): Unit {
+        clearStackToContext("tbody", "tfoot", "thead", "template")
+    }
 
-    func clearStackToTableRowContext(): Unit {throw Exception()}
+    func clearStackToTableRowContext(): Unit {
+        clearStackToContext("tr", "template")
+    }
 
-    private func clearStackToContext(nodeNames: Array<String>): Unit {throw Exception()}
+    private func clearStackToContext(nodeNames: Array<String>): Unit {
+        for (pos in stack().size - 1..=0 : -1) {
+            let next: Element = stack()[pos]
+            if (nodeNames.contains(next.normalName()) || next.normalName().equals("html")) {
+                break
+            } else {
+                stack?.remove(pos)
+            }
+        }
+    }
 
-    func aboveOnStack(el: Element): ?Element {throw Exception()}
+    func aboveOnStack(el: Element): ?Element {
+        // assert onStack(el)
+        for (pos in stack().size - 1..=0 : -1) {
+            let next: Element = stack()[pos]
+            if (next == el) {
+                return stack()[pos - 1]
+            }
+        }
+        return None
+    }
 
-    func insertOnStackAfter(after: Element, inEle: Element): Unit {throw Exception()}
+    func insertOnStackAfter(after: Element, inEle: Element): Unit {
+        let i: Int64 = stack().lastIndexOf(after)
+        Validate.isTrue(i != -1)
+        stack?.insert(i + 1, inEle)
+    }
 
-    func replaceOnStack(out: Element, inEle: Element): Unit {throw Exception()}
+    func replaceOnStack(out: Element, inEle: Element): Unit {
+        replaceInQueue(stack(), out, inEle)
+    }
 
-    private func replaceInQueue(queue: ArrayList<Element>, out: Element, inEle: Element): Unit {throw Exception()}
-    private func replaceInQueue(queue: ArrayList<?Element>, out: Element, inEle: Element): Unit {throw Exception()}
+    private func replaceInQueue(queue: ArrayList<Element>, out: Element, inEle: Element): Unit {
+        let i: Int64 = queue.lastIndexOf(out)
+        Validate.isTrue(i != -1)
+        queue.set(i, inEle)
+    }
+    private func replaceInQueue(queue: ArrayList<?Element>, out: Element, inEle: Element): Unit {
+        for (i in queue.size - 1..=0 : -1) {
+            if (queue[i] == out) {
+                queue.set(i, inEle)
+                return
+            }
+        }
+    }
 
     /*
      * Reset the insertion mode, by searching up the stack for an appropriate insertion mode. The stack search depth
      * is limited to #maxQueueDepth.
      * @return true if the insertion mode was actually changed.
      */
-    func resetInsertionMode(): Bool {throw Exception()}
+    func resetInsertionMode(): Bool {
+        var last = false
+        let bottom = stack().size - 1
+        let upper = if (bottom >= maxQueueDepth) {
+            bottom - maxQueueDepth
+        } else {
+            0
+        }
+        let origState: HtmlTreeBuilderState = this.state()
+
+        if (stack().size == 0) { // nothing left of stack, just get to body
+            transition(HtmlTreeBuilderState.InBody)
+        }
+
+        for (pos in bottom..=upper : -1) {
+            var node: ?Element = stack?[pos]
+            if (pos == upper) {
+                last = true
+                if (fragmentParsing) {
+                    node = contextElement
+                }
+            }
+            let name: String = match (node) {
+                case Some(v) => v.normalName()
+                case _ => ""
+            }
+            match (name) {
+                case "select" =>
+                    transition(HtmlTreeBuilderState.InSelect)
+                    break
+                case "td" | "th" =>
+                    if (!last) {
+                        transition(HtmlTreeBuilderState.InCell)
+                        break
+                    }
+
+                case "tr" =>
+                    transition(HtmlTreeBuilderState.InRow)
+                    break
+                case "tbody" | "thead" | "tfoot" =>
+                    transition(HtmlTreeBuilderState.InTableBody)
+                    break
+                case "caption" =>
+                    transition(HtmlTreeBuilderState.InCaption)
+                    break
+                case "colgroup" =>
+                    transition(HtmlTreeBuilderState.InColumnGroup)
+                    break
+                case "table" =>
+                    transition(HtmlTreeBuilderState.InTable)
+                    break
+                case "template" =>
+                    let tmplState: ?HtmlTreeBuilderState = currentTemplateMode()
+                    Validate.notNull(tmplState, "Bug: no template insertion mode on stack!")
+                    transition(tmplState())
+                    break
+                case "head" =>
+                    if (!last) {
+                        transition(HtmlTreeBuilderState.InHead)
+                        break
+                    }
+
+                case "body" =>
+                    transition(HtmlTreeBuilderState.InBody)
+                    break
+                case "frameset" =>
+                    transition(HtmlTreeBuilderState.InFrameset)
+                    break
+                case "html" =>
+                    transition(
+                        match (headElement) {
+                            case None => HtmlTreeBuilderState.BeforeHead
+                            case _ => HtmlTreeBuilderState.AfterHead
+                        }
+                    )
+                    break
+                case _ => ()
+            }
+            if (last) {
+                transition(HtmlTreeBuilderState.InBody)
+                break
+            }
+        }
+        return !refEq(state(), origState)
+    }
 
     /* Places the body back onto the stack and moves to InBody, for cases in AfterBody / AfterAfterBody when more content comes */
     func resetBody(): Unit {throw Exception()}
 
     private let specificScopeTarget: Array<String> = [""]
 
-    private func inSpecificScope(targetName: String, baseTypes: Array<String>, extraTypes: ?Array<String>): Bool {throw Exception()}
+    private func inSpecificScope(targetName: String, baseTypes: Array<String>, extraTypes: ?Array<String>): Bool {
+        specificScopeTarget[0] = targetName
+        return inSpecificScope(specificScopeTarget, baseTypes, extraTypes)
+    }
 
-    private func inSpecificScope(targetNames: Array<String>, baseTypes: Array<String>, extraTypes: ?Array<String>): Bool {throw Exception()}
+    private func inSpecificScope(targetNames: Array<String>, baseTypes: Array<String>, extraTypes: ?Array<String>): Bool {
+        let bottom: Int64 = stack().size - 1
+        let top: Int64 = if (bottom > MaxScopeSearchDepth) {
+            bottom - MaxScopeSearchDepth
+        } else {
+            0
+        }
+
+        // don't walk too far up the tree
+        for (pos in bottom..=top : -1) {
+            let elName: String = stack()[pos].normalName()
+            if (inSorted(elName, targetNames)) {
+                return true
+            }
+            if (inSorted(elName, baseTypes)) {
+                return false
+            }
+            if (extraTypes.notNone() && inSorted(elName, extraTypes())) {
+                return false
+            }
+        }
+
+        //Validate.fail("Should not be reachable") // would end up false because hitting 'html' at root (basetypes)
+        return false
+    }
 
     func inScope(targetNames: Array<String>): Bool {throw Exception()}
 

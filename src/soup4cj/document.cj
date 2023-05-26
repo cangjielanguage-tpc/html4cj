@@ -189,6 +189,9 @@ public open class Document <: Element & Equatable<Document> {
     public operator func ==(that: Document): Bool {
         return refEq(this, that)
     }
+
+    public func body(): Element {throw Exception()}
+    public func parser(parserValue: Parser): Document {throw Exception()}
 }
 
 public enum QuirksMode <: Equatable<QuirksMode> & ToString {
