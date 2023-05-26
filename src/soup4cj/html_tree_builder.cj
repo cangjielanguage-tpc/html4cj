@@ -683,7 +683,12 @@ class HtmlTreeBuilder <: TreeBuilder {
     }
 
     /* Places the body back onto the stack and moves to InBody, for cases in AfterBody / AfterAfterBody when more content comes */
-    func resetBody(): Unit {throw Exception()}
+    func resetBody(): Unit {
+        if (!onStack("body")) {
+            stack?.append(doc().body())
+        }
+        transition(HtmlTreeBuilderState.InBody)
+    }
 
     private let specificScopeTarget: Array<String> = [""]
 
@@ -718,35 +723,77 @@ class HtmlTreeBuilder <: TreeBuilder {
         return false
     }
 
-    func inScope(targetNames: Array<String>): Bool {throw Exception()}
+    func inScope(targetNames: Array<String>): Bool {
+        return inSpecificScope(targetNames, TagsSearchInScope, None)
+    }
 
-    func inScope(targetName: String): Bool {throw Exception()}
+    func inScope(targetName: String): Bool {
+        return inScope(targetName, None)
+    }
 
-    func inScope(targetName: String, extras: ?Array<String>): Bool {throw Exception()}
+    func inScope(targetName: String, extras: ?Array<String>): Bool {
+        return inSpecificScope(targetName, TagsSearchInScope, extras)
+    }
 
-    func inListItemScope(targetName: String): Bool {throw Exception()}
+    func inListItemScope(targetName: String): Bool {
+        return inScope(targetName, TagSearchList)
+    }
 
-    func inButtonScope(targetName: String): Bool {throw Exception()}
+    func inButtonScope(targetName: String): Bool {
+        return inScope(targetName, TagSearchButton)
+    }
 
-    func inTableScope(targetName: String): Bool {throw Exception()}
+    func inTableScope(targetName: String): Bool {
+        return inSpecificScope(targetName, TagSearchTableScope, None)
+    }
 
-    func inSelectScope(targetName: String): Bool {throw Exception()}
+    func inSelectScope(targetName: String): Bool {
+        for (pos in stack().size - 1..=0 : -1) {
+            let el: Element = stack()[pos]
+            let elName: String = el.normalName()
+            if (elName.equals(targetName)) {
+                return true
+            }
+            if (!inSorted(elName, TagSearchSelectScope)) {
+                // all elements except
+                return false
+            }
+        }
+        Validate.fail("Should not be reachable")
+        return false
+    }
 
-    func setHeadElement(headElement: Element): Unit {throw Exception()}
+    func setHeadElement(headElement: Element): Unit {
+        this.headElement = headElement
+    }
 
-    func getHeadElement(): Element {throw Exception()}
+    func getHeadElement(): Element {
+        return headElement()
+    }
 
-    func isFosterInserts(): Bool {throw Exception()}
+    func isFosterInserts(): Bool {
+        return fosterInserts
+    }
 
-    func setFosterInserts(fosterInserts: Bool): Unit {throw Exception()}
+    func setFosterInserts(fosterInserts: Bool): Unit {
+        this.fosterInserts = fosterInserts
+    }
 
-    func getFormElement(): ?FormElement {throw Exception()}
+    func getFormElement(): ?FormElement {
+        return formElement
+    }
 
-    func setFormElement(formElement: ?FormElement): Unit {throw Exception()}
+    func setFormElement(formElement: ?FormElement): Unit {
+        this.formElement = formElement
+    }
 
-    func newPendingTableCharacters(): Unit {throw Exception()}
+    func newPendingTableCharacters(): Unit {
+        pendingTableCharacters = ArrayList<String>()
+    }
 
-    func getPendingTableCharacters(): ArrayList<String> {throw Exception()}
+    func getPendingTableCharacters(): ArrayList<String> {
+        return pendingTableCharacters
+    }
 
     /*
        13.2.6.3 Closing elements that have implied end tags
@@ -759,62 +806,273 @@ class HtmlTreeBuilder <: TreeBuilder {
        @param excludeIf:Tag a step requires the UA to generate implied end tags but lists an element to exclude from the
        process, then the UA must perform the above steps as if that element was not in the above list.
      */
-    func generateImpliedEndTags(excludeTag: String): Unit {throw Exception()}
+    func generateImpliedEndTags(excludeTag: String): Unit {
+        while (inSorted(currentElement().normalName(), TagSearchEndTags)) {
+            if (currentElementIs(excludeTag)) {
+                break
+            }
+            pop()
+        }
+    }
 
-    func generateImpliedEndTags(): Unit {throw Exception()}
+    func generateImpliedEndTags(): Unit {
+        generateImpliedEndTags(false)
+    }
 
     /*
        Pops elements off the stack according to the implied end tag rules
        @param thorough if we are thorough (includes table elements etc) or not
      */
-    func generateImpliedEndTags(thorough: Bool): Unit {throw Exception()}
+    func generateImpliedEndTags(thorough: Bool): Unit {
+        let search: Array<String> = if (thorough) {
+            TagThoroughSearchEndTags
+        } else {
+            TagSearchEndTags
+        }
+        while (inSorted(currentElement().normalName(), search)) {
+            pop()
+        }
+    }
 
-    func closeElement(name: String): Unit {throw Exception()}
+    func closeElement(name: String): Unit {
+        generateImpliedEndTags(name)
+        if (!name.equals(currentElement().normalName())) {
+            error(state())
+        }
+        popStackToClose(name)
+    }
 
-    func isSpecial(el: Element): Bool {throw Exception()}
+    func isSpecial(el: Element): Bool {
+        let name: String = el.normalName()
+        return inSorted(name, TagSearchSpecial)
+    }
 
-    func lastFormattingElement(): ?Element {throw Exception()}
+    func lastFormattingElement(): ?Element {
+        return if (formattingElements.size > 0) {
+            formattingElements[formattingElements.size - 1]
+        } else {
+            None
+        }
+    }
 
-    func positionOfElement(el: Element): Int64 {throw Exception()}
+    func positionOfElement(el: Element): Int64 {
+        for (i in 0..formattingElements.size) {
+            if (formattingElements[i].refEq(el)) {
+                return i
+            }
+        }
+        return -1
+    }
 
-    func removeLastFormattingElement(): ?Element {throw Exception()}
+    func removeLastFormattingElement(): ?Element {
+        let size: Int64 = formattingElements.size
+        if (size > 0) {
+            return formattingElements.remove(size - 1)
+        } else {
+            return None
+        }
+    }
 
     // active formatting elements
-    func pushActiveFormattingElements(inEle: Element): Unit {throw Exception()}
+    func pushActiveFormattingElements(inEle: Element): Unit {
+        checkActiveFormattingElements(inEle)
+        formattingElements.append(inEle)
+    }
 
-    func pushWithBookmark(inEle: Element, bookmark: Int64): Unit {throw Exception()}
+    func pushWithBookmark(inEle: Element, bookmark: Int64): Unit {
+        checkActiveFormattingElements(inEle)
 
-    func checkActiveFormattingElements(inEle: Element): Unit {throw Exception()}
+        // catch any range errors and assume bookmark is incorrect - saves a redundant range check.
+        try {
+            formattingElements.insert(bookmark, inEle)
+        } catch (e: IndexOutOfBoundsException) {
+            formattingElements.append(inEle)
+        }
+    }
 
-    private func isSameFormattingElement(a: Element, b: Element): Bool {throw Exception()}
+    func checkActiveFormattingElements(inEle: Element): Unit {
+        var numSeen: Int64 = 0
+        let size: Int64 = formattingElements.size - 1
+        var ceil: Int64 = size - maxUsedFormattingElements
+        if (ceil < 0) {
+            ceil = 0
+        }
 
-    func reconstructFormattingElements(): Unit {throw Exception()}
+        for (pos in size..=ceil : -1) {
+            let el = formattingElements[pos]
+            if (el.isNone()) {
+                // marker
+                break
+            }
+
+            if (isSameFormattingElement(inEle, el())) {
+                numSeen++
+            }
+
+            if (numSeen == 3) {
+                formattingElements.remove(pos)
+                break
+            }
+        }
+    }
+
+    private func isSameFormattingElement(a: Element, b: Element): Bool {
+        // same if: same namespace, tag, and attributes. Element.equals only checks tag, might in future check children
+        return a.normalName().equals(b.normalName()) && a.attributes() == b.attributes()
+    }
+
+    func reconstructFormattingElements(): Unit {
+        if (stack().size > maxQueueDepth) {
+            return
+        }
+        let last: ?Element = lastFormattingElement()
+        if (last.isNone() || onStack(last())) {
+            return
+        }
+
+        var entry: ?Element = last
+        let size: Int64 = formattingElements.size
+        var ceil: Int64 = size - maxUsedFormattingElements
+        if (ceil < 0) {
+            ceil = 0
+        }
+        var pos: Int64 = size - 1
+        var skip: Bool = false
+        while (true) {
+            if (pos == ceil) { // step 4. if none before, skip to 8
+                skip = true
+                break
+            }
+            pos--
+            entry = formattingElements[pos] // step 5. one earlier than entry
+            if (entry.isNone() || onStack(entry())) {
+                // step 6 - neither marker nor on stack
+                break
+                // jump to 8, else continue back to 4
+            }
+        }
+        while (true) {
+            if (!skip) {
+                // step 7: on later than entry
+                pos++
+                entry = formattingElements[pos]
+            }
+            Validate.notNull(entry) // should not occur, as we break at last element
+
+            // 8. createelement from element, 9 insert into current node, onto stack
+            skip = false // can only skip increment from 4.
+            let newEl: Element = Element(tagFor(entry().normalName(), settings()), None, entry().attributes().clone())
+            insert(newEl)
+
+            // 10. replace entry withentry
+            formattingElements.set(pos, newEl)
+
+            // 11
+            if (pos == size - 1) {
+                // if not last entry in list, jump to 7
+                break
+            }
+        }
+    }
     private static let maxUsedFormattingElements: Int64 = 12 // limit how many elements get recreated
 
-    func clearFormattingElementsToLastMarker(): Unit {throw Exception()}
+    func clearFormattingElementsToLastMarker(): Unit {
+        while (!formattingElements.isEmpty()) {
+            let el: ?Element = removeLastFormattingElement()
+            if (el.isNone()) {
+                break
+            }
+        }
+    }
 
-    func removeFromActiveFormattingElements(el: Element): Unit {throw Exception()}
+    func removeFromActiveFormattingElements(el: Element): Unit {
+        for (pos in formattingElements.size - 1..=0 : -1) {
+            let next: ?Element = formattingElements[pos]
+            if (el.refEq(next)) {
+                formattingElements.remove(pos)
+                break
+            }
+        }
+    }
 
-    func isInActiveFormattingElements(el: Element): Bool {throw Exception()}
+    func isInActiveFormattingElements(el: Element): Bool {
+        return onStack(formattingElements, el)
+    }
 
-    func getActiveFormattingElement(nodeName: String): ?Element {throw Exception()}
+    func getActiveFormattingElement(nodeName: String): ?Element {
+        for (pos in formattingElements.size - 1..=0 : -1) {
+            let next: ?Element = formattingElements[pos]
+            if (next.isNone()) {
+                // scope marker
+                break
+            } else if (next().normalName().equals(nodeName)) {
+                return next
+            }
+        }
+        return None
+    }
 
-    func replaceActiveFormattingElement(out: Element, inEle: Element): Unit {throw Exception()}
+    func replaceActiveFormattingElement(out: Element, inEle: Element): Unit {
+        replaceInQueue(formattingElements, out, inEle)
+    }
 
-    func insertMarkerToFormattingElements(): Unit {throw Exception()}
+    func insertMarkerToFormattingElements(): Unit {
+        formattingElements.append(None)
+    }
 
-    func insertInFosterParent(inNode: Node): Unit {throw Exception()}
+    func insertInFosterParent(inNode: Node): Unit {
+        var fosterParent: ?Element
+        let lastTable: ?Element = getFromStack("table")
+        var isLastTableParent: Bool = false
+        if (lastTable.notNone()) {
+            if (lastTable().parent().notNone()) {
+                fosterParent = (lastTable().parent() as Element)
+                isLastTableParent = true
+            } else {
+                fosterParent = aboveOnStack(lastTable())
+            }
+        } else { // no table == frag
+            fosterParent = stack?[0]
+        }
+
+        if (isLastTableParent) {
+            Validate.notNull(lastTable) // last table cannot be None by this point.
+            lastTable?.before(inNode)
+        } else {
+            fosterParent?.appendChild(inNode)
+        }
+    }
 
     // Template Insertion Mode stack
-    func pushTemplateMode(state: HtmlTreeBuilderState): Unit {throw Exception()}
+    func pushTemplateMode(state: HtmlTreeBuilderState): Unit {
+        tmplInsertMode.append(state)
+    }
 
-    func popTemplateMode(): ?HtmlTreeBuilderState {throw Exception()}
+    func popTemplateMode(): ?HtmlTreeBuilderState {
+        if (tmplInsertMode.size > 0) {
+            return tmplInsertMode.remove(tmplInsertMode.size - 1)
+        } else {
+            return None
+        }
+    }
 
-    func templateModeSize(): Int64 {throw Exception()}
+    func templateModeSize(): Int64 {
+        return tmplInsertMode.size
+    }
 
-    func currentTemplateMode(): ?HtmlTreeBuilderState {throw Exception()}
+    func currentTemplateMode(): ?HtmlTreeBuilderState {
+        return if (tmplInsertMode.size > 0) {
+            tmplInsertMode[tmplInsertMode.size - 1]
+        } else {
+            None
+        }
+    }
 
-    func toString(): String {throw Exception()}
+    func toString(): String {
+        return "TreeBuilder{currentToken=${currentToken()}, state=${state()}, currentElement=${currentElement()}}"
+    }
 
-    protected func isContentForTagData(normalName: String): Bool {throw Exception()}
+    protected func isContentForTagData(normalName: String): Bool {
+        return (normalName.equals("script") || normalName.equals("style"))
+    }
 }
