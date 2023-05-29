@@ -1313,144 +1313,100 @@ public class ParseSettings{
 ```
 
 #### class Tag
-
 ```cangjie
 /*
-* HTML标签tag
-*/
-public class Tag <: Equatable<Tag> & ToString & Hashable{
+ * HTML标签, 一些html场景的属性
+ * 预定义标签: html标准标签, tag对象预加载
+ * 自定义标签: tag对象每次创建新
+ */
+public class Tag <: Equatable<Tag> & ToString & Hashable
+```
+##### init
+```cangjie
     /*
      * 获取标签
-     *
      * @param tagName 标签名
      * @param settings 大小写设置
-     * @return 当前tag
+     * @return The tag
      */
     public static func valueOf(tagName: String, settings: ParseSettings): Tag
-    
     /*
      * 获取标签, 保留大小写
-     *
      * @param tagName 标签名, 保留大小写
      * @return The tag
      */
     public static func valueOf(tagName: String): Tag
-    
+```
+##### 属性
+```cangjie
     /*
      * 标签名
-     *
-     * @return the tag's name
+     * @return 标签名
      */
     public func getName(): String
-    
     /*
      * 标准标签名(小写)
-     *
-     * @return the tag's normal name.
+     * @return 标准标签名
      */
     public func normalName(): String
-    
     /*
      * 是否block tag.
-     *
-     * @return if block tag
+     * @return Bool
      */
     public func isBlock(): Bool
-    
     /*
      * 是否以block/inline形式格式化
-     *
      * @return Bool
      */
     public func formatAsBlock(): Bool
-    
     /*
      * 是否inline tag.
-     *
      * @return Bool
      */
     public func isInline(): Bool
-    
     /*
      * 是否空标签
-     *
      * @return Bool
      */
     public func isEmpty(): Bool
-    
     /*
      * 是否self-closing标签
-     *
      * @return Bool
      */
     public func isSelfClosing(): Bool
-    
     /*
      * 是否预定义标签
-     *
-     * @return if a known tag
+     * @return Bool
      */
     public func isKnownTag(): Bool
-    
     /*
      * 是否预定义标签
-     *
-     * @param tagName name of tag
-     * @return if known HTML tag
+     * @param tagName 标签名
+     * @return Bool
      */
     public static func checkKnownTag(tagName: String): Bool
-    
     /*
      * 是否保留空白
-     *
-     * @return if preserve whitespace
+     * @return Bool
      */
     public func preserveWhitespace(): Bool
-    
     /*
      * 是否表示与窗体关联的控件. E.g. input, textarea, output
-     *
-     * @return if associated with a form
+     * @return Bool
      */
     public func isFormListed(): Bool
-    
     /*
      * 是否表示应与表单一起提交的元素. E.g. input, option
-     *
-     * @return if submittable with a form
+     * @return Bool
      */
-    public func isFormSubmittable(): Bool    
-      
-    /*
-     * 对比入参对象和当前对象是否相等。
-     *
-     * @参数 that 入参对象。
-     * @返回值 相等为true，不相等为false。
-     */
+    public func isFormSubmittable(): Bool
+```
+##### other
+```cangjie
     public operator func ==(tag: Tag): Bool
-       
-    /*
-     * 对比入参对象和当前对象是否不相等
-     *
-     * @参数 that 入参对象
-     * @返回值 不相等为true，相等为false
-     */
     public operator func !=(tag: Tag): Bool
-        
-    /*
-     * hash值
-     *
-     * @返回值 对象的hash值
-     */
-    public override func hashCode(): Int64
-        
-    /*
-     * tagName
-     *
-     * @返回值 tagName
-     */
-    public override func toString(): String
-}
+    public func hashCode(): Int64
+    public func toString(): String
 ```
 
 ### 示例
