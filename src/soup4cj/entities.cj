@@ -214,8 +214,7 @@ class Entities {
      * @return unescaped string
      */
     static func unescape(string: String, strict: Bool): String {
-        // TODO
-        return ""
+        return Parser.unescapeEntities(string, strict)
     }
 
     private static func canEncode(charset: CoreCharset, c: Char, fallback: ?Any): Bool {

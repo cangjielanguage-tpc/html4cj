@@ -137,6 +137,9 @@ public open class Element <: Node & Equatable<Element> {
      */
     public func tagName(tagName: String): Element {
         Validate.notEmptyParam(tagName, "tagName")
+
+        // maintains the case option of the original parse
+        tagValue = Tag.valueOf(tagName, NodeUtils.parser(this).settings())
         return this
     }
 
@@ -531,6 +534,30 @@ public open class Element <: Node & Equatable<Element> {
     }
 
     /*
+     * Create a new element by tag name, and add it as the last child.
+     *
+     * @param tagName the name of the tag.
+     * @return the new element, to allow you to add content to it,
+     */
+    public func appendElement(tagName: String): Element {
+        var child: Element = Element(Tag.valueOf(tagName, NodeUtils.parser(this).settings()), baseUri())
+        appendChild(child)
+        return child
+    }
+
+    /*
+     * Create a new element by tag name, and add it as the first child.
+     *
+     * @param tagName the name of the tag .
+     * @return the new element, to allow you to add content to it
+     */
+    public func prependElement(tagName: String): Element {
+        var child: Element = Element(Tag.valueOf(tagName, NodeUtils.parser(this).settings()), baseUri())
+        prependChild(child)
+        return child
+    }
+
+    /*
      * Create and append a new TextNode to this element.
      *
      * @param text the (un-encoded) text to add
@@ -551,6 +578,30 @@ public open class Element <: Node & Equatable<Element> {
     public func prependText(text: String): Element {
         var node: TextNode = TextNode(text)
         prependChild(node)
+        return this
+    }
+
+    /*
+     * Add inner HTML to this element. The supplied HTML will be parsed, and each node appended to the end of the children.
+     *
+     * @param html HTML to add inside this element, after the existing HTML
+     * @return this element
+     */
+    public func append(html: String): Element {
+        var nodes: ArrayList<Node> = NodeUtils.parser(this).parseFragmentInput(html, this, baseUri())
+        addChildren(nodes.toArray())
+        return this
+    }
+
+    /*
+     * Add inner HTML into this element. The supplied HTML will be parsed, and each node prepended to the start of the element's children.
+     *
+     * @param html HTML to add inside this element, before the existing HTML
+     * @return this element
+     */
+    public func prepend(html: String): Element {
+        var nodes: ArrayList<Node> = NodeUtils.parser(this).parseFragmentInput(html, this, baseUri())
+        addChildren(0, nodes.toArray())
         return this
     }
 
@@ -857,7 +908,7 @@ public open class Element <: Node & Equatable<Element> {
         Validate.notEmpty(tagName)
         var tagNameNew = tagName
         tagNameNew = Normalizer.normalize(tagNameNew)
-        return Collector.collect(EvaluatorTag(tagName), this)
+        return Collector.collect(EvaluatorTag(tagNameNew), this)
     }
 
     /*
@@ -1213,6 +1264,13 @@ public open class Element <: Node & Equatable<Element> {
 
         // special case for script/style in HTML: should be data node
         var owner: ?Document = ownerDocument()
+
+        // an alternate impl would be to run through the parser
+        if (owner != None && owner().parser().isContentForTagData(normalName())) {
+            appendChild(DataNode(text))
+        } else {
+            appendChild(TextNode(text))
+        }
         return this
     }
 
@@ -1478,6 +1536,7 @@ public open class Element <: Node & Equatable<Element> {
      */
     public func html(html: String): Element {
         empty()
+        append(html)
         return this
     }
 

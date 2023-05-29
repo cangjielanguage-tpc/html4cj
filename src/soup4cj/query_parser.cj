@@ -223,9 +223,6 @@ class QueryParser <: ToString {
     }
 
     private func byTag(): Unit {
-        // todo - these aren't dealing perfectly with case sensitivity. For case sensitive parsers, we should also make
-        // the tag in the selector case-sensitive (and also attribute names). But for now, normalize (lower-case) for
-        // consistency - both the selector and the element tag
         var tagName: String = Normalizer.normalize(tq.consumeElementSelector())
         Validate.notEmpty(tagName)
 

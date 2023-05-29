@@ -8,6 +8,9 @@ public open class Document <: Element & Equatable<Document> {
 
     private var documentOutputSettings: DocumentOutputSettings = DocumentOutputSettings()
 
+    // the parser used to parse this document
+    private var parserValue: Parser
+
     private var quirksModeValue: QuirksMode = QuirksMode.noQuirks
 
     private var locationVlaue: String
@@ -22,6 +25,24 @@ public open class Document <: Element & Equatable<Document> {
     public init(baseUri: String) {
         super(Tag.valueOf("#root", ParseSettings.htmlDefault), baseUri)
         this.locationVlaue = baseUri
+
+        // default, but overridable
+        this.parserValue = Parser.htmlParser()
+    }
+
+    /*
+     * Create a valid, empty shell of a document, suitable for adding more elements to.
+     *
+     * @param baseUri baseUri of document
+     * @return document with html, head, and body elements.
+     */
+    public static func createShell(baseUri: String): Document {
+        var doc: Document = Document(baseUri)
+        doc.parserValue = doc.parser()
+        var html: Element = doc.appendElement("html")
+        html.appendElement("head")
+        html.appendElement("body")
+        return doc
     }
 
     /*
@@ -51,6 +72,106 @@ public open class Document <: Element & Equatable<Document> {
     }
 
     /*
+     * Find the root HTML element, or create it if it doesn't exist.
+     *
+     * @return the root HTML element.
+     */
+    private func htmlEl(): Element {
+        for (el in childElementsList()) {
+            if (el.normalName().equals("html")) {
+                return el
+            }
+        }
+        return appendElement("html")
+    }
+
+    /*
+     * Get this document's head element.
+     *
+     * @return head element.
+     */
+    public func head(): Element {
+        var html: Element = htmlEl()
+        for (el in html.childElementsList()) {
+            if (el.normalName().equals("head")) {
+                return el
+            }
+        }
+        return html.prependElement("head")
+    }
+
+    /*
+     * Get this document's body or frameset element.
+     *
+     * @return body element for documents with a body.
+     */
+    public func body(): Element {
+        var html: Element = htmlEl()
+        for (el in html.childElementsList()) {
+            if ("body".equals(el.normalName()) || "frameset".equals(el.normalName())) {
+                return el
+            }
+        }
+        return html.appendElement("body")
+    }
+
+    /*
+     * Get each of the form elements contained in this document.
+     *
+     * @return a List of FormElement objects, which will be empty if there are none.
+     */
+    public func forms(): ArrayList<FormElement> {
+        return select("form").forms()
+    }
+
+    /*
+     * Selects the first FormElement in this document that matches the query.
+     *
+     * @param cssQuery a Selector CSS query
+     * @return the first matching form element
+     */
+    public func expectForm(cssQuery: String): ?FormElement {
+        var els: Elements = select(cssQuery)
+        for (el in els.elementArr) {
+            match (el) {
+                case v: FormElement => return v
+                case _ => ()
+            }
+        }
+        Validate.fail("No form elements matched the query '${cssQuery}' in the document.")
+        return None
+    }
+
+    /*
+     * Get the string contents of the document's title element.
+     *
+     * @return Trimmed title, or empty string if none set.
+     */
+    public func title(): String {
+        // title is a preserve whitespace tag (for document output), but normalised here
+        var titleEl: ?Element = head().selectFirst(titleEval)
+        if (titleEl != None) {
+            return StringUtil.normaliseWhitespace(titleEl().text()).strip()
+        } else {
+            return ""
+        }
+    }
+
+    /*
+     * Set the document's title element. Updates the existing element, or adds title to head if not present
+     *
+     * @param title string to set as title
+     */
+    public func title(title: String): Unit {
+        var titleEl: ?Element = head().selectFirst(titleEval)
+        if (titleEl == None) {
+            // add to head
+            titleEl = head().appendElement("title")
+        }
+        titleEl().text(title)
+    }
+
+    /*
      * Create a new Element, with this document's base uri. Does not make the new element a child of this document.
      *
      * @param tagName element tag name
@@ -58,6 +179,27 @@ public open class Document <: Element & Equatable<Document> {
      */
     public func createElement(tagName: String): Element {
         return Element(Tag.valueOf(tagName, ParseSettings.preserveCase), this.baseUri())
+    }
+
+    /*
+     * does not recurse.
+     */
+    private func normaliseTextNodes(element: Element): Unit {
+        var toMove: ArrayList<Node> = ArrayList<Node>()
+        for (node in element.childNodesValue) {
+            if (node is TextNode) {
+                var tn: TextNode = (node as TextNode)()
+                if (!tn.isBlank()) {
+                    toMove.append(tn)
+                }
+            }
+        }
+        for (i in toMove.size - 1..=0 : -1) {
+            var node: Node = toMove[i]
+            element.removeChild(node)
+            body().prependChild(TextNode(" "))
+            body().prependChild(node)
+        }
     }
 
     /*
@@ -93,8 +235,31 @@ public open class Document <: Element & Equatable<Document> {
         return super.html()
     }
 
+    /*
+     * Set the text of the body of this document. Any existing nodes within the body will be cleared.
+     *
+     * @param text unencoded text
+     * @return this document
+     */
+    public override func text(text: String): Element {
+        // overridden to not nuke doc structure
+        body().text(text)
+        return this
+    }
+
     public override func nodeName(): String {
         return "#document"
+    }
+
+    /*
+     * Sets the charset used in this document.
+     *
+     * @param charset Charset
+     */
+    public func charset(charset: String): Unit {
+        updateMetaCharsetElement(true)
+        documentOutputSettings.charset(charset)
+        ensureMetaCharsetElement()
     }
 
     /*
@@ -127,6 +292,7 @@ public open class Document <: Element & Equatable<Document> {
     public override func clone(): Document {
         var clone: Document = Document(baseUri())
         clone.documentOutputSettings = this.documentOutputSettings.clone()
+        clone.parserValue = this.parserValue
         clone.quirksModeValue = this.quirksModeValue
         clone.updateMetaCharset = this.updateMetaCharset
         clone.locationVlaue = this.locationVlaue
@@ -151,6 +317,47 @@ public open class Document <: Element & Equatable<Document> {
         }
         clone.documentOutputSettings = this.documentOutputSettings.clone()
         return clone
+    }
+
+    /*
+     * Ensures a meta charset (html) or xml declaration (xml) with the current encoding used.
+     */
+    private func ensureMetaCharsetElement(): Unit {
+        if (updateMetaCharset) {
+            var syntax: Syntax = outputSettings().syntax()
+            if (syntax == Syntax.htmlSyntax) {
+                var metaCharset: ?Element = selectFirst("meta[charset]")
+                if (metaCharset != None) {
+                    metaCharset().attr("charset", charset())
+                } else {
+                    head().appendElement("meta").attr("charset", charset())
+                }
+
+                // Remove obsolete elements
+                select("meta[name=charset]").remove()
+            } else if (syntax == Syntax.xmlSyntax) {
+                var node: Node = ensureChildNodes()[0]
+                if (node is XmlDeclaration) {
+                    var decl: XmlDeclaration = (node as XmlDeclaration)()
+                    if (decl.name().equals("xml")) {
+                        decl.attr("encoding", charset())
+                        if (decl.hasAttr("version")) {
+                            decl.attr("version", "1.0")
+                        }
+                    } else {
+                        decl = XmlDeclaration("xml", false)
+                        decl.attr("version", "1.0")
+                        decl.attr("encoding", charset())
+                        prependChild(decl)
+                    }
+                } else {
+                    var decl: XmlDeclaration = XmlDeclaration("xml", false)
+                    decl.attr("version", "1.0")
+                    decl.attr("encoding", charset())
+                    prependChild(decl)
+                }
+            }
+        }
     }
 
     /*
@@ -182,6 +389,26 @@ public open class Document <: Element & Equatable<Document> {
         return this
     }
 
+    /*
+     * Get the parser that was used to parse this document.
+     *
+     * @return the parser
+     */
+    public func parser(): Parser {
+        return parserValue
+    }
+
+    /*
+     * Set the parser used to create this document. This parser is then used when further parsing within this document is required.
+     *
+     * @param parser the configured parser to use when further parsing is required for this document.
+     * @return this document, for chaining.
+     */
+    public func parser(parserValue: Parser): Document {
+        this.parserValue = parserValue
+        return this
+    }
+
     public operator func !=(that: Document): Bool {
         return !(this == that)
     }
@@ -189,10 +416,6 @@ public open class Document <: Element & Equatable<Document> {
     public operator func ==(that: Document): Bool {
         return refEq(this, that)
     }
-
-    public func body(): Element {throw Exception()}
-    public func parser(parserValue: Parser): Document {throw Exception()}
-    public static func createShell(baseUri: String): Document {throw Exception()}
 }
 
 public enum QuirksMode <: Equatable<QuirksMode> & ToString {

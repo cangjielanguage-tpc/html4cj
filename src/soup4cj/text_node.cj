@@ -147,7 +147,6 @@ public open class TextNode <: LeafNode {
     }
 
     static func stripLeadingWhitespace(text: String): String {
-        // TODO
         return text.trimAsciiLeft()
     }
 
