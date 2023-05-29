@@ -17,4 +17,18 @@ class NodeUtils {
             return Document("").outputSettings()
         }
     }
+
+    /*
+     * Get the parser that was used to make this node, or the default HTML parser if it has no parent.
+     *
+     * @return Parser
+     */
+    static func parser(node: Node): Parser {
+        var doc: ?Document = node.ownerDocument()
+        if (doc != None) {
+            return doc().parser()
+        } else {
+            Parser(HtmlTreeBuilder())
+        }
+    }
 }

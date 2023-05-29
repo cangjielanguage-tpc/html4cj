@@ -321,6 +321,32 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
     }
 
     /*
+     * Add the supplied HTML to the start of each matched element's inner HTML.
+     *
+     * @param html HTML to add inside each element, before the existing HTML
+     * @return this, for chaining
+     */
+    public func prepend(html: String): Elements {
+        for (element in elementsValue) {
+            element.prepend(html)
+        }
+        return this
+    }
+
+    /*
+     * Add the supplied HTML to the end of each matched element's inner HTML.
+     *
+     * @param html HTML to add inside each element, after the existing HTML
+     * @return this, for chaining
+     */
+    public func append(html: String): Elements {
+        for (element in elementsValue) {
+            element.append(html)
+        }
+        return this
+    }
+
+    /*
      * Insert the supplied HTML before each matched element's outer HTML.
      *
      * @param html HTML to insert before each element

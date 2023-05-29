@@ -411,7 +411,6 @@ abstract class EvaluatorCssNthEvaluator <: Evaluator {
     }
 
     public open func toString(): String {
-        // TODO
         if (a == 0) {
             return ":${getPseudoClass()}(${b})"
         }
@@ -634,7 +633,7 @@ class EvaluatorContainsText <: Evaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
-        return Normalizer.lowerCase("").contains(searchText)
+        return Normalizer.lowerCase(element.text()).contains(searchText)
     }
 
     public func toString(): String {
@@ -730,7 +729,7 @@ class EvaluatorMatches <: Evaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
-        var m: Matcher = pattern.matcher("")
+        var m: Matcher = pattern.matcher(element.text())
         return match (m.find()) {
             case None => false
             case Some(v) => true

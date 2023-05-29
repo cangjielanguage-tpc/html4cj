@@ -100,8 +100,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
      * @return this (for chaining)
      */
     public open func attr(attributeKey: String, attributeValue: String): Node {
-        // TODO
-        var attributeKeyNew: String = attributeKey
+        var attributeKeyNew: String = NodeUtils.parser(this).settings().normalizeAttribute(attributeKey)
         attributes().putIgnoreCase(attributeKeyNew, attributeValue)
         return this
     }
@@ -355,7 +354,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
             case Some(v: Element) => v
             case _ => None
         }
-        var nodes: ArrayList<Node> = ArrayList<Node>()
+        var nodes: ArrayList<Node> = NodeUtils.parser(this).parseFragmentInput(html, context, baseUri())
         parentNodeAll().addChildren(index, nodes.toArray())
     }
 
@@ -376,7 +375,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
                     None
                 }
         }
-        var wrapChildren: ArrayList<Node> = ArrayList<Node>()
+        var wrapChildren: ArrayList<Node> = NodeUtils.parser(this).parseFragmentInput(html, context, baseUri())
         var wrapNode: Node = wrapChildren[0]
         if (!(wrapNode is Element)) {
             // nothing to wrap with; noop

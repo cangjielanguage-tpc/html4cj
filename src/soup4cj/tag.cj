@@ -4,7 +4,6 @@ package soup4cj
  * HTML capabilities:Tag.
  */
 public class Tag <: Equatable<Tag> & ToString & Hashable {
-
     // internal static initialisers
     private static let blockTags: Array<String> = [
         "html",
@@ -212,7 +211,7 @@ public class Tag <: Equatable<Tag> & ToString & Hashable {
     ]
 
     private static let formSubmitTags: Array<String> = ["input", "keygen", "object", "select", "textarea"]
-    
+
     // map of known tags
     private static let tags: HashMap<String, Tag> = initTags()
 

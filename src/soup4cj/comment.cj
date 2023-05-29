@@ -64,4 +64,30 @@ public class Comment <: LeafNode {
     private static func isXmlDeclarationData(data: String): Bool {
         return (data.size > 1 && (data.startsWith("!") || data.startsWith("?")))
     }
+
+    /*
+     * Attempt to cast this comment to an XML Declaration node.
+     *
+     * @return an XML declaration if it could be parsed as one, null otherwise.
+     */
+    public func asXmlDeclaration(): ?XmlDeclaration {
+        var data: String = getData()
+        var decl: ?XmlDeclaration = Option<XmlDeclaration>.None
+        var declContent: String = data.substring(1, data.size - 1)
+
+        // make sure this bogus comment is not immediately followed by another, treat as comment if so
+        if (isXmlDeclarationData(declContent)) {
+            return None
+        }
+        var fragment: String = "<" + declContent + ">"
+
+        // use the HTML parser not XML, so we don't get into a recursive XML Declaration on contrived data
+        var doc: Document = Parser.htmlParser().settings(ParseSettings.preserveCase).parseInput(fragment, baseUri())
+        if (doc.body().children().elementArr.size > 0) {
+            var el: Element = doc.body().child(0)
+            decl = XmlDeclaration(NodeUtils.parser(doc).settings().normalizeTag(el.tagName()), data.startsWith("!"))
+            decl().attributes().addAll(el.attributes())
+        }
+        return decl
+    }
 }

@@ -83,7 +83,11 @@ public class DocumentType <: LeafNode {
         return "#doctype"
     }
 
-    protected override func outerHtmlHead(stringBuilder: StringBuilder, depth: Int64, documentOutputSettings: DocumentOutputSettings): Unit {
+    protected override func outerHtmlHead(
+        stringBuilder: StringBuilder,
+        depth: Int64,
+        documentOutputSettings: DocumentOutputSettings
+    ): Unit {
         // add a newline if the doctype has a preceding node (which must be a comment)
         if (siblingIndexInt > 0 && documentOutputSettings.prettyPrint()) {
             stringBuilder.append('\n')

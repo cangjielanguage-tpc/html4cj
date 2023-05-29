@@ -179,7 +179,7 @@ public class SrcPosition <: Hashable & Equatable<SrcPosition> & ToString {
     public func toString(): String {
         return "${lineNumberInt},${columnNumberInt}:${posInt}"
     }
-    
+
     @overflowWrapping
     public func hashCode(): Int64 {
         var result: Int64 = posInt
