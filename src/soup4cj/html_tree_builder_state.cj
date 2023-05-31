@@ -31,11 +31,11 @@ abstract class HtmlTreeBuilderState <: ToString {
     static let AfterAfterFrameset = AfterAfterFrameset()
     static let ForeignContent = ForeignContent()
 
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool
 
-    protected static func isWhitespace(t: Token): Bool {
-        if (t.isCharacter()) {
-            let data = t.asCharacter().getData()
+    protected static func isWhitespace(tk: Token): Bool {
+        if (tk.isCharacter()) {
+            let data = tk.asCharacter().getData()
             return StringUtil.isBlank(data)
         }
         return false
@@ -227,13 +227,13 @@ class Initial <: HtmlTreeBuilderState {
     public func toString() {
         "Initial"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        if (isWhitespace(t)) {
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        if (isWhitespace(tk)) {
             return true // ignore whitespace until we get the first content
-        } else if (t.isComment()) {
-            tb.insert(t.asComment())
-        } else if (t.isDoctype()) {
-            let d = t.asDoctype()
+        } else if (tk.isComment()) {
+            tb.insert(tk.asComment())
+        } else if (tk.isDoctype()) {
+            let d = tk.asDoctype()
             let doctype = DocumentType(
                 tb.settings().normalizeTag(d.getName()),
                 d.getPublicIdentifier(),
@@ -241,14 +241,14 @@ class Initial <: HtmlTreeBuilderState {
             )
             doctype.setPubSysKey(d.getPubSysKey())
             tb.getDocument().appendChild(doctype)
-            tb.onNodeInserted(doctype, t)
+            tb.onNodeInserted(doctype, tk)
             if (d.isForceQuirks()) {
                 tb.getDocument().quirksMode(QuirksMode.quirks)
             }
             tb.transition(BeforeHtml)
         } else {
             tb.transition(BeforeHtml)
-            return tb.process(t) // re-process token
+            return tb.process(tk) // re-process token
         }
         return true
     }
@@ -257,61 +257,61 @@ class BeforeHtml <: HtmlTreeBuilderState {
     public func toString() {
         "BeforeHtml"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        if (t.isDoctype()) {
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        if (tk.isDoctype()) {
             tb.error(this)
             return false
-        } else if (t.isComment()) {
-            tb.insert(t.asComment())
-        } else if (isWhitespace(t)) {
-            tb.insert(t.asCharacter()) // out of spec - include whitespace
-        } else if (t.isStartTag() && t.asStartTag().normalName().equals("html")) {
-            tb.insert(t.asStartTag())
+        } else if (tk.isComment()) {
+            tb.insert(tk.asComment())
+        } else if (isWhitespace(tk)) {
+            tb.insert(tk.asCharacter()) // out of spec - include whitespace
+        } else if (tk.isStartTag() && tk.asStartTag().normalName().equals("html")) {
+            tb.insert(tk.asStartTag())
             tb.transition(BeforeHead)
-        } else if (t.isEndTag() && (inSorted(t.asEndTag().normalName(), Constants.BeforeHtmlToHead))) {
-            return anythingElse(t, tb)
-        } else if (t.isEndTag()) {
+        } else if (tk.isEndTag() && (inSorted(tk.asEndTag().normalName(), Constants.BeforeHtmlToHead))) {
+            return anythingElse(tk, tb)
+        } else if (tk.isEndTag()) {
             tb.error(this)
             return false
         } else {
-            return anythingElse(t, tb)
+            return anythingElse(tk, tb)
         }
         return true
     }
 
-    private func anythingElse(t: Token, tb: HtmlTreeBuilder): Bool {
+    private func anythingElse(tk: Token, tb: HtmlTreeBuilder): Bool {
         tb.insertStartTag("html")
         tb.transition(BeforeHead)
-        return tb.process(t)
+        return tb.process(tk)
     }
 }
 class BeforeHead <: HtmlTreeBuilderState {
     public func toString() {
         "BeforeHead"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        if (isWhitespace(t)) {
-            tb.insert(t.asCharacter()) // out of spec - include whitespace
-        } else if (t.isComment()) {
-            tb.insert(t.asComment())
-        } else if (t.isDoctype()) {
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        if (isWhitespace(tk)) {
+            tb.insert(tk.asCharacter()) // out of spec - include whitespace
+        } else if (tk.isComment()) {
+            tb.insert(tk.asComment())
+        } else if (tk.isDoctype()) {
             tb.error(this)
             return false
-        } else if (t.isStartTag() && t.asStartTag().normalName().equals("html")) {
-            return InBody.process(t, tb) // does not transition
-        } else if (t.isStartTag() && t.asStartTag().normalName().equals("head")) {
-            let head = tb.insert(t.asStartTag())
+        } else if (tk.isStartTag() && tk.asStartTag().normalName().equals("html")) {
+            return InBody.process(tk, tb) // does not transition
+        } else if (tk.isStartTag() && tk.asStartTag().normalName().equals("head")) {
+            let head = tb.insert(tk.asStartTag())
             tb.setHeadElement(head)
             tb.transition(InHead)
-        } else if (t.isEndTag() && (inSorted(t.asEndTag().normalName(), Constants.BeforeHtmlToHead))) {
+        } else if (tk.isEndTag() && (inSorted(tk.asEndTag().normalName(), Constants.BeforeHtmlToHead))) {
             tb.processStartTag("head")
-            return tb.process(t)
-        } else if (t.isEndTag()) {
+            return tb.process(tk)
+        } else if (tk.isEndTag()) {
             tb.error(this)
             return false
         } else {
             tb.processStartTag("head")
-            return tb.process(t)
+            return tb.process(tk)
         }
         return true
     }
@@ -320,21 +320,21 @@ class InHead <: HtmlTreeBuilderState {
     public func toString() {
         "InHead"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        if (isWhitespace(t)) {
-            tb.insert(t.asCharacter()) // out of spec - include whitespace
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        if (isWhitespace(tk)) {
+            tb.insert(tk.asCharacter()) // out of spec - include whitespace
             return true
         }
-        match (t.typ) {
-            case Some(Comment) => tb.insert(t.asComment())
+        match (tk.typ) {
+            case Some(Comment) => tb.insert(tk.asComment())
             case Some(Doctype) =>
                 tb.error(this)
                 return false
             case Some(StartTag) =>
-                let start = t.asStartTag()
+                let start = tk.asStartTag()
                 let name = start.normalName()
                 if (name.equals("html")) {
-                    return InBody.process(t, tb)
+                    return InBody.process(tk, tb)
                 } else if (inSorted(name, Constants.InHeadEmpty)) {
                     let el = tb.insertEmpty(start)
 
@@ -368,16 +368,16 @@ class InHead <: HtmlTreeBuilderState {
                     tb.transition(InTemplate)
                     tb.pushTemplateMode(InTemplate)
                 } else {
-                    return anythingElse(t, tb)
+                    return anythingElse(tk, tb)
                 }
             case Some(EndTag) =>
-                let end = t.asEndTag()
+                let end = tk.asEndTag()
                 let name = end.normalName()
                 if (name.equals("head")) {
                     tb.pop()
                     tb.transition(AfterHead)
                 } else if (inSorted(name, Constants.InHeadEnd)) {
-                    return anythingElse(t, tb)
+                    return anythingElse(tk, tb)
                 } else if (name.equals("template")) {
                     if (!tb.onStack(name)) {
                         tb.error(this)
@@ -396,50 +396,50 @@ class InHead <: HtmlTreeBuilderState {
                     return false
                 }
 
-            case _ => return anythingElse(t, tb)
+            case _ => return anythingElse(tk, tb)
         }
         return true
     }
 
-    private func anythingElse(t: Token, tb: TreeBuilder): Bool {
+    private func anythingElse(tk: Token, tb: TreeBuilder): Bool {
         tb.processEndTag("head")
-        return tb.process(t)
+        return tb.process(tk)
     }
 }
 class InHeadNoscript <: HtmlTreeBuilderState {
     public func toString() {
         "InHeadNoscript"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        if (t.isDoctype()) {
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        if (tk.isDoctype()) {
             tb.error(this)
-        } else if (t.isStartTag() && t.asStartTag().normalName().equals("html")) {
-            return tb.process(t, InBody)
-        } else if (t.isEndTag() && t.asEndTag().normalName().equals("noscript")) {
+        } else if (tk.isStartTag() && tk.asStartTag().normalName().equals("html")) {
+            return tb.process(tk, InBody)
+        } else if (tk.isEndTag() && tk.asEndTag().normalName().equals("noscript")) {
             tb.pop()
             tb.transition(InHead)
-        } else if (isWhitespace(t) || t.isComment() || (t.isStartTag() && inSorted(
-            t.asStartTag().normalName(),
+        } else if (isWhitespace(tk) || tk.isComment() || (tk.isStartTag() && inSorted(
+            tk.asStartTag().normalName(),
             Constants.InHeadNoScriptHead
         ))) {
-            return tb.process(t, InHead)
-        } else if (t.isEndTag() && t.asEndTag().normalName().equals("br")) {
-            return anythingElse(t, tb)
-        } else if ((t.isStartTag() && inSorted(t.asStartTag().normalName(), Constants.InHeadNoscriptIgnore)) ||
-            t.isEndTag()) {
+            return tb.process(tk, InHead)
+        } else if (tk.isEndTag() && tk.asEndTag().normalName().equals("br")) {
+            return anythingElse(tk, tb)
+        } else if ((tk.isStartTag() && inSorted(tk.asStartTag().normalName(), Constants.InHeadNoscriptIgnore)) ||
+            tk.isEndTag()) {
             tb.error(this)
             return false
         } else {
-            return anythingElse(t, tb)
+            return anythingElse(tk, tb)
         }
         return true
     }
 
-    private func anythingElse(t: Token, tb: HtmlTreeBuilder): Bool {
+    private func anythingElse(tk: Token, tb: HtmlTreeBuilder): Bool {
         // note that this deviates from spec, which is to pop out of noscript and reprocess in head
         // allows content to be inserted as data
         tb.error(this)
-        tb.insert(CharacterToken().data(t.toString()))
+        tb.insert(CharacterToken().data(tk.toString()))
         return true
     }
 }
@@ -447,18 +447,18 @@ class AfterHead <: HtmlTreeBuilderState {
     public func toString() {
         "AfterHead"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        if (isWhitespace(t)) {
-            tb.insert(t.asCharacter())
-        } else if (t.isComment()) {
-            tb.insert(t.asComment())
-        } else if (t.isDoctype()) {
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        if (isWhitespace(tk)) {
+            tb.insert(tk.asCharacter())
+        } else if (tk.isComment()) {
+            tb.insert(tk.asComment())
+        } else if (tk.isDoctype()) {
             tb.error(this)
-        } else if (t.isStartTag()) {
-            let startTag = t.asStartTag()
+        } else if (tk.isStartTag()) {
+            let startTag = tk.asStartTag()
             let name = startTag.normalName()
             if (name.equals("html")) {
-                return tb.process(t, InBody)
+                return tb.process(tk, InBody)
             } else if (name.equals("body")) {
                 tb.insert(startTag)
                 tb.framesetOk(false)
@@ -470,44 +470,44 @@ class AfterHead <: HtmlTreeBuilderState {
                 tb.error(this)
                 let head = tb.getHeadElement()
                 tb.push(head)
-                tb.process(t, InHead)
+                tb.process(tk, InHead)
                 tb.removeFromStack(head)
             } else if (name.equals("head")) {
                 tb.error(this)
                 return false
             } else {
-                anythingElse(t, tb)
+                anythingElse(tk, tb)
             }
-        } else if (t.isEndTag()) {
-            let name = t.asEndTag().normalName()
+        } else if (tk.isEndTag()) {
+            let name = tk.asEndTag().normalName()
             if (inSorted(name, Constants.AfterHeadBody)) {
-                anythingElse(t, tb)
+                anythingElse(tk, tb)
             } else if (name.equals("template")) {
-                tb.process(t, InHead)
+                tb.process(tk, InHead)
             } else {
                 tb.error(this)
                 return false
             }
         } else {
-            anythingElse(t, tb)
+            anythingElse(tk, tb)
         }
         return true
     }
 
-    private func anythingElse(t: Token, tb: HtmlTreeBuilder): Bool {
+    private func anythingElse(tk: Token, tb: HtmlTreeBuilder): Bool {
         tb.processStartTag("body")
         tb.framesetOk(true)
-        return tb.process(t)
+        return tb.process(tk)
     }
 }
 class InBody <: HtmlTreeBuilderState {
     public func toString() {
         "InBody"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        match (t.typ) {
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        match (tk.typ) {
             case Some(Character) =>
-                let c = t.asCharacter()
+                let c = tk.asCharacter()
                 if (c.getData().equals(nullString)) {
                     tb.error(this)
                     return false
@@ -519,15 +519,15 @@ class InBody <: HtmlTreeBuilderState {
                     tb.insert(c)
                     tb.framesetOk(false)
                 }
-            case Some(Comment) => tb.insert(t.asComment())
+            case Some(Comment) => tb.insert(tk.asComment())
             case Some(Doctype) =>
                 tb.error(this)
                 return false
-            case Some(StartTag) => return inBodyStartTag(t, tb)
-            case Some(EndTag) => return inBodyEndTag(t, tb)
+            case Some(StartTag) => return inBodyStartTag(tk, tb)
+            case Some(EndTag) => return inBodyEndTag(tk, tb)
             case Some(EOF) =>
                 if (tb.templateModeSize() > 0) {
-                    return tb.process(t, InTemplate)
+                    return tb.process(tk, InTemplate)
                 }
 
             // stop parsing
@@ -536,133 +536,28 @@ class InBody <: HtmlTreeBuilderState {
         return true
     }
 
-    private func inBodyStartTag(t: Token, tb: HtmlTreeBuilder): Bool {
-        let startTag = t.asStartTag()
+    private func inBodyStartTag(tk: Token, tb: HtmlTreeBuilder): Bool {
+        let startTag = tk.asStartTag()
         let name = startTag.normalName()
-        var stack: ArrayList<Element>
         var el: Element
 
         match (name) {
-            case "a" =>
-                if (tb.getActiveFormattingElement("a").notNone()) {
-                    tb.error(this)
-                    tb.processEndTag("a")
-
-                    // still on stack?
-                    let remainingA = tb.getFromStack("a")
-                    if (remainingA.notNone()) {
-                        tb.removeFromActiveFormattingElements(remainingA())
-                        tb.removeFromStack(remainingA())
-                    }
-                }
-                tb.reconstructFormattingElements()
-                el = tb.insert(startTag)
-                tb.pushActiveFormattingElements(el)
+            case "a" => return inBodyStartTagA(tk, tb, startTag, name)
             case "span" =>
                 // same as final else, but short circuits lots of checks
                 tb.reconstructFormattingElements()
                 tb.insert(startTag)
-
-            case "li" =>
-                tb.framesetOk(false)
-                stack = tb.getStack()
-                for (i in stack.size - 1..=0 : -1) {
-                    el = stack[i]
-                    if (el.normalName().equals("li")) {
-                        tb.processEndTag("li")
-                        break
-                    }
-                    if (tb.isSpecial(el) && !inSorted(el.normalName(), Constants.InBodyStartLiBreakers)) {
-                        break
-                    }
-                }
-                if (tb.inButtonScope("p")) {
-                    tb.processEndTag("p")
-                }
-                tb.insert(startTag)
-
-            case "html" =>
-                tb.error(this)
-                if (tb.onStack("template")) {
-                    return false
-                } // ignore
-
-                // otherwise, merge attributes onto real html (if present)
-                stack = tb.getStack()
-                if (stack.size > 0) {
-                    let html = tb.getStack()[0]
-                    if (startTag.hasAttributes()) {
-                        for (attribute in startTag.attributes()) {
-                            if (!html.hasAttr(attribute.getKey())) {
-                                html.attributes().put(attribute)
-                            }
-                        }
-                    }
-                }
-
-            case "body" =>
-                tb.error(this)
-                stack = tb.getStack()
-                if (stack.size == 1 || (stack.size > 2 && !stack[1].normalName().equals("body")) || tb.onStack(
-                    "template")) {
-                    // only in fragment case
-                    return false // ignore
-                } else {
-                    tb.framesetOk(false)
-
-                    // will be on stack if this is a nested body. won't be if closed (which is a variance from spec, which leaves it on)
-                    var body: ?Element
-                    if (startTag.hasAttributes()) { // we only ever put one body on stack
-                        body = tb.getFromStack("body")
-                        if (body.notNone()) {
-                            for (attribute in startTag.attributes()) {
-                                if (!body().hasAttr(attribute.getKey())) {
-                                    body().attributes().put(attribute)
-                                }
-                            }
-                        }
-                    }
-                }
-
-            case "frameset" =>
-                tb.error(this)
-                stack = tb.getStack()
-                if (stack.size == 1 || (stack.size > 2 && !stack[1].normalName().equals("body"))) {
-                    // only in fragment case
-                    return false // ignore
-                } else if (!tb.framesetOk()) {
-                    return false // ignore frameset
-                } else {
-                    let second = stack[1]
-                    if (second.parent().notNone()) {
-                        second.remove()
-                    }
-
-                    // pop up to html element
-                    while (stack.size > 1) {
-                        stack.remove(stack.size - 1)
-                    }
-                    tb.insert(startTag)
-                    tb.transition(InFrameset)
-                }
-
-            case "form" =>
-                if (tb.getFormElement().notNone() && !tb.onStack("template")) {
-                    tb.error(this)
-                    return false
-                }
-                if (tb.inButtonScope("p")) {
-                    tb.closeElement("p")
-                }
-                tb.insertForm(startTag, true, true) // won't associate to any template
-
+            case "li" => return inBodyStartTagLi(tk, tb, startTag, name)
+            case "html" => return inBodyStartTagHtml(tk, tb, startTag, name)
+            case "body" => return inBodyStartTagBody(tk, tb, startTag, name)
+            case "frameset" => return inBodyStartTagFrameset(tk, tb, startTag, name)
+            case "form" => return inBodyStartTagForm(tk, tb, startTag, name)
             case "plaintext" =>
                 if (tb.inButtonScope("p")) {
                     tb.processEndTag("p")
                 }
                 tb.insert(startTag)
                 tb.tokeniser?.transition(TokeniserState.PLAINTEXT) // once in, never gets out
-
             case "button" =>
                 if (tb.inButtonScope("button")) {
                     // close and reprocess
@@ -674,7 +569,6 @@ class InBody <: HtmlTreeBuilderState {
                     tb.insert(startTag)
                     tb.framesetOk(false)
                 }
-
             case "nobr" =>
                 tb.reconstructFormattingElements()
                 if (tb.inScope("nobr")) {
@@ -684,7 +578,6 @@ class InBody <: HtmlTreeBuilderState {
                 }
                 el = tb.insert(startTag)
                 tb.pushActiveFormattingElements(el)
-
             case "table" =>
                 let isquirks = match (tb.getDocument().quirksMode()) {
                     case QuirksMode.quirks => true
@@ -696,70 +589,25 @@ class InBody <: HtmlTreeBuilderState {
                 tb.insert(startTag)
                 tb.framesetOk(false)
                 tb.transition(InTable)
-
             case "input" =>
                 tb.reconstructFormattingElements()
                 el = tb.insertEmpty(startTag)
                 if (!el.attr("type").equalsIgnoreCase("hidden")) {
                     tb.framesetOk(false)
                 }
-
             case "hr" =>
                 if (tb.inButtonScope("p")) {
                     tb.processEndTag("p")
                 }
                 tb.insertEmpty(startTag)
                 tb.framesetOk(false)
-
             case "image" =>
                 if (tb.getFromStack("svg").isNone()) {
                     return tb.process(startTag.name("img")) // change <image> to <img>, unless in svg
                 } else {
                     tb.insert(startTag)
                 }
-
-            case "isindex" =>
-                // how much do we care about the early 90s?
-                tb.error(this)
-                if (tb.getFormElement().notNone()) {
-                    return false
-                }
-
-                tb.processStartTag("form")
-                if (startTag.hasAttribute("action")) {
-                    let form = tb.getFormElement()
-                    if (form.notNone() && startTag.hasAttribute("action")) {
-                        let action = startTag.attributes().get("action")
-                        form().attributes().put("action", action) // always LC, so don't need to scan up for ownerdoc
-                    }
-                }
-                tb.processStartTag("hr")
-                tb.processStartTag("label")
-
-                // hope you like english.
-                let prompt = if (startTag.hasAttribute("prompt")) {
-                    startTag.attributes().get("prompt")
-                } else {
-                    "This is a searchable index. Enter search keywords: "
-                }
-
-                tb.process(CharacterToken().data(prompt))
-
-                // input
-                let inputAttribs = Attributes()
-                if (startTag.hasAttributes()) {
-                    for (attr in startTag.attributes()) {
-                        if (!inSorted(attr.getKey(), Constants.InBodyStartInputAttribs)) {
-                            inputAttribs.put(attr)
-                        }
-                    }
-                }
-                inputAttribs.put("name", "isindex")
-                tb.processStartTag("input", inputAttribs)
-                tb.processEndTag("label")
-                tb.processStartTag("hr")
-                tb.processEndTag("form")
-
+            case "isindex" => return inBodyStartTagIsindex(tk, tb, startTag, name)
             case "textarea" =>
                 tb.insert(startTag)
                 if (!startTag.isSelfClosing()) {
@@ -768,7 +616,6 @@ class InBody <: HtmlTreeBuilderState {
                     tb.framesetOk(false)
                     tb.transition(Text)
                 }
-
             case "xmp" =>
                 if (tb.inButtonScope("p")) {
                     tb.processEndTag("p")
@@ -776,37 +623,18 @@ class InBody <: HtmlTreeBuilderState {
                 tb.reconstructFormattingElements()
                 tb.framesetOk(false)
                 handleRawtext(startTag, tb)
-
             case "iframe" =>
                 tb.framesetOk(false)
                 handleRawtext(startTag, tb)
-
             case "noembed" => // also handle noscript if script enabled
                 handleRawtext(startTag, tb)
-
-            case "select" =>
-                tb.reconstructFormattingElements()
-                tb.insert(startTag)
-                tb.framesetOk(false)
-
-                // don't change states if not added to the stack
-                if (!startTag.selfClosing) {
-                    let state = tb.state()
-                    if (state.refEq(InTable) || state.refEq(InCaption) || state.refEq(InTableBody) || state.refEq(InRow)||
-                        state.refEq(InCell)) {
-                        tb.transition(InSelectInTable)
-                    } else {
-                        tb.transition(InSelect)
-                    }
-                }
+            case "select" => return inBodyStartTagSelect(tk, tb, startTag, name)
             case "math" =>
                 tb.reconstructFormattingElements()
                 tb.insert(startTag)
             case "svg" =>
                 tb.reconstructFormattingElements()
                 tb.insert(startTag)
-
-            // static let Headings:Array<String> = ["h1", "h2", "h3", "h4", "h5", "h6"]
             case "h1" | "h2" | "h3" | "h4" | "h5" | "h6" =>
                 if (tb.inButtonScope("p")) {
                     tb.processEndTag("p")
@@ -816,8 +644,6 @@ class InBody <: HtmlTreeBuilderState {
                     tb.pop()
                 }
                 tb.insert(startTag)
-
-            // static let InBodyStartPreListing:Array<String> = ["listing", "pre"]
             case "pre" | "listing" =>
                 if (tb.inButtonScope("p")) {
                     tb.processEndTag("p")
@@ -825,100 +651,294 @@ class InBody <: HtmlTreeBuilderState {
                 tb.insert(startTag)
                 tb.reader?.matchConsume("\n") // ignore LF if next token
                 tb.framesetOk(false)
-
-            // static let DdDt:Array<String> = ["dd", "dt"]
-            case "dd" | "dt" =>
-                tb.framesetOk(false)
-                stack = tb.getStack()
-                let bottom = stack.size - 1
-                let upper = if (bottom >= MaxStackScan) {
-                    bottom - MaxStackScan
-                } else {
-                    0
-                }
-                for (i in bottom..=upper : -1) {
-                    el = stack[i]
-                    if (inSorted(el.normalName(), Constants.DdDt)) {
-                        tb.processEndTag(el.normalName())
-                        break
-                    }
-                    if (tb.isSpecial(el) && !inSorted(el.normalName(), Constants.InBodyStartLiBreakers)) {
-                        break
-                    }
-                }
-                if (tb.inButtonScope("p")) {
-                    tb.processEndTag("p")
-                }
-                tb.insert(startTag)
-
-            // static let InBodyStartOptions:Array<String> = ["optgroup", "option"]
+            case "dd" | "dt" => return inBodyStartTagDddt(tk, tb, startTag, name)
             case "optgroup" | "option" =>
                 if (tb.currentElementIs("option")) {
                     tb.processEndTag("option")
                 }
                 tb.reconstructFormattingElements()
                 tb.insert(startTag)
-
-            // static let InBodyStartRuby:Array<String> = ["rp", "rt"]
-            case "rp" | "rt" =>
-                if (tb.inScope("ruby")) {
-                    tb.generateImpliedEndTags()
-                    if (!tb.currentElementIs("ruby")) {
-                        tb.error(this)
-                        tb.popStackToBefore("ruby") // i.e. close up to but not include name
-                    }
-                    tb.insert(startTag)
-                }
-
-            // break
-            // InBodyStartEmptyFormatters:
+            case "rp" | "rt" => return inBodyStartTagRprt(tk, tb, startTag, name)
             case "area" | "br" | "embed" | "img" | "keygen" | "wbr" =>
+                // InBodyStartEmptyFormatters:
                 tb.reconstructFormattingElements()
                 tb.insertEmpty(startTag)
                 tb.framesetOk(false)
-
-            // Formatters:
             case "b" | "big" | "code" | "em" | "font" | "i" | "s" | "small" | "strike" | "strong" | "tt" | "u" =>
+                // Formatters:
                 tb.reconstructFormattingElements()
                 el = tb.insert(startTag)
                 tb.pushActiveFormattingElements(el)
-            case _ =>
-                if (!Tag.checkKnownTag(name)) { // no special rules for custom tags
-                    tb.insert(startTag)
-                } else if (inSorted(name, Constants.InBodyStartPClosers)) {
-                    if (tb.inButtonScope("p")) {
-                        tb.processEndTag("p")
-                    }
-                    tb.insert(startTag)
-                } else if (inSorted(name, Constants.InBodyStartToHead)) {
-                    return tb.process(t, InHead)
-                } else if (inSorted(name, Constants.InBodyStartApplets)) {
-                    tb.reconstructFormattingElements()
-                    tb.insert(startTag)
-                    tb.insertMarkerToFormattingElements()
-                    tb.framesetOk(false)
-                } else if (inSorted(name, Constants.InBodyStartMedia)) {
-                    tb.insertEmpty(startTag)
-                } else if (inSorted(name, Constants.InBodyStartDrop)) {
-                    tb.error(this)
-                    return false
-                } else {
-                    tb.reconstructFormattingElements()
-                    tb.insert(startTag)
-                }
+            case _ => return inBodyStartTagOther(tk, tb, startTag, name)
         }
         return true
     }
+    private func inBodyStartTagA(tk: Token, tb: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
+        (tk, tb, name)
+        var el: Element
+        if (tb.getActiveFormattingElement("a").notNone()) {
+            tb.error(this)
+            tb.processEndTag("a")
+
+            // still on stack?
+            let remainingA = tb.getFromStack("a")
+            if (remainingA.notNone()) {
+                tb.removeFromActiveFormattingElements(remainingA())
+                tb.removeFromStack(remainingA())
+            }
+        }
+        tb.reconstructFormattingElements()
+        el = tb.insert(startTag)
+        tb.pushActiveFormattingElements(el)
+        return true
+    }
+    private func inBodyStartTagLi(tk: Token, tb: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
+        (tk, tb, name)
+        var stack: ArrayList<Element>
+        var el: Element
+        tb.framesetOk(false)
+        stack = tb.getStack()
+        for (i in stack.size - 1..=0 : -1) {
+            el = stack[i]
+            if (el.normalName().equals("li")) {
+                tb.processEndTag("li")
+                break
+            }
+            if (tb.isSpecial(el) && !inSorted(el.normalName(), Constants.InBodyStartLiBreakers)) {
+                break
+            }
+        }
+        if (tb.inButtonScope("p")) {
+            tb.processEndTag("p")
+        }
+        tb.insert(startTag)
+        return true
+    }
+    private func inBodyStartTagHtml(tk: Token, tb: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
+        (tk, tb, name)
+        var stack: ArrayList<Element>
+        tb.error(this)
+        if (tb.onStack("template")) {
+            return false
+        } // ignore
+
+        // otherwise, merge attributes onto real html (if present)
+        stack = tb.getStack()
+        if (stack.size > 0) {
+            let html = tb.getStack()[0]
+            if (startTag.hasAttributes()) {
+                for (attribute in startTag.attributes()) {
+                    if (!html.hasAttr(attribute.getKey())) {
+                        html.attributes().put(attribute)
+                    }
+                }
+            }
+        }
+        return true
+    }
+    private func inBodyStartTagBody(tk: Token, tb: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
+        (tk, tb, name)
+        var stack: ArrayList<Element>
+        tb.error(this)
+        stack = tb.getStack()
+        if (stack.size == 1 || (stack.size > 2 && !stack[1].normalName().equals("body")) || tb.onStack("template")) {
+            // only in fragment case
+            return false // ignore
+        } else {
+            tb.framesetOk(false)
+
+            // will be on stack if this is a nested body. won't be if closed (which is a variance from spec, which leaves it on)
+            var body: ?Element
+            if (startTag.hasAttributes()) { // we only ever put one body on stack
+                body = tb.getFromStack("body")
+                if (body.notNone()) {
+                    for (attribute in startTag.attributes()) {
+                        if (!body().hasAttr(attribute.getKey())) {
+                            body().attributes().put(attribute)
+                        }
+                    }
+                }
+            }
+        }
+        return true
+    }
+    private func inBodyStartTagFrameset(tk: Token, tb: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
+        (tk, tb, name)
+        var stack: ArrayList<Element>
+        tb.error(this)
+        stack = tb.getStack()
+        if (stack.size == 1 || (stack.size > 2 && !stack[1].normalName().equals("body"))) {
+            // only in fragment case
+            return false // ignore
+        } else if (!tb.framesetOk()) {
+            return false // ignore frameset
+        } else {
+            let second = stack[1]
+            if (second.parent().notNone()) {
+                second.remove()
+            }
+
+            // pop up to html element
+            while (stack.size > 1) {
+                stack.remove(stack.size - 1)
+            }
+            tb.insert(startTag)
+            tb.transition(InFrameset)
+        }
+        return true
+    }
+    private func inBodyStartTagForm(tk: Token, tb: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
+        (tk, tb, name)
+        if (tb.getFormElement().notNone() && !tb.onStack("template")) {
+            tb.error(this)
+            return false
+        }
+        if (tb.inButtonScope("p")) {
+            tb.closeElement("p")
+        }
+        tb.insertForm(startTag, true, true) // won't associate to any template
+        return true
+    }
+    private func inBodyStartTagIsindex(tk: Token, tb: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
+        (tk, tb, name)
+
+        // how much do we care about the early 90s?
+        tb.error(this)
+        if (tb.getFormElement().notNone()) {
+            return false
+        }
+
+        tb.processStartTag("form")
+        if (startTag.hasAttribute("action")) {
+            let form = tb.getFormElement()
+            if (form.notNone() && startTag.hasAttribute("action")) {
+                let action = startTag.attributes().get("action")
+                form().attributes().put("action", action) // always LC, so don't need to scan up for ownerdoc
+            }
+        }
+        tb.processStartTag("hr")
+        tb.processStartTag("label")
+
+        // hope you like english.
+        let prompt = if (startTag.hasAttribute("prompt")) {
+            startTag.attributes().get("prompt")
+        } else {
+            "This is a searchable index. Enter search keywords: "
+        }
+
+        tb.process(CharacterToken().data(prompt))
+
+        // input
+        let inputAttribs = Attributes()
+        if (startTag.hasAttributes()) {
+            for (attr in startTag.attributes()) {
+                if (!inSorted(attr.getKey(), Constants.InBodyStartInputAttribs)) {
+                    inputAttribs.put(attr)
+                }
+            }
+        }
+        inputAttribs.put("name", "isindex")
+        tb.processStartTag("input", inputAttribs)
+        tb.processEndTag("label")
+        tb.processStartTag("hr")
+        tb.processEndTag("form")
+        return true
+    }
+    private func inBodyStartTagSelect(tk: Token, tb: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
+        (tk, tb, name)
+        tb.reconstructFormattingElements()
+        tb.insert(startTag)
+        tb.framesetOk(false)
+
+        // don't change states if not added to the stack
+        if (!startTag.selfClosing) {
+            let state = tb.state()
+            if (state.refEq(InTable) || state.refEq(InCaption) || state.refEq(InTableBody) || state.refEq(InRow) ||
+                state.refEq(InCell)) {
+                tb.transition(InSelectInTable)
+            } else {
+                tb.transition(InSelect)
+            }
+        }
+        return true
+    }
+    private func inBodyStartTagDddt(tk: Token, tb: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
+        (tk, tb, name)
+        var stack: ArrayList<Element>
+        var el: Element
+        tb.framesetOk(false)
+        stack = tb.getStack()
+        let bottom = stack.size - 1
+        let upper = if (bottom >= MaxStackScan) {
+            bottom - MaxStackScan
+        } else {
+            0
+        }
+        for (i in bottom..=upper : -1) {
+            el = stack[i]
+            if (inSorted(el.normalName(), Constants.DdDt)) {
+                tb.processEndTag(el.normalName())
+                break
+            }
+            if (tb.isSpecial(el) && !inSorted(el.normalName(), Constants.InBodyStartLiBreakers)) {
+                break
+            }
+        }
+        if (tb.inButtonScope("p")) {
+            tb.processEndTag("p")
+        }
+        tb.insert(startTag)
+        return true
+    }
+    private func inBodyStartTagRprt(tk: Token, tb: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
+        (tk, tb, name)
+        if (tb.inScope("ruby")) {
+            tb.generateImpliedEndTags()
+            if (!tb.currentElementIs("ruby")) {
+                tb.error(this)
+                tb.popStackToBefore("ruby") // i.e. close up to but not include name
+            }
+            tb.insert(startTag)
+        }
+        return true
+    }
+    private func inBodyStartTagOther(tk: Token, tb: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
+        if (!Tag.checkKnownTag(name)) { // no special rules for custom tags
+            tb.insert(startTag)
+        } else if (inSorted(name, Constants.InBodyStartPClosers)) {
+            if (tb.inButtonScope("p")) {
+                tb.processEndTag("p")
+            }
+            tb.insert(startTag)
+        } else if (inSorted(name, Constants.InBodyStartToHead)) {
+            return tb.process(tk, InHead)
+        } else if (inSorted(name, Constants.InBodyStartApplets)) {
+            tb.reconstructFormattingElements()
+            tb.insert(startTag)
+            tb.insertMarkerToFormattingElements()
+            tb.framesetOk(false)
+        } else if (inSorted(name, Constants.InBodyStartMedia)) {
+            tb.insertEmpty(startTag)
+        } else if (inSorted(name, Constants.InBodyStartDrop)) {
+            tb.error(this)
+            return false
+        } else {
+            tb.reconstructFormattingElements()
+            tb.insert(startTag)
+        }
+        return true
+    }
+
     private static let MaxStackScan: Int64 = 24 // used for DD / DT scan, prevents runaway
 
-    private func inBodyEndTag(t: Token, tb: HtmlTreeBuilder): Bool {
-        let endTag = t.asEndTag()
+    private func inBodyEndTag(tk: Token, tb: HtmlTreeBuilder): Bool {
+        let endTag = tk.asEndTag()
         let name = endTag.normalName()
 
         match (name) {
-            case "template" => tb.process(t, InHead)
+            case "template" => tb.process(tk, InHead)
             case "sarcasm" | "span" => // same as final fall through, but saves short circuit
-                return anyOtherEndTag(t, tb)
+                return anyOtherEndTag(tk, tb)
             case "li" =>
                 if (!tb.inListItemScope(name)) {
                     tb.error(this)
@@ -935,7 +955,7 @@ class InBody <: HtmlTreeBuilderState {
                     tb.error(this)
                     return false
                 } else {
-                    anyOtherEndTag(t, tb)
+                    anyOtherEndTag(tk, tb)
                     tb.transition(AfterBody)
                 }
             case "html" =>
@@ -943,32 +963,7 @@ class InBody <: HtmlTreeBuilderState {
                 if (notIgnored) {
                     return tb.process(endTag)
                 }
-            case "form" =>
-                if (!tb.onStack("template")) {
-                    let currentForm = tb.getFormElement()
-                    tb.setFormElement(None)
-                    if (currentForm.isNone() || !tb.inScope(name)) {
-                        tb.error(this)
-                        return false
-                    }
-                    tb.generateImpliedEndTags()
-                    if (!tb.currentElementIs(name)) {
-                        tb.error(this)
-                    }
-
-                    // remove currentForm from stack. will shift anything under up.
-                    tb.removeFromStack(currentForm())
-                } else { // template on stack
-                    if (!tb.inScope(name)) {
-                        tb.error(this)
-                        return false
-                    }
-                    tb.generateImpliedEndTags()
-                    if (!tb.currentElementIs(name)) {
-                        tb.error(this)
-                    }
-                    tb.popStackToClose(name)
-                }
+            case "form" => return inBodyEndTagForm(tk, tb, name)
             case "p" =>
                 if (!tb.inButtonScope(name)) {
                     tb.error(this)
@@ -1007,43 +1002,75 @@ class InBody <: HtmlTreeBuilderState {
                 tb.error(this)
                 tb.processStartTag("br")
                 return false
-            case _ =>
-                if (inSorted(name, Constants.InBodyEndAdoptionFormatters)) {
-                    return inBodyEndTagAdoption(t, tb)
-                } else if (inSorted(name, Constants.InBodyEndClosers)) {
-                    if (!tb.inScope(name)) {
-                        // nothing to close
-                        tb.error(this)
-                        return false
-                    } else {
-                        tb.generateImpliedEndTags()
-                        if (!tb.currentElementIs(name)) {
-                            tb.error(this)
-                        }
-                        tb.popStackToClose(name)
-                    }
-                } else if (inSorted(name, Constants.InBodyStartApplets)) {
-                    if (!tb.inScope("name")) {
-                        if (!tb.inScope(name)) {
-                            tb.error(this)
-                            return false
-                        }
-                        tb.generateImpliedEndTags()
-                        if (!tb.currentElementIs(name)) {
-                            tb.error(this)
-                        }
-                        tb.popStackToClose(name)
-                        tb.clearFormattingElementsToLastMarker()
-                    }
-                } else {
-                    return anyOtherEndTag(t, tb)
+            case _ => return inBodyEndTagOther(tk, tb, name)
+        }
+        return true
+    }
+    private func inBodyEndTagForm(tk: Token, tb: HtmlTreeBuilder, name: String): Bool {
+        (tk, tb, name)
+        if (!tb.onStack("template")) {
+            let currentForm = tb.getFormElement()
+            tb.setFormElement(None)
+            if (currentForm.isNone() || !tb.inScope(name)) {
+                tb.error(this)
+                return false
+            }
+            tb.generateImpliedEndTags()
+            if (!tb.currentElementIs(name)) {
+                tb.error(this)
+            }
+
+            // remove currentForm from stack. will shift anything under up.
+            tb.removeFromStack(currentForm())
+        } else { // template on stack
+            if (!tb.inScope(name)) {
+                tb.error(this)
+                return false
+            }
+            tb.generateImpliedEndTags()
+            if (!tb.currentElementIs(name)) {
+                tb.error(this)
+            }
+            tb.popStackToClose(name)
+        }
+        return true
+    }
+    private func inBodyEndTagOther(tk: Token, tb: HtmlTreeBuilder, name: String): Bool {
+        if (inSorted(name, Constants.InBodyEndAdoptionFormatters)) {
+            return inBodyEndTagAdoption(tk, tb)
+        } else if (inSorted(name, Constants.InBodyEndClosers)) {
+            if (!tb.inScope(name)) {
+                // nothing to close
+                tb.error(this)
+                return false
+            } else {
+                tb.generateImpliedEndTags()
+                if (!tb.currentElementIs(name)) {
+                    tb.error(this)
                 }
+                tb.popStackToClose(name)
+            }
+        } else if (inSorted(name, Constants.InBodyStartApplets)) {
+            if (!tb.inScope("name")) {
+                if (!tb.inScope(name)) {
+                    tb.error(this)
+                    return false
+                }
+                tb.generateImpliedEndTags()
+                if (!tb.currentElementIs(name)) {
+                    tb.error(this)
+                }
+                tb.popStackToClose(name)
+                tb.clearFormattingElementsToLastMarker()
+            }
+        } else {
+            return anyOtherEndTag(tk, tb)
         }
         return true
     }
 
-    func anyOtherEndTag(t: Token, tb: HtmlTreeBuilder): Bool {
-        let name: String = t.asEndTag().normalName() // case insensitive search - goal is to preserve output case, not for the parse to be case sensitive
+    func anyOtherEndTag(tk: Token, tb: HtmlTreeBuilder): Bool {
+        let name: String = tk.asEndTag().normalName() // case insensitive search - goal is to preserve output case, not for the parse to be case sensitive
         let stack: ArrayList<Element> = tb.getStack()
 
         // deviate from spec slightly to speed when super deeply nested
@@ -1073,16 +1100,17 @@ class InBody <: HtmlTreeBuilderState {
     }
 
     // Adoption Agency Algorithm.
-    private func inBodyEndTagAdoption(t: Token, tb: HtmlTreeBuilder): Bool {
-        let endTag = t.asEndTag()
+    private func inBodyEndTagAdoption(tk: Token, tb: HtmlTreeBuilder): Bool {
+        let endTag = tk.asEndTag()
         let name = endTag.normalName()
 
         let stack: ArrayList<Element> = tb.getStack()
         var el: Element
         for (i in 0..8) {
+            i
             let formatEl = tb.getActiveFormattingElement(name)
             if (formatEl.isNone()) {
-                return anyOtherEndTag(t, tb)
+                return anyOtherEndTag(tk, tb)
             } else if (!tb.onStack(formatEl())) {
                 tb.error(this)
                 tb.removeFromActiveFormattingElements(formatEl())
@@ -1121,49 +1149,9 @@ class InBody <: HtmlTreeBuilderState {
 
             var node: ?Element = furthestBlock
             var lastNode: ?Element = furthestBlock
-            for (j in 0..3) {
-                if (tb.onStack(node())) {
-                    node = tb.aboveOnStack(node())
-                }
-                if (!tb.isInActiveFormattingElements(node())) { // note no bookmark check
-                    tb.removeFromStack(node())
-                    continue
-                } else if (node == formatEl) {
-                    break
-                }
-                let replacement = Element(tb.tagFor(node().nodeName(), ParseSettings.preserveCase), tb.getBaseUri())
+            (node, lastNode, bookmark) = loop3(tb, formatEl, furthestBlock, node, lastNode, bookmark)
 
-                // case will follow the original node (so honours ParseSettings)
-                tb.replaceActiveFormattingElement(node(), replacement)
-                tb.replaceOnStack(node(), replacement)
-                node = replacement
-
-                if (lastNode == furthestBlock) {
-                    // move the aforementioned bookmark to be immediately after thenode in the list of active formatting elements.
-                    // not getting how this bookmark both straddles the element above, but is inbetween here...
-                    bookmark = tb.positionOfElement(node()) + 1
-                }
-                if (lastNode().parent().notNone()) {
-                    lastNode?.remove()
-                }
-                node?.appendChild(lastNode())
-
-                lastNode = node
-            }
-
-            if (commonAncestor.notNone()) { // safety check, but would be an error if null
-                if (inSorted(commonAncestor().normalName(), Constants.InBodyEndTableFosters)) {
-                    if (lastNode().parent().notNone()) {
-                        lastNode?.remove()
-                    }
-                    tb.insertInFosterParent(lastNode())
-                } else {
-                    if (lastNode().parent().notNone()) {
-                        lastNode?.remove()
-                    }
-                    commonAncestor?.appendChild(lastNode())
-                }
-            }
+            commonAncestorNotNone(tb, commonAncestor, lastNode)
 
             let adopter: Element = Element(formatEl().tag(), tb.getBaseUri())
             adopter.attributes().addAll(formatEl().attributes())
@@ -1178,6 +1166,62 @@ class InBody <: HtmlTreeBuilderState {
         }
         return true
     }
+    private func loop3(
+        tb: HtmlTreeBuilder,
+        formatEl: ?Element,
+        furthestBlock: ?Element,
+        nodeTmp: ?Element,
+        lastNodeTmp: ?Element,
+        bookmarkTmp: Int64
+    ): (?Element, ?Element, Int64) {
+        var (node, lastNode, bookmark) = (nodeTmp, lastNodeTmp, bookmarkTmp)
+        for (j in 0..3) {
+            j
+            if (tb.onStack(node())) {
+                node = tb.aboveOnStack(node())
+            }
+            if (!tb.isInActiveFormattingElements(node())) { // note no bookmark check
+                tb.removeFromStack(node())
+                continue
+            } else if (node == formatEl) {
+                break
+            }
+            let replacement = Element(tb.tagFor(node().nodeName(), ParseSettings.preserveCase), tb.getBaseUri())
+
+            // case will follow the original node (so honours ParseSettings)
+            tb.replaceActiveFormattingElement(node(), replacement)
+            tb.replaceOnStack(node(), replacement)
+            node = replacement
+
+            if (lastNode == furthestBlock) {
+                // move the aforementioned bookmark to be immediately after thenode in the list of active formatting elements.
+                // not getting how this bookmark both straddles the element above, but is inbetween here...
+                bookmark = tb.positionOfElement(node()) + 1
+            }
+            if (lastNode().parent().notNone()) {
+                lastNode?.remove()
+            }
+            node?.appendChild(lastNode())
+
+            lastNode = node
+        }
+        return (node, lastNode, bookmark)
+    }
+    private func commonAncestorNotNone(tb: HtmlTreeBuilder, commonAncestor: ?Element, lastNode: ?Element): Unit {
+        if (commonAncestor.notNone()) { // safety check, but would be an error if null
+            if (inSorted(commonAncestor().normalName(), Constants.InBodyEndTableFosters)) {
+                if (lastNode().parent().notNone()) {
+                    lastNode?.remove()
+                }
+                tb.insertInFosterParent(lastNode())
+            } else {
+                if (lastNode().parent().notNone()) {
+                    lastNode?.remove()
+                }
+                commonAncestor?.appendChild(lastNode())
+            }
+        }
+    }
 }
 class Text <: HtmlTreeBuilderState {
     public func toString() {
@@ -1185,17 +1229,17 @@ class Text <: HtmlTreeBuilderState {
     }
 
     // in script, style etc. normally treated as data tags
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        if (t.isCharacter()) {
-            tb.insert(t.asCharacter())
-        } else if (t.isEOF()) {
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        if (tk.isCharacter()) {
+            tb.insert(tk.asCharacter())
+        } else if (tk.isEOF()) {
             tb.error(this)
 
             // if current node is script: already started
             tb.pop()
             tb.transition(tb.originalState())
-            return tb.process(t)
-        } else if (t.isEndTag()) {
+            return tb.process(tk)
+        } else if (tk.isEndTag()) {
             // if: An end tag whose tag name is "script" -- scripting nesting level, if evaluating scripts
             tb.pop()
             tb.transition(tb.originalState())
@@ -1207,76 +1251,22 @@ class InTable <: HtmlTreeBuilderState {
     public func toString() {
         "InTable"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        if (t.isCharacter() && inSorted(tb.currentElement().normalName(), Constants.InTableFoster)) {
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        if (tk.isCharacter() && inSorted(tb.currentElement().normalName(), Constants.InTableFoster)) {
             tb.newPendingTableCharacters()
             tb.markInsertionMode()
             tb.transition(InTableText)
-            return tb.process(t)
-        } else if (t.isComment()) {
-            tb.insert(t.asComment())
+            return tb.process(tk)
+        } else if (tk.isComment()) {
+            tb.insert(tk.asComment())
             return true
-        } else if (t.isDoctype()) {
+        } else if (tk.isDoctype()) {
             tb.error(this)
             return false
-        } else if (t.isStartTag()) {
-            let startTag = t.asStartTag()
-            let name = startTag.normalName()
-            if (name.equals("caption")) {
-                tb.clearStackToTableContext()
-                tb.insertMarkerToFormattingElements()
-                tb.insert(startTag)
-                tb.transition(InCaption)
-            } else if (name.equals("colgroup")) {
-                tb.clearStackToTableContext()
-                tb.insert(startTag)
-                tb.transition(InColumnGroup)
-            } else if (name.equals("col")) {
-                tb.clearStackToTableContext()
-                tb.processStartTag("colgroup")
-                return tb.process(t)
-            } else if (inSorted(name, Constants.InTableToBody)) {
-                tb.clearStackToTableContext()
-                tb.insert(startTag)
-                tb.transition(InTableBody)
-            } else if (inSorted(name, Constants.InTableAddBody)) {
-                tb.clearStackToTableContext()
-                tb.processStartTag("tbody")
-                return tb.process(t)
-            } else if (name.equals("table")) {
-                tb.error(this)
-                if (!tb.inTableScope(name)) { // ignore it
-                    return false
-                } else {
-                    tb.popStackToClose(name)
-                    if (!tb.resetInsertionMode()) {
-                        // not per spec - but haven't transitioned out of table. so try something else
-                        tb.insert(startTag)
-                        return true
-                    }
-                    return tb.process(t)
-                }
-            } else if (inSorted(name, Constants.InTableToHead)) {
-                return tb.process(t, InHead)
-            } else if (name.equals("input")) {
-                if (!(startTag.hasAttributes() && startTag.attributes().get("type").equalsIgnoreCase("hidden"))) {
-                    return anythingElse(t, tb)
-                } else {
-                    tb.insertEmpty(startTag)
-                }
-            } else if (name.equals("form")) {
-                tb.error(this)
-                if (tb.getFormElement().notNone() || tb.onStack("template")) {
-                    return false
-                } else {
-                    tb.insertForm(startTag, false, false) // not added to stack. can associate to template
-                }
-            } else {
-                return anythingElse(t, tb)
-            }
-            return true
-        } else if (t.isEndTag()) {
-            let endTag = t.asEndTag()
+        } else if (tk.isStartTag()) {
+            return processisStartTag(tk, tb)
+        } else if (tk.isEndTag()) {
+            let endTag = tk.asEndTag()
             let name = endTag.normalName()
 
             if (name.equals("table")) {
@@ -1291,24 +1281,81 @@ class InTable <: HtmlTreeBuilderState {
                 tb.error(this)
                 return false
             } else if (name.equals("template")) {
-                tb.process(t, InHead)
+                tb.process(tk, InHead)
             } else {
-                return anythingElse(t, tb)
+                return anythingElse(tk, tb)
             }
             return true
-        } else if (t.isEOF()) {
+        } else if (tk.isEOF()) {
             if (tb.currentElementIs("html")) {
                 tb.error(this)
             }
             return true // stops parsing
         }
-        return anythingElse(t, tb)
+        return anythingElse(tk, tb)
+    }
+    private func processisStartTag(tk: Token, tb: HtmlTreeBuilder): Bool {
+        let startTag = tk.asStartTag()
+        let name = startTag.normalName()
+        if (name.equals("caption")) {
+            tb.clearStackToTableContext()
+            tb.insertMarkerToFormattingElements()
+            tb.insert(startTag)
+            tb.transition(InCaption)
+        } else if (name.equals("colgroup")) {
+            tb.clearStackToTableContext()
+            tb.insert(startTag)
+            tb.transition(InColumnGroup)
+        } else if (name.equals("col")) {
+            tb.clearStackToTableContext()
+            tb.processStartTag("colgroup")
+            return tb.process(tk)
+        } else if (inSorted(name, Constants.InTableToBody)) {
+            tb.clearStackToTableContext()
+            tb.insert(startTag)
+            tb.transition(InTableBody)
+        } else if (inSorted(name, Constants.InTableAddBody)) {
+            tb.clearStackToTableContext()
+            tb.processStartTag("tbody")
+            return tb.process(tk)
+        } else if (name.equals("table")) {
+            tb.error(this)
+            if (!tb.inTableScope(name)) { // ignore it
+                return false
+            } else {
+                tb.popStackToClose(name)
+                if (!tb.resetInsertionMode()) {
+                    // not per spec - but haven't transitioned out of table. so try something else
+                    tb.insert(startTag)
+                    return true
+                }
+                return tb.process(tk)
+            }
+        } else if (inSorted(name, Constants.InTableToHead)) {
+            return tb.process(tk, InHead)
+        } else if (name.equals("input")) {
+            if (!(startTag.hasAttributes() && startTag.attributes().get("type").equalsIgnoreCase("hidden"))) {
+                return anythingElse(tk, tb)
+            } else {
+                tb.insertEmpty(startTag)
+            }
+        } else if (name.equals("form")) {
+            tb.error(this)
+            if (tb.getFormElement().notNone() || tb.onStack("template")) {
+                return false
+            } else {
+                tb.insertForm(startTag, false, false) // not added to stack. can associate to template
+            }
+        } else {
+            return anythingElse(tk, tb)
+        }
+        return true
     }
 
-    func anythingElse(t: Token, tb: HtmlTreeBuilder): Bool {
+    func anythingElse(tk: Token, tb: HtmlTreeBuilder): Bool {
         tb.error(this)
         tb.setFosterInserts(true)
-        tb.process(t, InBody)
+        tb.process(tk, InBody)
         tb.setFosterInserts(false)
         return true
     }
@@ -1317,9 +1364,9 @@ class InTableText <: HtmlTreeBuilderState {
     public func toString() {
         "InTableText"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        if (t.typ == TokenType.Character) {
-            let c = t.asCharacter()
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        if (tk.typ == TokenType.Character) {
+            let c = tk.asCharacter()
             if (c.getData().equals(nullString)) {
                 tb.error(this)
                 return false
@@ -1346,7 +1393,7 @@ class InTableText <: HtmlTreeBuilderState {
                 tb.newPendingTableCharacters()
             }
             tb.transition(tb.originalState())
-            return tb.process(t)
+            return tb.process(tk)
         }
         return true
     }
@@ -1355,9 +1402,9 @@ class InCaption <: HtmlTreeBuilderState {
     public func toString() {
         "InCaption"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        if (t.isEndTag() && t.asEndTag().normalName().equals("caption")) {
-            let endTag = t.asEndTag()
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        if (tk.isEndTag() && tk.asEndTag().normalName().equals("caption")) {
+            let endTag = tk.asEndTag()
             let name = endTag.normalName()
             if (!tb.inTableScope(name)) {
                 tb.error(this)
@@ -1371,18 +1418,18 @@ class InCaption <: HtmlTreeBuilderState {
                 tb.clearFormattingElementsToLastMarker()
                 tb.transition(InTable)
             }
-        } else if ((t.isStartTag() && inSorted(t.asStartTag().normalName(), Constants.InCellCol) || t.isEndTag() &&
-            t.asEndTag().normalName().equals("table"))) {
+        } else if ((tk.isStartTag() && inSorted(tk.asStartTag().normalName(), Constants.InCellCol) || tk.isEndTag() &&
+            tk.asEndTag().normalName().equals("table"))) {
             tb.error(this)
             let processed: Bool = tb.processEndTag("caption")
             if (processed) {
-                return tb.process(t)
+                return tb.process(tk)
             }
-        } else if (t.isEndTag() && inSorted(t.asEndTag().normalName(), Constants.InCaptionIgnore)) {
+        } else if (tk.isEndTag() && inSorted(tk.asEndTag().normalName(), Constants.InCaptionIgnore)) {
             tb.error(this)
             return false
         } else {
-            return tb.process(t, InBody)
+            return tb.process(tk, InBody)
         }
         return true
     }
@@ -1391,24 +1438,24 @@ class InColumnGroup <: HtmlTreeBuilderState {
     public func toString() {
         "InColumnGroup"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        if (isWhitespace(t)) {
-            tb.insert(t.asCharacter())
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        if (isWhitespace(tk)) {
+            tb.insert(tk.asCharacter())
             return true
         }
-        match (t.typ) {
-            case Some(Comment) => tb.insert(t.asComment())
+        match (tk.typ) {
+            case Some(Comment) => tb.insert(tk.asComment())
             case Some(Doctype) => tb.error(this)
             case Some(StartTag) =>
-                let startTag = t.asStartTag()
+                let startTag = tk.asStartTag()
                 match (startTag.normalName()) {
-                    case "html" => return tb.process(t, InBody)
+                    case "html" => return tb.process(tk, InBody)
                     case "col" => tb.insertEmpty(startTag)
-                    case "template" => tb.process(t, InHead)
-                    case _ => return anythingElse(t, tb)
+                    case "template" => tb.process(tk, InHead)
+                    case _ => return anythingElse(tk, tb)
                 }
             case Some(EndTag) =>
-                let endTag = t.asEndTag()
+                let endTag = tk.asEndTag()
                 let name = endTag.normalName()
                 match (name) {
                     case "colgroup" =>
@@ -1419,28 +1466,28 @@ class InColumnGroup <: HtmlTreeBuilderState {
                             tb.pop()
                             tb.transition(InTable)
                         }
-                    case "template" => tb.process(t, InHead)
-                    case _ => return anythingElse(t, tb)
+                    case "template" => tb.process(tk, InHead)
+                    case _ => return anythingElse(tk, tb)
                 }
             case Some(EOF) =>
                 if (tb.currentElementIs("html")) {
                     return true // stop parsing; frag case
                 } else {
-                    return anythingElse(t, tb)
+                    return anythingElse(tk, tb)
                 }
-            case _ => return anythingElse(t, tb)
+            case _ => return anythingElse(tk, tb)
         }
         return true
     }
 
-    private func anythingElse(t: Token, tb: HtmlTreeBuilder): Bool {
+    private func anythingElse(tk: Token, tb: HtmlTreeBuilder): Bool {
         if (!tb.currentElementIs("colgroup")) {
             tb.error(this)
             return false
         }
         tb.pop()
         tb.transition(InTable)
-        tb.process(t)
+        tb.process(tk)
         return true
     }
 }
@@ -1448,10 +1495,10 @@ class InTableBody <: HtmlTreeBuilderState {
     public func toString() {
         "InTableBody"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        match (t.typ) {
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        match (tk.typ) {
             case Some(StartTag) =>
-                let startTag = t.asStartTag()
+                let startTag = tk.asStartTag()
                 let name = startTag.normalName()
                 if (name.equals("tr")) {
                     tb.clearStackToTableBodyContext()
@@ -1462,12 +1509,12 @@ class InTableBody <: HtmlTreeBuilderState {
                     tb.processStartTag("tr")
                     return tb.process(startTag)
                 } else if (inSorted(name, Constants.InTableBodyExit)) {
-                    return exitTableBody(t, tb)
+                    return exitTableBody(tk, tb)
                 } else {
-                    return anythingElse(t, tb)
+                    return anythingElse(tk, tb)
                 }
             case Some(EndTag) =>
-                let endTag = t.asEndTag()
+                let endTag = tk.asEndTag()
                 let name = endTag.normalName()
                 if (inSorted(name, Constants.InTableEndIgnore)) {
                     if (!tb.inTableScope(name)) {
@@ -1479,19 +1526,19 @@ class InTableBody <: HtmlTreeBuilderState {
                         tb.transition(InTable)
                     }
                 } else if (name.equals("table")) {
-                    return exitTableBody(t, tb)
+                    return exitTableBody(tk, tb)
                 } else if (inSorted(name, Constants.InTableBodyEndIgnore)) {
                     tb.error(this)
                     return false
                 } else {
-                    return anythingElse(t, tb)
+                    return anythingElse(tk, tb)
                 }
-            case _ => return anythingElse(t, tb)
+            case _ => return anythingElse(tk, tb)
         }
         return true
     }
 
-    private func exitTableBody(t: Token, tb: HtmlTreeBuilder): Bool {
+    private func exitTableBody(tk: Token, tb: HtmlTreeBuilder): Bool {
         if (!(tb.inTableScope("tbody") || tb.inTableScope("thead") || tb.inScope("tfoot"))) {
             // frag case
             tb.error(this)
@@ -1499,20 +1546,20 @@ class InTableBody <: HtmlTreeBuilderState {
         }
         tb.clearStackToTableBodyContext()
         tb.processEndTag(tb.currentElement().normalName()) // tbody, tfoot, thead
-        return tb.process(t)
+        return tb.process(tk)
     }
 
-    private func anythingElse(t: Token, tb: HtmlTreeBuilder): Bool {
-        return tb.process(t, InTable)
+    private func anythingElse(tk: Token, tb: HtmlTreeBuilder): Bool {
+        return tb.process(tk, InTable)
     }
 }
 class InRow <: HtmlTreeBuilderState {
     public func toString() {
         "InRow"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        if (t.isStartTag()) {
-            let startTag = t.asStartTag()
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        if (tk.isStartTag()) {
+            let startTag = tk.asStartTag()
             let name = startTag.normalName()
 
             if (inSorted(name, Constants.InCellNames)) {
@@ -1521,12 +1568,12 @@ class InRow <: HtmlTreeBuilderState {
                 tb.transition(InCell)
                 tb.insertMarkerToFormattingElements()
             } else if (inSorted(name, Constants.InRowMissing)) {
-                return handleMissingTr(t, tb)
+                return handleMissingTr(tk, tb)
             } else {
-                return anythingElse(t, tb)
+                return anythingElse(tk, tb)
             }
-        } else if (t.isEndTag()) {
-            let endTag = t.asEndTag()
+        } else if (tk.isEndTag()) {
+            let endTag = tk.asEndTag()
             let name = endTag.normalName()
 
             if (name.equals("tr")) {
@@ -1538,7 +1585,7 @@ class InRow <: HtmlTreeBuilderState {
                 tb.pop() // tr
                 tb.transition(InTableBody)
             } else if (name.equals("table")) {
-                return handleMissingTr(t, tb)
+                return handleMissingTr(tk, tb)
             } else if (inSorted(name, Constants.InTableToBody)) {
                 if (!tb.inTableScope(name) || !tb.inTableScope("tr")) {
                     tb.error(this)
@@ -1551,22 +1598,22 @@ class InRow <: HtmlTreeBuilderState {
                 tb.error(this)
                 return false
             } else {
-                return anythingElse(t, tb)
+                return anythingElse(tk, tb)
             }
         } else {
-            return anythingElse(t, tb)
+            return anythingElse(tk, tb)
         }
         return true
     }
 
-    private func anythingElse(t: Token, tb: HtmlTreeBuilder): Bool {
-        return tb.process(t, InTable)
+    private func anythingElse(tk: Token, tb: HtmlTreeBuilder): Bool {
+        return tb.process(tk, InTable)
     }
 
-    private func handleMissingTr(t: Token, tb: TreeBuilder): Bool {
+    private func handleMissingTr(tk: Token, tb: TreeBuilder): Bool {
         let processed: Bool = tb.processEndTag("tr")
         if (processed) {
-            return tb.process(t)
+            return tb.process(tk)
         } else {
             return false
         }
@@ -1576,9 +1623,9 @@ class InCell <: HtmlTreeBuilderState {
     public func toString() {
         "InCell"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        if (t.isEndTag()) {
-            let endTag = t.asEndTag()
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        if (tk.isEndTag()) {
+            let endTag = tk.asEndTag()
             let name = endTag.normalName()
 
             if (inSorted(name, Constants.InCellNames)) {
@@ -1603,25 +1650,25 @@ class InCell <: HtmlTreeBuilderState {
                     return false
                 }
                 closeCell(tb)
-                return tb.process(t)
+                return tb.process(tk)
             } else {
-                return anythingElse(t, tb)
+                return anythingElse(tk, tb)
             }
-        } else if (t.isStartTag() && inSorted(t.asStartTag().normalName(), Constants.InCellCol)) {
+        } else if (tk.isStartTag() && inSorted(tk.asStartTag().normalName(), Constants.InCellCol)) {
             if (!(tb.inTableScope("td") || tb.inTableScope("th"))) {
                 tb.error(this)
                 return false
             }
             closeCell(tb)
-            return tb.process(t)
+            return tb.process(tk)
         } else {
-            return anythingElse(t, tb)
+            return anythingElse(tk, tb)
         }
         return true
     }
 
-    private func anythingElse(t: Token, tb: HtmlTreeBuilder): Bool {
-        return tb.process(t, InBody)
+    private func anythingElse(tk: Token, tb: HtmlTreeBuilder): Bool {
+        return tb.process(tk, InBody)
     }
 
     private func closeCell(tb: HtmlTreeBuilder): Unit {
@@ -1636,94 +1683,101 @@ class InSelect <: HtmlTreeBuilderState {
     public func toString() {
         "InSelect"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        match (t.typ) {
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        match (tk.typ) {
             case Some(Character) =>
-                let c = t.asCharacter()
+                let c = tk.asCharacter()
                 if (c.getData().equals(nullString)) {
                     tb.error(this)
                     return false
                 } else {
                     tb.insert(c)
                 }
-            case Some(Comment) => tb.insert(t.asComment())
+            case Some(Comment) => tb.insert(tk.asComment())
             case Some(Doctype) =>
                 tb.error(this)
                 return false
-            case Some(StartTag) =>
-                let start = t.asStartTag()
-                let name = start.normalName()
-                if (name.equals("html")) {
-                    return tb.process(start, InBody)
-                } else if (name.equals("option")) {
-                    if (tb.currentElementIs("option")) {
-                        tb.processEndTag("option")
-                    }
-                    tb.insert(start)
-                } else if (name.equals("optgroup")) {
-                    if (tb.currentElementIs("option")) {
-                        tb.processEndTag("option") // pop option and flow to pop optgroup
-                    }
-                    if (tb.currentElementIs("optgroup")) {
-                        tb.processEndTag("optgroup")
-                    }
-                    tb.insert(start)
-                } else if (name.equals("select")) {
-                    tb.error(this)
-                    return tb.processEndTag("select")
-                } else if (inSorted(name, Constants.InSelectEnd)) {
-                    tb.error(this)
-                    if (!tb.inSelectScope("select")) {
-                        return false // frag
-                    }
-                    tb.processEndTag("select")
-                    return tb.process(start)
-                } else if (name.equals("script") || name.equals("template")) {
-                    return tb.process(t, InHead)
-                } else {
-                    return anythingElse(t, tb)
-                }
-            case Some(EndTag) =>
-                let end = t.asEndTag()
-                let name = end.normalName()
-                match (name) {
-                    case "optgroup" =>
-                        if (tb.currentElementIs("option") && tb.aboveOnStack(tb.currentElement()).notNone() &&
-                            tb.aboveOnStack(tb.currentElement())().normalName().equals("optgroup")) {
-                            tb.processEndTag("option")
-                        }
-                        if (tb.currentElementIs("optgroup")) {
-                            tb.pop()
-                        } else {
-                            tb.error(this)
-                        }
-                    case "option" =>
-                        if (tb.currentElementIs("option")) {
-                            tb.pop()
-                        } else {
-                            tb.error(this)
-                        }
-                    case "select" =>
-                        if (!tb.inSelectScope(name)) {
-                            tb.error(this)
-                            return false
-                        } else {
-                            tb.popStackToClose(name)
-                            tb.resetInsertionMode()
-                        }
-                    case "template" => return tb.process(t, InHead)
-                    case _ => return anythingElse(t, tb)
-                }
+            case Some(StartTag) => return processStartTag(tk, tb)
+            case Some(EndTag) => return processEndTag(tk, tb)
             case Some(EOF) =>
                 if (!tb.currentElementIs("html")) {
                     tb.error(this)
                 }
-            case _ => return anythingElse(t, tb)
+            case _ => return anythingElse(tk, tb)
+        }
+        return true
+    }
+    private func processStartTag(tk: Token, tb: HtmlTreeBuilder): Bool {
+        let start = tk.asStartTag()
+        let name = start.normalName()
+        if (name.equals("html")) {
+            return tb.process(start, InBody)
+        } else if (name.equals("option")) {
+            if (tb.currentElementIs("option")) {
+                tb.processEndTag("option")
+            }
+            tb.insert(start)
+        } else if (name.equals("optgroup")) {
+            if (tb.currentElementIs("option")) {
+                tb.processEndTag("option") // pop option and flow to pop optgroup
+            }
+            if (tb.currentElementIs("optgroup")) {
+                tb.processEndTag("optgroup")
+            }
+            tb.insert(start)
+        } else if (name.equals("select")) {
+            tb.error(this)
+            return tb.processEndTag("select")
+        } else if (inSorted(name, Constants.InSelectEnd)) {
+            tb.error(this)
+            if (!tb.inSelectScope("select")) {
+                return false // frag
+            }
+            tb.processEndTag("select")
+            return tb.process(start)
+        } else if (name.equals("script") || name.equals("template")) {
+            return tb.process(tk, InHead)
+        } else {
+            return anythingElse(tk, tb)
+        }
+        return true
+    }
+    private func processEndTag(tk: Token, tb: HtmlTreeBuilder): Bool {
+        let end = tk.asEndTag()
+        let name = end.normalName()
+        match (name) {
+            case "optgroup" =>
+                if (tb.currentElementIs("option") && tb.aboveOnStack(tb.currentElement()).notNone() &&
+                    tb.aboveOnStack(tb.currentElement())().normalName().equals("optgroup")) {
+                    tb.processEndTag("option")
+                }
+                if (tb.currentElementIs("optgroup")) {
+                    tb.pop()
+                } else {
+                    tb.error(this)
+                }
+            case "option" =>
+                if (tb.currentElementIs("option")) {
+                    tb.pop()
+                } else {
+                    tb.error(this)
+                }
+            case "select" =>
+                if (!tb.inSelectScope(name)) {
+                    tb.error(this)
+                    return false
+                } else {
+                    tb.popStackToClose(name)
+                    tb.resetInsertionMode()
+                }
+            case "template" => return tb.process(tk, InHead)
+            case _ => return anythingElse(tk, tb)
         }
         return true
     }
 
-    private func anythingElse(t: Token, tb: HtmlTreeBuilder): Bool {
+    private func anythingElse(tk: Token, tb: HtmlTreeBuilder): Bool {
+        (tk, tb)
         tb.error(this)
         return false
     }
@@ -1732,23 +1786,23 @@ class InSelectInTable <: HtmlTreeBuilderState {
     public func toString() {
         "InSelectInTable"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        if (t.isStartTag() && inSorted(t.asStartTag().normalName(), Constants.InSelectTableEnd)) {
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        if (tk.isStartTag() && inSorted(tk.asStartTag().normalName(), Constants.InSelectTableEnd)) {
             tb.error(this)
             tb.popStackToClose("select")
             tb.resetInsertionMode()
-            return tb.process(t)
-        } else if (t.isEndTag() && inSorted(t.asEndTag().normalName(), Constants.InSelectTableEnd)) {
+            return tb.process(tk)
+        } else if (tk.isEndTag() && inSorted(tk.asEndTag().normalName(), Constants.InSelectTableEnd)) {
             tb.error(this)
-            if (tb.inTableScope(t.asEndTag().normalName())) {
+            if (tb.inTableScope(tk.asEndTag().normalName())) {
                 tb.popStackToClose("select")
                 tb.resetInsertionMode()
-                return (tb.process(t))
+                return (tb.process(tk))
             } else {
                 return false
             }
         } else {
-            return tb.process(t, InSelect)
+            return tb.process(tk, InSelect)
         }
     }
 }
@@ -1756,44 +1810,44 @@ class InTemplate <: HtmlTreeBuilderState {
     public func toString() {
         "InTemplate"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
         var name: String
-        match (t.typ) {
-            case Some(Character) | Some(Comment) | Some(Doctype) => tb.process(t, InBody)
+        match (tk.typ) {
+            case Some(Character) | Some(Comment) | Some(Doctype) => tb.process(tk, InBody)
             case Some(StartTag) =>
-                name = t.asStartTag().normalName()
+                name = tk.asStartTag().normalName()
                 if (inSorted(name, Constants.InTemplateToHead)) {
-                    tb.process(t, InHead)
+                    tb.process(tk, InHead)
                 } else if (inSorted(name, Constants.InTemplateToTable)) {
                     tb.popTemplateMode()
                     tb.pushTemplateMode(InTable)
                     tb.transition(InTable)
-                    return tb.process(t)
+                    return tb.process(tk)
                 } else if (name.equals("col")) {
                     tb.popTemplateMode()
                     tb.pushTemplateMode(InColumnGroup)
                     tb.transition(InColumnGroup)
-                    return tb.process(t)
+                    return tb.process(tk)
                 } else if (name.equals("tr")) {
                     tb.popTemplateMode()
                     tb.pushTemplateMode(InTableBody)
                     tb.transition(InTableBody)
-                    return tb.process(t)
+                    return tb.process(tk)
                 } else if (name.equals("td") || name.equals("th")) {
                     tb.popTemplateMode()
                     tb.pushTemplateMode(InRow)
                     tb.transition(InRow)
-                    return tb.process(t)
+                    return tb.process(tk)
                 } else {
                     tb.popTemplateMode()
                     tb.pushTemplateMode(InBody)
                     tb.transition(InBody)
-                    return tb.process(t)
+                    return tb.process(tk)
                 }
             case Some(EndTag) =>
-                name = t.asEndTag().normalName()
+                name = tk.asEndTag().normalName()
                 if (name.equals("template")) {
-                    tb.process(t, InHead)
+                    tb.process(tk, InHead)
                 } else {
                     tb.error(this)
                     return false
@@ -1811,7 +1865,7 @@ class InTemplate <: HtmlTreeBuilderState {
                 // spec deviation - if we did not break out of Template, stop processing, and don't worry about cleaning up ultra-deep template stacks
                 // limited depth because this can recurse and will blow stack if too deep
                 if (tb.state().refEq(InTemplate) && tb.templateModeSize() < 12) {
-                    return tb.process(t)
+                    return tb.process(tk)
                 } else {
                     return true
                 }
@@ -1824,17 +1878,17 @@ class AfterBody <: HtmlTreeBuilderState {
     public func toString() {
         "AfterBody"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        if (isWhitespace(t)) {
-            tb.insert(t.asCharacter()) // out of spec - include whitespace. spec would move into body
-        } else if (t.isComment()) {
-            tb.insert(t.asComment()) // into html node
-        } else if (t.isDoctype()) {
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        if (isWhitespace(tk)) {
+            tb.insert(tk.asCharacter()) // out of spec - include whitespace. spec would move into body
+        } else if (tk.isComment()) {
+            tb.insert(tk.asComment()) // into html node
+        } else if (tk.isDoctype()) {
             tb.error(this)
             return false
-        } else if (t.isStartTag() && t.asStartTag().normalName().equals("html")) {
-            return tb.process(t, InBody)
-        } else if (t.isEndTag() && t.asEndTag().normalName().equals("html")) {
+        } else if (tk.isStartTag() && tk.asStartTag().normalName().equals("html")) {
+            return tb.process(tk, InBody)
+        } else if (tk.isEndTag() && tk.asEndTag().normalName().equals("html")) {
             if (tb.isFragmentParsing()) {
                 tb.error(this)
                 return false
@@ -1844,13 +1898,13 @@ class AfterBody <: HtmlTreeBuilderState {
                 }
                 tb.transition(AfterAfterBody)
             }
-        } else if (t.isEOF()) {
+        } else if (tk.isEOF()) {
             // chillax! we're done
         }
         else {
             tb.error(this)
             tb.resetBody()
-            return tb.process(t)
+            return tb.process(tk)
         }
         return true
     }
@@ -1859,16 +1913,16 @@ class InFrameset <: HtmlTreeBuilderState {
     public func toString() {
         "InFrameset"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        if (isWhitespace(t)) {
-            tb.insert(t.asCharacter())
-        } else if (t.isComment()) {
-            tb.insert(t.asComment())
-        } else if (t.isDoctype()) {
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        if (isWhitespace(tk)) {
+            tb.insert(tk.asCharacter())
+        } else if (tk.isComment()) {
+            tb.insert(tk.asComment())
+        } else if (tk.isDoctype()) {
             tb.error(this)
             return false
-        } else if (t.isStartTag()) {
-            let start = t.asStartTag()
+        } else if (tk.isStartTag()) {
+            let start = tk.asStartTag()
             match (start.normalName()) {
                 case "html" => return tb.process(start, InBody)
                 case "frameset" => tb.insert(start)
@@ -1878,7 +1932,7 @@ class InFrameset <: HtmlTreeBuilderState {
                     tb.error(this)
                     return false
             }
-        } else if (t.isEndTag() && t.asEndTag().normalName().equals("frameset")) {
+        } else if (tk.isEndTag() && tk.asEndTag().normalName().equals("frameset")) {
             if (tb.currentElementIs("html")) { // frag
                 tb.error(this)
                 return false
@@ -1888,7 +1942,7 @@ class InFrameset <: HtmlTreeBuilderState {
                     tb.transition(AfterFrameset)
                 }
             }
-        } else if (t.isEOF()) {
+        } else if (tk.isEOF()) {
             if (!tb.currentElementIs("html")) {
                 tb.error(this)
                 return true
@@ -1904,21 +1958,21 @@ class AfterFrameset <: HtmlTreeBuilderState {
     public func toString() {
         "AfterFrameset"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        if (isWhitespace(t)) {
-            tb.insert(t.asCharacter())
-        } else if (t.isComment()) {
-            tb.insert(t.asComment())
-        } else if (t.isDoctype()) {
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        if (isWhitespace(tk)) {
+            tb.insert(tk.asCharacter())
+        } else if (tk.isComment()) {
+            tb.insert(tk.asComment())
+        } else if (tk.isDoctype()) {
             tb.error(this)
             return false
-        } else if (t.isStartTag() && t.asStartTag().normalName().equals("html")) {
-            return tb.process(t, InBody)
-        } else if (t.isEndTag() && t.asEndTag().normalName().equals("html")) {
+        } else if (tk.isStartTag() && tk.asStartTag().normalName().equals("html")) {
+            return tb.process(tk, InBody)
+        } else if (tk.isEndTag() && tk.asEndTag().normalName().equals("html")) {
             tb.transition(AfterAfterFrameset)
-        } else if (t.isStartTag() && t.asStartTag().normalName().equals("noframes")) {
-            return tb.process(t, InHead)
-        } else if (t.isEOF()) {
+        } else if (tk.isStartTag() && tk.asStartTag().normalName().equals("noframes")) {
+            return tb.process(tk, InHead)
+        } else if (tk.isEOF()) {
             // cool your heels, we're complete
         }
         else {
@@ -1932,20 +1986,20 @@ class AfterAfterBody <: HtmlTreeBuilderState {
     public func toString() {
         "AfterAfterBody"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        if (t.isComment()) {
-            tb.insert(t.asComment())
-        } else if (t.isDoctype() || (t.isStartTag() && t.asStartTag().normalName().equals("html"))) {
-            return tb.process(t, InBody)
-        } else if (isWhitespace(t)) {
-            tb.insert(t.asCharacter())
-        } else if (t.isEOF()) {
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        if (tk.isComment()) {
+            tb.insert(tk.asComment())
+        } else if (tk.isDoctype() || (tk.isStartTag() && tk.asStartTag().normalName().equals("html"))) {
+            return tb.process(tk, InBody)
+        } else if (isWhitespace(tk)) {
+            tb.insert(tk.asCharacter())
+        } else if (tk.isEOF()) {
             // nice work chuck
         }
         else {
             tb.error(this)
             tb.resetBody()
-            return tb.process(t)
+            return tb.process(tk)
         }
         return true
     }
@@ -1954,16 +2008,16 @@ class AfterAfterFrameset <: HtmlTreeBuilderState {
     public func toString() {
         "AfterAfterFrameset"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
-        if (t.isComment()) {
-            tb.insert(t.asComment())
-        } else if (t.isDoctype() || isWhitespace(t) || (t.isStartTag() && t.asStartTag().normalName().equals("html"))) {
-            return tb.process(t, InBody)
-        } else if (t.isEOF()) {
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        if (tk.isComment()) {
+            tb.insert(tk.asComment())
+        } else if (tk.isDoctype() || isWhitespace(tk) || (tk.isStartTag() && tk.asStartTag().normalName().equals("html"))) {
+            return tb.process(tk, InBody)
+        } else if (tk.isEOF()) {
             // nice work chuck
         }
-        else if (t.isStartTag() && t.asStartTag().normalName().equals("noframes")) {
-            return tb.process(t, InHead)
+        else if (tk.isStartTag() && tk.asStartTag().normalName().equals("noframes")) {
+            return tb.process(tk, InHead)
         } else {
             tb.error(this)
             return false
@@ -1975,7 +2029,8 @@ class ForeignContent <: HtmlTreeBuilderState {
     public func toString() {
         "ForeignContent"
     }
-    protected func process(t: Token, tb: HtmlTreeBuilder): Bool {
+    protected func process(tk: Token, tb: HtmlTreeBuilder): Bool {
+        (tk, tb)
         return true
     }
 }

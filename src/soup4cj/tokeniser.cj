@@ -169,14 +169,11 @@ class Tokeniser {
 
     func transition(newState: TokeniserState): Unit {
         // track markup / data position on state transitions
-        match (newState) {
-            case v: TagOpen => markupStartPos = reader.pos()
-            case v: Data =>
-                if (CharStartPos == Unset) {
-                    // don't reset when we are jumping between e.g data -> Char ref -> data
-                    CharStartPos = reader.pos()
-                }
-            case _ => ()
+        if (newState is TagOpen) {
+            markupStartPos = reader.pos()
+        } else if (newState is Data && CharStartPos == Unset) {
+            // don't reset when we are jumping between e.g data -> Char ref -> data
+            CharStartPos = reader.pos()
         }
 
         this.state = newState
@@ -204,80 +201,89 @@ class Tokeniser {
         let codeRef: Array<Char> = codepointHolder
         reader.mark()
         if (reader.matchConsume("#")) { // numbered
-            let isHexMode: Bool = reader.matchConsumeIgnoreCase("X")
-            let numRef: String = if (isHexMode) {
-                reader.consumeHexSequence()
-            } else {
-                reader.consumeDigitSequence()
-            }
-            if (numRef.size == 0) { // didn't match anything
-                CharacterReferenceError("numeric reference with no numerals")
-                reader.rewindToMark()
-                return None
-            }
-
-            reader.unmark()
-            if (!reader.matchConsume(";")) {
-                CharacterReferenceError("missing semicolon on [&#${numRef}]") // missing semi
-            }
-            var charval: Int64 = -1
-            try {
-                charval = if (isHexMode) {
-                    Int64.parse("0x${numRef}")
-                } else {
-                    Int64.parse(numRef)
-                }
-            } catch (ignored: IllegalArgumentException) {} // skip
-            if (charval == -1 || (charval >= 0xD800 && charval <= 0xDFFF) || charval > 0x10FFFF) {
-                CharacterReferenceError("character [${charval}] outside of valid range")
-                codeRef[0] = replacementChar
-            } else {
-                // fix illegal unicode Characters to match browser behavior
-                if (charval >= win1252ExtensionsStart && charval < win1252ExtensionsStart + win1252Extensions.size) {
-                    CharacterReferenceError("Character [${charval}] is not a valid unicode code point")
-                    charval = win1252Extensions[charval - win1252ExtensionsStart]
-                }
-
-                let c = Char.parse("'\\u{${charval.format("x")}}'")
-                codeRef[0] = c
-            }
-            return codeRef
+            return consumeCharacterReferenceMatchSharp(codeRef)
         } else { // named
-            // get as many letters as possible, and look for matching entities.
-            let nameRef: String = reader.consumeLetterThenDigitSequence()
-            let looksLegit: Bool = reader.matches(';')
+            return consumeCharacterReferenceElse(codeRef, inAttribute)
+        }
+    }
+    private func consumeCharacterReferenceMatchSharp(codeRef: Array<Char>): ?Array<Char> {
+        let isHexMode: Bool = reader.matchConsumeIgnoreCase("X")
+        let numRef: String = if (isHexMode) {
+            reader.consumeHexSequence()
+        } else {
+            reader.consumeDigitSequence()
+        }
+        if (numRef.size == 0) { // didn't match anything
+            characterReferenceError("numeric reference with no numerals")
+            reader.rewindToMark()
+            return None
+        }
 
-            // found if a base named entity without a , or an extended entity with the .
-            let found: Bool = (Entities.isBaseNamedEntity(nameRef) || (Entities.isNamedEntity(nameRef) && looksLegit))
-
-            if (!found) {
-                reader.rewindToMark()
-                if (looksLegit) {
-                    // named with semicolon
-                    CharacterReferenceError("invalid named reference [${nameRef}]")
+        reader.unmark()
+        if (!reader.matchConsume(";")) {
+            characterReferenceError("missing semicolon on [&#${numRef}]") // missing semi
+        }
+        var charval: Int64 = try {
+            Int64.parse(
+                if (isHexMode) {
+                    "0x${numRef}"
+                } else {
+                    numRef
                 }
-                return None
-            }
-            if (inAttribute && (reader.matchesLetter() || reader.matchesDigit() || reader.matchesAny('=', '-', '_'))) {
-                // don't want that to match
-                reader.rewindToMark()
-                return None
+            )
+        } catch (ignored: IllegalArgumentException) {
+            -1
+        }
+        if (charval == -1 || (charval >= 0xD800 && charval <= 0xDFFF) || charval > 0x10FFFF) {
+            characterReferenceError("character [${charval}] outside of valid range")
+            codeRef[0] = replacementChar
+        } else {
+            // fix illegal unicode Characters to match browser behavior
+            if (charval >= win1252ExtensionsStart && charval < win1252ExtensionsStart + win1252Extensions.size) {
+                characterReferenceError("Character [${charval}] is not a valid unicode code point")
+                charval = win1252Extensions[charval - win1252ExtensionsStart]
             }
 
-            reader.unmark()
-            if (!reader.matchConsume(";")) {
-                CharacterReferenceError("missing semicolon on [&${nameRef}]") // missing semi
+            let c = Char.parse("'\\u{${charval.format("x")}}'")
+            codeRef[0] = c
+        }
+        return codeRef
+    }
+    private func consumeCharacterReferenceElse(codeRef: Array<Char>, inAttribute: Bool): ?Array<Char> {
+        // get as many letters as possible, and look for matching entities.
+        let nameRef: String = reader.consumeLetterThenDigitSequence()
+        let looksLegit: Bool = reader.matches(';')
+
+        // found if a base named entity without a , or an extended entity with the .
+        let found: Bool = Entities.isBaseNamedEntity(nameRef) || (Entities.isNamedEntity(nameRef) && looksLegit)
+
+        if (!found) {
+            reader.rewindToMark()
+            if (looksLegit) {
+                // named with semicolon
+                characterReferenceError("invalid named reference [${nameRef}]")
             }
-            let numberChars: Int64 = Entities.codepointsForName(nameRef, multipointHolder)
-            if (numberChars == 1) {
-                codeRef[0] = multipointHolder[0]
-                return codeRef
-            } else if (numberChars == 2) {
-                return multipointHolder
-            } else {
-                Validate.fail("Unexpected Characters returned for ${nameRef}")
-                return multipointHolder
-            }
+            return None
+        }
+        if (inAttribute && (reader.matchesLetter() || reader.matchesDigit() || reader.matchesAny('=', '-', '_'))) {
+            // don't want that to match
+            reader.rewindToMark()
+            return None
+        }
+
+        reader.unmark()
+        if (!reader.matchConsume(";")) {
+            characterReferenceError("missing semicolon on [&${nameRef}]") // missing semi
+        }
+        let numChars: Int64 = Entities.codepointsForName(nameRef, multipointHolder)
+        if (numChars == 1) {
+            codeRef[0] = multipointHolder[0]
+            return codeRef
+        } else if (numChars == 2) {
+            return multipointHolder
+        } else {
+            Validate.fail("Unexpected Characters returned for ${nameRef}")
+            return multipointHolder
         }
     }
 
@@ -350,7 +356,7 @@ class Tokeniser {
         }
     }
 
-    private func CharacterReferenceError(message: String): Unit {
+    private func characterReferenceError(message: String): Unit {
         if (errors.canAddError()) {
             errors.add(ParseError(reader, "Invalid character reference: " + message))
         }
