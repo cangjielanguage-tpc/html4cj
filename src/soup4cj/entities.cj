@@ -146,43 +146,53 @@ class Entities {
                     }
                 }
             }
+            matchChar(c, accum, escapeMode, inAttribute, out, codePoint)
+        }
+    }
 
-            // surrogate pairs, split implementation for efficiency on single char common case (saves creating strings, char[]):
-            match (c) {
-                case '&' => accum.append("&amp;")
-                case '\u{a0}' =>
-                    if (escapeMode != EscapeMode.xhtml) {
-                        accum.append("&nbsp;")
-                    } else {
-                        accum.append("&#xa0;")
-                    }
-                case '<' =>
-                    // escape when in character data or when in a xml attribute val or XML syntax; not needed in html attr val
-                    if (!inAttribute || escapeMode == EscapeMode.xhtml || out.syntax() == Syntax.xmlSyntax) {
-                        accum.append("&lt;")
-                    } else {
-                        accum.append(c)
-                    }
-                case '>' =>
-                    if (!inAttribute) {
-                        accum.append("&gt;")
-                    } else {
-                        accum.append(c)
-                    }
-                case '"' =>
-                    if (inAttribute) {
-                        accum.append("&quot;")
-                    } else {
-                        accum.append(c)
-                    }
-                case '\u{9}' | '\u{a}' | '\u{d}' => accum.append(c)
-                case _ =>
-                    if (c < '\u{20}' || !canEncode(out.coreCharset, c, None)) {
-                        appendEncoded(accum, escapeMode, codePoint)
-                    } else {
-                        accum.append(c)
-                    }
-            }
+    static func matchChar(
+        c: Char,
+        accum: StringBuilder,
+        escapeMode: EscapeMode,
+        inAttribute: Bool,
+        out: DocumentOutputSettings,
+        codePoint: Int64
+    ) {
+        // surrogate pairs, split implementation for efficiency on single char common case (saves creating strings, char[]):
+        match (c) {
+            case '&' => accum.append("&amp;")
+            case '\u{a0}' =>
+                if (escapeMode != EscapeMode.xhtml) {
+                    accum.append("&nbsp;")
+                } else {
+                    accum.append("&#xa0;")
+                }
+            case '<' =>
+                // escape when in character data or when in a xml attribute val or XML syntax; not needed in html attr val
+                if (!inAttribute || escapeMode == EscapeMode.xhtml || out.syntax() == Syntax.xmlSyntax) {
+                    accum.append("&lt;")
+                } else {
+                    accum.append(c)
+                }
+            case '>' =>
+                if (!inAttribute) {
+                    accum.append("&gt;")
+                } else {
+                    accum.append(c)
+                }
+            case '"' =>
+                if (inAttribute) {
+                    accum.append("&quot;")
+                } else {
+                    accum.append(c)
+                }
+            case '\u{9}' | '\u{a}' | '\u{d}' => accum.append(c)
+            case _ =>
+                if (c < '\u{20}' || !canEncode(out.coreCharset, c, None)) {
+                    appendEncoded(accum, escapeMode, codePoint)
+                } else {
+                    accum.append(c)
+                }
         }
     }
 

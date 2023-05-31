@@ -1357,30 +1357,27 @@ public open class Element <: Node & Equatable<Element> {
         }
 
         // otherwise, scan for whitespace and compare regions (with no string or arraylist allocations)
-        var inClass: Bool = false
+        var inClassBool: Bool = false
         var start: Int64 = 0
         var charList: Array<Char> = classAttr.toArray()
         for (i in 0..lenInt) {
             if (StringUtil.isWhitespace(charList[i])) {
-                if (inClass) {
+                if (inClassBool) {
                     // white space ends a class name, compare it with the requested one, ignore case
                     if (i - start == wantLenInt && classAttr.slice(start, wantLenInt).toLower().equals(
                         className.slice(0, wantLenInt).toLower())) {
                         return true
                     }
-                    inClass = false
+                    inClassBool = false
                 }
             } else {
-                if (!inClass) {
-                    // we're in a class name : keep the start of the substring
-                    inClass = true
+                if (!inClassBool) {
+                    inClassBool = true
                     start = i
                 }
             }
         }
-
-        // check the last entry
-        if (inClass && lenInt - start == wantLenInt) {
+        if (inClassBool && lenInt - start == wantLenInt) {
             return classAttr.slice(start, wantLenInt).toLower().equals(className.slice(0, wantLenInt).toLower())
         }
         return false
