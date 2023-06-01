@@ -1,0 +1,187 @@
+// 3rd_party_lib:soup4cj/build/soup4cj
+//dependence:../util_test/createsourcedata.cj
+
+from soup4cj import soup4cj.*
+from std import unittest.*
+from std import collection.*
+
+/* 
+  public init(tag: String)
+  public init(tag: Tag, baseUri: ?String, attributesValue: ?Attributes)
+  public init(tag: Tag, baseUri: ?String)
+  public func attr(attributeKey: String, attributeValue: Bool): Element
+ */
+
+@Test
+public class ElementTest {
+  let ins_1:Attribute = Attribute("Attribute_K1","中文值【哈喽！】")
+  var strRes:String =""
+  var intRes:Int64 = -1
+  let sourceDataIns:SourceData = SourceData()
+  let tuple_res:(Array<String>,ArrayList<String>,HashSet<String>) = sourceDataIns.generateSourceDataWithString()
+  var returnFlag:Int64 =  -1
+        
+  @TestCase
+  func testElement_attr_01():Unit{ 
+    // public func attr(attributeKey: String, attributeValue: Bool): Element
+    let ele_1:Element = Element("STYLE")
+    @Assert(ele_1.nodeName(), "STYLE") 
+    var attrs_1:Attributes = Attributes()
+    var ele_res:Element = Element("res")
+    ele_res = ele_1.attr(tuple_res[0][1],true)  // tuple_res[0][1] ="\"Hello Cangjie Lang\""
+    @Assert(ele_res.normalName(), "style") 
+    attrs_1 = ele_res.attributes()
+    @Assert(attrs_1.toString().trim(), "HelloCangjieLang") 
+
+    ele_res = ele_1.attr("key_1","value_1")  // HelloCangjieLang key_1="value_1"
+    attrs_1 = ele_res.attributes()
+    @Assert(attrs_1.toString().trim(), "HelloCangjieLang key_1=\"value_1\"") 
+    ele_res = ele_1.attr("key_1",true)  // 当前键key_1已存在，替换这条属性，其值为None
+    attrs_1 = ele_res.attributes()
+    @Assert(attrs_1.toString().trim(), "HelloCangjieLang key_1") 
+
+    strRes = attrs_1.get("key_1")
+    @Assert(strRes, "") // 替换这条属性，其值为None
+    ele_res = ele_1.attr("key_1",false)  // 删除这条属性
+    attrs_1 = ele_res.attributes()
+    @Assert(attrs_1.toString(), " HelloCangjieLang")
+
+  }
+
+  @TestCase
+  func testElement_attr_02():Unit{ 
+    // public init(tag: Tag, baseUri: ?String, attributesValue: ?Attributes)
+    let ele_1:Element = Element(Tag.valueOf("Title"),"https://www.baidu.com/",None)
+    strRes = ele_1.attributes().toString()
+    @Assert(strRes, "") 
+    var attrs_1:Attributes = Attributes()
+    var ele_res:Element = Element("res")
+    ele_res = ele_1.attr("中文键_test",true) 
+    attrs_1 = ele_res.attributes()
+    @Assert(attrs_1.toString().trim(), "中文键_test") 
+    ele_res = ele_1.attr("data-key",true) 
+    attrs_1 = ele_res.attributes()
+    @Assert(attrs_1.toString().trim(), "中文键_test data-key") 
+    ele_res = ele_1.attr("/-key1",true) 
+    attrs_1 = ele_res.attributes()
+    @Assert(attrs_1.toString().trim(), "中文键_test data-key") 
+
+    strRes = ele_res.baseUri()
+    @Assert(strRes, "https://www.baidu.com/") 
+    intRes = ele_res.childNodeSize()
+    @Assert(intRes, 0) 
+
+  }
+
+  @TestCase
+  func testElement_attr_03():Unit{ 
+    var attrs_1:Attributes = Attributes()
+    attrs_1.put("id", "hello")
+    attrs_1.put("class", "html")
+    attrs_1.put("仓颉", "Cangjie_!")
+    // public init(tag: Tag, baseUri: ?String, attributesValue: ?Attributes)
+    let ele_1:Element = Element(Tag.valueOf("Title"),"https://www.baidu.com/",attrs_1)
+    strRes = ele_1.attributes().toString()
+    @Assert(strRes, " id=\"hello\" class=\"html\" 仓颉=\"Cangjie_!\"") 
+    var ele_res:Element = Element("res")
+    ele_res = ele_1.attr("中文键_test",true) 
+    attrs_1 = ele_res.attributes()
+    // println("strRes_1: ${attrs_1.toString()}")
+    @Assert(attrs_1.toString().trim(), "id=\"hello\" class=\"html\" 仓颉=\"Cangjie_!\" 中文键_test") 
+    ele_res = ele_1.attr("data-key",true) 
+    attrs_1 = ele_res.attributes()
+    @Assert(attrs_1.toString().trim(), "id=\"hello\" class=\"html\" 仓颉=\"Cangjie_!\" 中文键_test data-key") 
+    ele_res = ele_1.attr("/-key1",true) 
+    attrs_1 = ele_res.attributes()
+    @Assert(attrs_1.toString().trim(), "id=\"hello\" class=\"html\" 仓颉=\"Cangjie_!\" 中文键_test data-key") 
+
+  }
+
+  @TestCase
+  func testElement_attr_04():Unit{ 
+    returnFlag = 0
+    // public init(tag: Tag, baseUri: ?String)
+    try{
+      let ele_1:Element = Element(Tag.valueOf("T ag_$1"),None)
+      @Assert(ele_1.baseUri(), "")
+      @Assert(ele_1.normalName(), "t ag_$1")
+      var attrs_1:Attributes = Attributes()
+      var ele_res:Element = Element("res")
+      ele_res = ele_1.attr("%<#@!>%_test",true) 
+      attrs_1 = ele_res.attributes()
+      @Assert(attrs_1.toString().trim(), "%<#@!>%_test") 
+
+    }catch(e1:Exception){
+      println("e1:>> ${e1}")
+      returnFlag = 1
+    }
+
+    let ele_2:Element = Element(Tag.valueOf("中文T ag\u{4f60}"),"https://www.百度baidu.com/",)
+    @Assert(ele_2.baseUri(), "https://www.百度baidu.com/")
+    @Assert(ele_2.normalName(), "中文t ag你")
+    var attrs_1:Attributes = Attributes()
+    var ele_res:Element = Element("res")
+    ele_res = ele_2.attr("【\u{4f60}好>>Cangjie】",true) 
+    attrs_1 = ele_res.attributes()
+    @Assert(attrs_1.toString().trim(), "【你好>>Cangjie】") 
+    
+    @Assert(returnFlag ,0)
+
+  }
+
+  @TestCase
+  func testElement_attr_05():Unit{ 
+    var attrs_1:Attributes = Attributes()
+    var attrs_res:Attributes = Attributes()
+    attrs_1.put("id", "hello")
+    attrs_1.put("class", "html")
+    attrs_1.put("/key", "inner")
+    attrs_1.put(" ", "空")
+    attrs_1.put("中文键", "你好")
+    attrs_1.putData("仓颉", "Cangjie_!")
+    // public init(tag: Tag, baseUri: ?String, attributesValue: ?Attributes)
+    let ele_1:Element = Element(Tag.valueOf("Title"),"https://www.baidu.com/",attrs_1)
+    attrs_res = ele_1.attributes()
+    @Assert(attrs_res.size, 7) // 6+1 含默认的内部属性
+    var ele_res:Element = Element("res")
+    // public override func removeAttr(attributeKey: String): Element
+    ele_res = ele_1.removeAttr("中文键") 
+    attrs_res = ele_res.attributes()
+    @Assert(attrs_res.size,6)
+    try{
+      attrs_res.get("中文键")
+    }catch(e1:Exception){
+      @Assert(e1.toString().contains("NoneValueException"), true)
+      returnFlag = 0
+    }
+    @Assert(ele_1.attributes().dataSize,1)
+    ele_res = ele_1.removeAttr("data-仓颉") 
+    @Assert(ele_res.attributes().size,5)
+    @Assert(ele_1.attributes().dataSize,0)
+    ele_res = ele_1.removeAttr(" ") 
+    @Assert(ele_res.attributes().size,4)
+    ele_res = ele_1.removeAttr("/key") 
+    @Assert(ele_res.attributes().size,3)
+    try{
+      ele_1.removeAttr("key_不存在")
+    }catch(e1:Exception){
+      @Assert(e1.toString().contains("NoneValueException"), true)
+      returnFlag = 0
+    }
+    // public override func clearAttributes(): Element
+    ele_res = ele_1.clearAttributes()
+    @Assert(ele_res.attributes().size,0)
+    @Assert(ele_res.attributes().toString(),"")
+    var attrs_res2:Attributes = Attributes()
+    let ele_2:Element = Element(Tag.valueOf("Title"),"https://",attrs_res2)
+    @Assert(ele_2.attributes().toString(),"")
+    try{
+      ele_2.clearAttributes()
+    }catch(e1:Exception){
+      returnFlag = 1
+    }
+
+    @Assert(returnFlag ,0)
+  }
+
+}
