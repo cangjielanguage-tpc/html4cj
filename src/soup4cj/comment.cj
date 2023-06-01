@@ -73,7 +73,7 @@ public class Comment <: LeafNode {
     public func asXmlDeclaration(): ?XmlDeclaration {
         var data: String = getData()
         var decl: ?XmlDeclaration = Option<XmlDeclaration>.None
-        var declContent: String = data.substring(1, data.size - 1)
+        var declContent: String = data.substring(1, data.size - 2)
 
         // make sure this bogus comment is not immediately followed by another, treat as comment if so
         if (isXmlDeclarationData(declContent)) {

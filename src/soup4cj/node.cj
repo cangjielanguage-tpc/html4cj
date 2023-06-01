@@ -803,7 +803,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
         return doClone(None)
     }
 
-    private func LeafToNode(leafNode: LeafNode, clone: LeafNode): Node {
+    private func leafToNode(leafNode: LeafNode, clone: LeafNode): Node {
         match (leafNode.value) {
             case str: String => clone.value = str
             case attr: Attributes => clone.value = attr.clone()
@@ -819,12 +819,12 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
      */
     protected open func doClone(parent: ?Node): Node {
         let clone: Node = match (this) {
-            case v: CDataNode => LeafToNode(v, CDataNode(""))
-            case v: TextNode => LeafToNode(v, TextNode(""))
-            case v: XmlDeclaration => LeafToNode(v, XmlDeclaration("", v.isProcessingInstruction))
-            case v: DocumentType => LeafToNode(v, DocumentType("", v.publicIdValue, v.systemIdValue))
-            case v: DataNode => LeafToNode(v, DataNode(""))
-            case v: Comment => LeafToNode(v, soup4cj.Comment(""))
+            case v: CDataNode => leafToNode(v, CDataNode(""))
+            case v: TextNode => leafToNode(v, TextNode(""))
+            case v: XmlDeclaration => leafToNode(v, XmlDeclaration("", v.isProcessingInstruction))
+            case v: DocumentType => leafToNode(v, DocumentType("", v.publicIdValue, v.systemIdValue))
+            case v: DataNode => leafToNode(v, DataNode(""))
+            case v: Comment => leafToNode(v, soup4cj.Comment(""))
             case v: PseudoTextElement => PseudoTextElement(v.tagValue, baseUri(), v.attributesValue().clone())
             case v: FormElement =>
                 match (v.attributesValue) {
