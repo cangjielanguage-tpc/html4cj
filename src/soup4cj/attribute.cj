@@ -266,7 +266,7 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
         }
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public func hashCode(): Int64 {
         // note parent not considered
         return match (valValue) {

@@ -339,7 +339,7 @@ class CharacterReader {
         bufferUp()
 
         // doesn't handle scanning for surrogates
-        let startChar = seq.charAt(0)
+        let startChar = seq[0]
         var offset = bufPos
         while (offset < bufLength) {
             // scan to first instance of startchar:
@@ -353,7 +353,7 @@ class CharacterReader {
             let last = i + seq.size - 1
             if (offset < bufLength && last <= bufLength) {
                 var j = 1
-                while (i < last && seq.charAt(j) == charBuf[i]) {
+                while (i < last && seq[j] == charBuf[i]) {
                     i++
                     j++
                 }
@@ -619,7 +619,7 @@ class CharacterReader {
             return false
         }
         for (offset in 0..scanLength) {
-            if (seq.charAt(offset) != charBuf[bufPos + offset]) {
+            if (seq[offset] != charBuf[bufPos + offset]) {
                 return false
             }
         }
@@ -633,7 +633,7 @@ class CharacterReader {
             return false
         }
         for (offset in 0..scanLength) {
-            let upScan = seq.charAt(offset).toUpperCase()
+            let upScan = seq[offset].toUpperCase()
             let upTarget = charBuf[bufPos + offset].toUpperCase()
             if (upScan != upTarget) {
                 return false
@@ -757,7 +757,7 @@ class CharacterReader {
      * That saves both having to create objects as hash keys, and running through the entry list, at the expense of
      * some more duplicates.
      */
-    @overflowWrapping
+    @OverflowWrapping
     private static func cacheString(charBuf: Array<Char>, stringCache: Array<String>, start: Int64, count: Int64): String {
         // limit (cache:no):
         if (count > maxStringCacheLen) {
@@ -798,7 +798,7 @@ class CharacterReader {
             var j = 0
             while (countTmp != 0) {
                 countTmp--
-                if (charBuf[i] != cached.charAt(j)) {
+                if (charBuf[i] != cached[j]) {
                     return false
                 }
                 i++

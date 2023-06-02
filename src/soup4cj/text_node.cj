@@ -151,6 +151,6 @@ public open class TextNode <: LeafNode {
     }
 
     static func lastCharIsWhitespace(sb: StringBuilder): Bool {
-        return sb.size != 0 && sb.toString().charAt(sb.size - 1) == ' '
+        return sb.size != 0 && sb.toString()[sb.size - 1] == ' '
     }
 }

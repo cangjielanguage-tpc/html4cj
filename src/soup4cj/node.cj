@@ -737,7 +737,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
      *
      * @return an object identity based hashcode for this Node
      */
-    @overflowWrapping
+    @OverflowWrapping
     public func hashCode(): Int64 {
         var hashcode: Int64 = 0
         var thisNode: ?Node = this

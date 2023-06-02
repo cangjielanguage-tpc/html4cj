@@ -74,7 +74,7 @@ class TokenQueue {
         }
 
         for (c in seq) {
-            if (queue.charAt(pos) == c) {
+            if (queue[pos] == c) {
                 return true
             }
         }
@@ -101,7 +101,7 @@ class TokenQueue {
        @return if starts with whitespace
      */
     func matchesWhitespace(): Bool {
-        return !isEmpty() && StringUtil.isWhitespace(queue.charAt(pos))
+        return !isEmpty() && StringUtil.isWhitespace(queue[pos])
     }
 
     /*
@@ -109,7 +109,7 @@ class TokenQueue {
        @return if matches a word character
      */
     func matchesWord(): Bool {
-        let c = queue.charAt(pos)
+        let c = queue[pos]
         return !isEmpty() && (c.isLetter() || c.isNumber())
     }
 
@@ -129,7 +129,7 @@ class TokenQueue {
     func consume(): Char {
         let p = pos
         pos++
-        return queue.charAt(p)
+        return queue[p]
     }
 
     /*
@@ -381,7 +381,7 @@ class TokenQueue {
         let start = pos
         var escaped = false
         while (!isEmpty()) {
-            if (queue.charAt(pos) == ESC && remainingLength() > 1) {
+            if (queue[pos] == ESC && remainingLength() > 1) {
                 escaped = true
                 pos += 2 // skip the escape and the escaped
             } else if (matchesCssIdentifier(matches)) {
