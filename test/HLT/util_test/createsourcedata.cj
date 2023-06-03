@@ -117,6 +117,13 @@ public class SourceData <:Collection<String>{
     public func iterator(): Iterator<String>{
         return ArrayList<String>(toArray()).iterator()
     }
+
+
+    public func parseString(enter:String):String{
+        var str1 = enter
+        return str1.replace("\n","").replace(" ","")
+
+    }
         
 
 }
