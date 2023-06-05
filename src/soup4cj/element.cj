@@ -1538,24 +1538,7 @@ public open class Element <: Node & Equatable<Element> {
     }
 
     public open override func clone(): Element {
-        // splits for orphan
-        var thisClone: Element = doClone(None)
-
-        // Queue up nodes that need their children cloned (BFS).
-        var nodesToProcess: LinkedList<Node> = LinkedList<Node>()
-        nodesToProcess.append(thisClone)
-        while (!nodesToProcess.isEmpty()) {
-            var currParent: Node = nodesToProcess.get(0)
-            nodesToProcess.remove(0)
-            let size: Int64 = currParent.childNodeSize()
-            for (i in 0..size) {
-                let childNodes: ArrayList<Node> = currParent.ensureChildNodes()
-                var childClone: Node = childNodes[i].doClone(currParent)
-                childNodes.set(i, childClone)
-                nodesToProcess.append(childClone)
-            }
-        }
-        return thisClone
+        return (super.clone() as Element)()
     }
 
     public open override func shallowClone(): Element {
@@ -1567,28 +1550,7 @@ public open class Element <: Node & Equatable<Element> {
     }
 
     protected override func doClone(parent: ?Node): Element {
-        var clone: Element = match (attributesValue) {
-            case None => Element(tagValue, baseUri(), None)
-            case Some(v) => Element(tagValue, baseUri(), v.clone())
-        }
-
-        // can be null, to create an orphan split
-        clone.parentNodeAll = parent
-        if (parent == None) {
-            clone.siblingIndexInt = 0
-        } else {
-            clone.siblingIndexInt = siblingIndexInt
-        }
-
-        // if not keeping the parent, shallowClone the ownerDocument to preserve its settings
-        if (parent == None && !(this is Document)) {
-            var doc: ?Document = ownerDocument()
-            if (doc != None) {
-                var docClone: Document = doc().shallowClone()
-                clone.parentNodeAll = docClone
-                docClone.ensureChildNodes().append(clone)
-            }
-        }
+        var clone: Element = (super.doClone(parent) as Element)()
         if (attributesValue != None) {
             clone.attributesValue = attributesValue().clone()
         } else {

@@ -48,6 +48,8 @@ public class FormElement <: Element {
     }
 
     public override func clone(): FormElement {
-        return (super.clone() as FormElement)()
+        var formElement: FormElement = (super.clone() as FormElement)()
+        formElement.elementArr = this.elementArr
+        return formElement
     }
 }
