@@ -144,7 +144,7 @@ class StringUtil {
         }
         var l: Int64 = string.size
         for (i in 0..l) {
-            if (!StringUtil.isWhitespace(string.charAt(i))) {
+            if (!StringUtil.isWhitespace(string[i])) {
                 return false
             }
         }
@@ -161,7 +161,7 @@ class StringUtil {
         if (string.size == 0) {
             return false
         }
-        return string.charAt(0) == '\n'
+        return string[0] == '\n'
     }
 
     /*
@@ -268,7 +268,7 @@ class StringUtil {
      */
     public static func isAscii(string: String): Bool {
         for (i in 0..string.size) {
-            var c: Char = string.charAt(i)
+            var c: Char = string[i]
             if (!c.isAscii()) {
                 // ascii range
                 return false
@@ -277,41 +277,24 @@ class StringUtil {
         return true
     }
 
-    /*
-     * Create a new absolute URL, from a provided existing absolute URL and a relative URL component.
-     *
-     * @param base the existing absolute base URL
-     * @param relUrl the relative URL to resolve. (If it's already absolute, it will be returned)
-     * @return the resolved absolute URL
-     */
-    static func resolve(base: URL, relUrl: URL): String {
-        var sb: StringBuilder = StringBuilder()
-        if (!relUrl.scheme.isEmpty()) {
-            if (relUrl.scheme == "http" || relUrl.scheme == "https" || relUrl.scheme == "file" || relUrl.scheme == "ftp") {
-                sb.append(relUrl.scheme)
+    static func matcherUrl(relUrl: String): String {
+        return match (validUriScheme.matcher(relUrl).find()) {
+            case None => ""
+            case Some(v) => relUrl
+        }
+    }
+
+    static func tryCatchUrl(relUrl: String) {
+        try {
+            var abs: URL = URL.parse(relUrl)
+            if (abs.isAbsoluteURL()) {
+                return abs.toString()
             } else {
-                throw UrlSyntaxException("", "")
+                return matcherUrl(relUrl)
             }
-        } else {
-            sb.append(base.scheme)
+        } catch (e: UrlSyntaxException | IllegalArgumentException) {
+            return matcherUrl(relUrl)
         }
-        sb.append("://")
-        if (!relUrl.host.isEmpty()) {
-            sb.append(relUrl.host)
-        } else {
-            sb.append(base.host)
-        }
-        var urlStr: String = URL.resolvePath(base.path, relUrl.path)
-        sb.append(urlStr)
-        if (!relUrl.rawQuery.isEmpty()) {
-            sb.append("?")
-            sb.append(relUrl.rawQuery)
-        }
-        if (!relUrl.fragment.isEmpty()) {
-            sb.append("#")
-            sb.append(relUrl.fragment)
-        }
-        return sb.toString()
     }
 
     /*
@@ -325,19 +308,15 @@ class StringUtil {
         var baseUrlNew: String = stripControlChars(baseUrl).replace(" ", "%20")
         var relUrlNew: String = stripControlChars(relUrl).replace(" ", "%20")
         try {
-            var base: URL = URL.parseRequestURI(baseUrlNew)
+            var base: URL = URL.parse(baseUrlNew)
             var rel: URL = URL.parse(relUrlNew)
-            return resolve(base, rel)
-        } catch (e: UrlSyntaxException) {
-            try {
-                var abs: URL = URL.parseRequestURI(relUrlNew)
-                return abs.toString()
-            } catch (e: UrlSyntaxException) {
-                match (validUriScheme.matcher(relUrlNew).find()) {
-                    case None => return ""
-                    case Some(v) => return relUrlNew
-                }
+            if (base.isAbsoluteURL()) {
+                return base.resolveURL(rel).toString()
+            } else {
+                return tryCatchUrl(relUrlNew)
             }
+        } catch (e: UrlSyntaxException | IllegalArgumentException) {
+            return tryCatchUrl(relUrlNew)
         }
     }
 

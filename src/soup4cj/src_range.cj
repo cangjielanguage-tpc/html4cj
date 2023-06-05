@@ -89,7 +89,7 @@ public class SrcRange <: Hashable & Equatable<SrcRange> & ToString {
         }
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public func hashCode(): Int64 {
         var result: Int64 = startPosition.hashCode()
         result = 31 * result + endPosition.hashCode()
@@ -180,7 +180,7 @@ public class SrcPosition <: Hashable & Equatable<SrcPosition> & ToString {
         return "${lineNumberInt},${columnNumberInt}:${posInt}"
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public func hashCode(): Int64 {
         var result: Int64 = posInt
         result = 31 * result + lineNumberInt

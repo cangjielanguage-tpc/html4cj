@@ -428,7 +428,7 @@ public class Tag <: Equatable<Tag> & ToString & Hashable {
         !(this == tag)
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     public override func hashCode(): Int64 {
         var result = tagName.hashCode()
         result = 31 * result + isBlockValue.hashCode()

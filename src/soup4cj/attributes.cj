@@ -505,7 +505,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
      *
      * @return calculated hashcode
      */
-    @overflowWrapping
+    @OverflowWrapping
     public func hashCode(): Int64 {
         var result: Int64 = length
         result = 31 * result + hashCodeString(keys)
@@ -513,7 +513,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
         return result
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     private func hashCodeString(code: Array<String>): Int64 {
         var result: Int64 = 1
         for (element in code) {
@@ -522,7 +522,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
         return result
     }
 
-    @overflowWrapping
+    @OverflowWrapping
     private func hashCodeValue(code: Array<?Any>): Int64 {
         var result: Int64 = 1
         for (element in code) {
@@ -612,7 +612,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
     }
 
     func isInternalKey(key: String): Bool {
-        return key.size > 1 && key.charAt(0) == InternalPrefix
+        return key.size > 1 && key[0] == InternalPrefix
     }
 
     func clear() {
