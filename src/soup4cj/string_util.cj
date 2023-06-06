@@ -321,7 +321,10 @@ class StringUtil {
     }
 
     private static func stripControlChars(input: String): String {
-        return controlChars.matcher(input).replaceAll("")
+        let charBool: (Char) -> Bool = {
+            c => !('\u{00}' <= c && c <= '\u{1f}')
+        }
+        return input |> filter<Char>(charBool) |> collectString<Char>()
     }
 
     /*

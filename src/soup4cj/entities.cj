@@ -269,6 +269,10 @@ class Entities {
             codeVals[i] = cp1
             codeKeys[index] = cp1
             nameVals[index] = name
+
+            if (cp2 != empty) {
+                multipoints.put(name, "${cp1.toUnicodeChar()}${cp2.toUnicodeChar()}")
+            }
             i++
         }
         Validate.isTrue(i == size, "Unexpected count of entities loaded")

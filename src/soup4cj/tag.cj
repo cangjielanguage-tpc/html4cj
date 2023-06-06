@@ -429,7 +429,7 @@ public class Tag <: Equatable<Tag> & ToString & Hashable {
     }
 
     @OverflowWrapping
-    public override func hashCode(): Int64 {
+    public func hashCode(): Int64 {
         var result = tagName.hashCode()
         result = 31 * result + isBlockValue.hashCode()
         result = 31 * result + formatAsBlockValue.hashCode()
@@ -441,7 +441,7 @@ public class Tag <: Equatable<Tag> & ToString & Hashable {
         return result
     }
 
-    public override func toString(): String {
+    public func toString(): String {
         return tagName
     }
 

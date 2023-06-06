@@ -752,7 +752,6 @@ class CharacterReader {
 
     /*
      * Caches short strings, as a flyweight pattern, to reduce GC load. Just for this doc, to prevent leaks.
-     * <p />
      * Simplistic, and on hash collisions just falls back to creating a new string, vs a full HashMap with Entry list.
      * That saves both having to create objects as hash keys, and running through the entry list, at the expense of
      * some more duplicates.
