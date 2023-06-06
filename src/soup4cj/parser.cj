@@ -207,7 +207,6 @@ public class Parser {
      *
      * @param bodyHtml fragment of HTML
      * @param baseUri base URI of document (i.e. original fetch location), for resolving relative URLs.
-     *
      * @return Document, with empty head, and HTML parsed into body
      */
     public static func parseBodyFragment(bodyHtml: String, baseUri: String): Document {
@@ -235,8 +234,6 @@ public class Parser {
         return tokeniser.unescapeEntities(inAttribute)
     }
 
-    // builders
-    
     /*
      * Create a new HTML parser. This parser treats input as HTML5, and enforces the creation of a normalised document,
      * based on a knowledge of the semantics of the incoming tags.

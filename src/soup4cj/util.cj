@@ -139,9 +139,14 @@ extend Int64 {
     operator func **(n: Int64): Int64 {
         var r = 1
         for (i in 0..n) {
+            i
             r *= this
         }
         r
+    }
+
+    func toUnicodeChar(): Char {
+        Char.parse("'\\u{${this.format("x")}}'")
     }
 }
 

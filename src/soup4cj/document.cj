@@ -3,7 +3,7 @@ package soup4cj
 /*
  * A HTML Document.
  */
-public open class Document <: Element & Equatable<Document> {
+public class Document <: Element & Equatable<Document> {
     private static let titleEval: Evaluator = EvaluatorTag("title")
 
     private var documentOutputSettings: DocumentOutputSettings = DocumentOutputSettings()

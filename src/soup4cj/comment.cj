@@ -41,7 +41,9 @@ public class Comment <: LeafNode {
         accum.append("<!--").append(getData()).append("-->")
     }
 
-    protected override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {}
+    protected override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {
+        (accum, depth, out)
+    }
 
     public func toString(): String {
         return outerHtml()
