@@ -107,7 +107,7 @@ public class SourceData <:Collection<String>{
         var arrStr:Array<String> = Array<String>(baseStr.size,item:"")
         if(baseStr.size > 0){
             for(i in 0..baseStr.size){
-                arrStr[i] = "start with ${baseStr.charAt(i).toString()}_${i}"
+                arrStr[i] = "start with ${baseStr[i].toString()}_${i}"
             }
             return arrStr
         }
