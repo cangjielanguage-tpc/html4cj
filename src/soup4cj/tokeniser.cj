@@ -198,15 +198,15 @@ class Tokeniser {
             return None
         }
 
-        let codeRef: Array<Char> = codepointHolder
+        let charHolder: Array<Char> = codepointHolder
         reader.mark()
         if (reader.matchConsume("#")) { // numbered
-            return consumeCharacterReferenceMatchSharp(codeRef)
+            return consumeCharacterReferenceMatchSharp(charHolder)
         } else { // named
-            return consumeCharacterReferenceElse(codeRef, inAttribute)
+            return consumeCharacterReferenceElse(charHolder, inAttribute)
         }
     }
-    private func consumeCharacterReferenceMatchSharp(codeRef: Array<Char>): ?Array<Char> {
+    private func consumeCharacterReferenceMatchSharp(charHolder: Array<Char>): ?Array<Char> {
         let isHexMode: Bool = reader.matchConsumeIgnoreCase("X")
         let numRef: String = if (isHexMode) {
             reader.consumeHexSequence()
@@ -236,7 +236,7 @@ class Tokeniser {
         }
         if (charval == -1 || (charval >= 0xD800 && charval <= 0xDFFF) || charval > 0x10FFFF) {
             characterReferenceError("character [${charval}] outside of valid range")
-            codeRef[0] = replacementChar
+            charHolder[0] = replacementChar
         } else {
             // fix illegal unicode Characters to match browser behavior
             if (charval >= win1252ExtensionsStart && charval < win1252ExtensionsStart + win1252Extensions.size) {
@@ -245,11 +245,11 @@ class Tokeniser {
             }
 
             let c = Char.parse("'\\u{${charval.format("x")}}'")
-            codeRef[0] = c
+            charHolder[0] = c
         }
-        return codeRef
+        return charHolder
     }
-    private func consumeCharacterReferenceElse(codeRef: Array<Char>, inAttribute: Bool): ?Array<Char> {
+    private func consumeCharacterReferenceElse(charHolder: Array<Char>, inAttribute: Bool): ?Array<Char> {
         // get as many letters as possible, and look for matching entities.
         let nameRef: String = reader.consumeLetterThenDigitSequence()
         let looksLegit: Bool = reader.matches(';')
@@ -277,8 +277,8 @@ class Tokeniser {
         }
         let numChars: Int64 = Entities.codepointsForName(nameRef, multipointHolder)
         if (numChars == 1) {
-            codeRef[0] = multipointHolder[0]
-            return codeRef
+            charHolder[0] = multipointHolder[0]
+            return charHolder
         } else if (numChars == 2) {
             return multipointHolder
         } else {

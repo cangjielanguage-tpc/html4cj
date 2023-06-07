@@ -592,8 +592,8 @@ class HtmlTreeBuilder <: TreeBuilder {
     }
 
     /*
-     * Reset the insertion mode, by searching up the stack for an appropriate insertion mode. The stack search depth
-     * is limited to #maxQueueDepth.
+     * Reset the insertion mode, by searching up the stack for an appropriate insertion mode. 
+     * The stack search depth is limited to #maxQueueDepth.
      * @return true if the insertion mode was actually changed.
      */
     func resetInsertionMode(): Bool {
