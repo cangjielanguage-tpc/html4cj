@@ -27,11 +27,21 @@ main(): Int64 {
     attributesTest.testSizeWhenHasInternal()
     attributesTest.testBooleans()
     attributesTest.booleanNullAttributesConsistent()
-    
+
     attributesTest.booleanEmptyString()
     attributesTest.booleanCaseInsensitive()
     attributesTest.equalsIsOrderInsensitive()
     attributesTest.cloneAttributes()
+    attributesTest.hashCodeTest()
+
+    attributesTest.removeIgnoreCaseTest()
+    attributesTest.isEmptyTest()
+    attributesTest.putBoolTest()
+    attributesTest.putAttributeTest()
+    attributesTest.addAllTest()
+
+    attributesTest.dataTest()
+    attributesTest.datasetTest()
 
     return 0
 }
@@ -273,6 +283,8 @@ public class AttributesTest {
         // 14        
         // want unknown=null, and known like async=null, async="", and async=async to collapse
         var html: String = "<a foo bar=\"\" async=async qux=qux defer=deferring ismap inert=\"\">"
+        var el: Element = Soup4cj.parse(html).selectFirst("a").getOrThrow()
+        @Assert(" foo bar=\"\" async qux=\"qux\" defer=\"deferring\" ismap inert", el.attributes().html())
 
         println("Pass14")
     }
@@ -347,7 +359,132 @@ public class AttributesTest {
         @Assert(4, two.size)
         @Assert(3, one.size)
         @Assert(one != two, true)
-        
+
         println("Pass19")
+    }
+
+    @TestCase
+    public func hashCodeTest(): Unit {
+        // 20
+        var attributes: Attributes = Attributes()
+        attributes.put("key1", "value1")
+        attributes.put("key2", "value2")
+        attributes.put("key3", "value3")
+        var attributes2: Attributes = Attributes()
+        attributes2.put("key1", "value1")
+        attributes2.put("key2", "value2")
+        attributes2.put("key3", "value3")
+        @Assert(attributes.hashCode(), attributes.hashCode())
+        @Assert(attributes2.hashCode(), attributes2.hashCode())
+
+        println("Pass20")
+    }
+
+    @TestCase
+    public func removeIgnoreCaseTest(): Unit {
+        // 21
+        var attributes: Attributes = Attributes()
+        attributes.put("key1", "value1")
+        attributes.put("key2", "value2")
+        attributes.put("key3", "value3")
+        attributes.removeIgnoreCase("KEY1")
+        @Assert(attributes.size, 2)
+        attributes.removeIgnoreCase("KEY1")
+        @Assert(attributes.size, 2)
+        attributes.removeIgnoreCase("KEY2")
+        @Assert(attributes.size, 1)
+
+        println("Pass21")
+    }
+
+    @TestCase
+    public func isEmptyTest(): Unit {
+        // 22
+        var attributes: Attributes = Attributes()
+        attributes.put("key1", "value1")
+        attributes.put("key2", "value2")
+        attributes.put("key3", "value3")
+        attributes.removeIgnoreCase("KEY1")
+        @Assert(attributes.isEmpty(), false)
+        var attributes1: Attributes = Attributes()
+        @Assert(attributes1.isEmpty(), true)
+
+        println("Pass22")
+    }
+
+    @TestCase
+    public func putBoolTest(): Unit {
+        // 23
+        var attributes: Attributes = Attributes()
+        attributes.put("key1", true)
+        attributes.put("key2", true)
+        attributes.put("key3", true)
+        attributes.put("key1", false)
+        @Assert(attributes.size, 2)
+
+        println("Pass23")
+    }
+
+    @TestCase
+    public func putAttributeTest(): Unit {
+        // 24
+        var attributes: Attributes = Attributes()
+        var attribute: Attribute = Attribute("key", "value")
+        var attribute2: Attribute = Attribute("key", "value")
+        var attribute3: Attribute = Attribute("key1", "value1")
+        var attribute4: Attribute = Attribute("key2", "value2")
+        attributes.put(attribute)
+        attributes.put(attribute2)
+        attributes.put(attribute3)
+        attributes.put(attribute4)
+        @Assert(attributes.size, 3)
+
+        println("Pass24")
+    }
+
+    @TestCase
+    public func addAllTest(): Unit {
+        // 25
+        var attributes: Attributes = Attributes()
+        attributes.put("key1", "value1")
+        attributes.put("key2", "value2")
+        attributes.put("key3", "value3")
+        @Assert(attributes.size, 3)
+        var attributes1: Attributes = Attributes()
+        attributes1.put("key3", "value3")
+        attributes1.put("key4", "value4")
+        attributes1.put("key5", "value5")
+        attributes.addAll(attributes1)
+        @Assert(attributes.size, 5)
+
+        println("Pass25")
+    }
+
+    @TestCase
+    public func dataTest(): Unit {
+        // 26
+        var attributes: Attributes = Attributes()
+        attributes.putData("key1", "value1")
+        attributes.putData("key2", "value2")
+        attributes.putData("key3", "value3")
+        @Assert(attributes.size, 3)
+        attributes.removeData("key3")
+        @Assert(attributes.size, 2)
+
+        println("Pass26")
+    }
+
+    @TestCase
+    public func datasetTest(): Unit {
+        // 27
+        var attributes: Attributes = Attributes()
+        attributes.putData("key1", "value1")
+        attributes.putData("key2", "value2")
+        attributes.putData("key3", "value3")
+        var dataset: Iterator<(String, ?String)> = attributes.dataset()
+        dataset.iterator()
+        @Assert(dataset.next().getOrThrow()[0], "data-key1")
+
+        println("Pass27")
     }
 }

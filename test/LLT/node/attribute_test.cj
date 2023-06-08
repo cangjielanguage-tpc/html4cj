@@ -12,11 +12,15 @@ main(): Int64 {
     attributeTest.validatesKeysNotEmpty()
     attributeTest.validatesKeysNotEmptyViaSet()
     attributeTest.booleanAttributesAreEmptyStringValues()
-    
+
     attributeTest.settersOnOrphanAttribute()
     attributeTest.hasValue()
     attributeTest.canSetValueToNull()
     attributeTest.booleanAttributesAreNotCaseSensitive()
+    attributeTest.hashCodeTest()
+
+    attributeTest.cloneTest()
+    attributeTest.equationTest()
 
     return 0
 }
@@ -76,6 +80,14 @@ public class AttributeTest {
     @TestCase
     public func booleanAttributesAreEmptyStringValues(): Unit {
         // 5
+        var doc: Document = Soup4cj.parse("<div hidden>")
+        var attributes: Attributes = doc.body().child(0).attributes()
+        @Assert("", attributes.get("hidden"))
+        var first: Attribute = attributes.iterator().next().getOrThrow()
+        @Assert("hidden", first.getKey())
+        @Assert("", first.getValue())
+        @Assert(first.hasDeclaredValue(), false)
+        @Assert(Attribute.isBooleanAttribute(first.getKey()), true)
 
         println("Pass5")
     }
@@ -115,7 +127,7 @@ public class AttributeTest {
         @Assert("val", oldVal)
         oldVal = attr.setValue("foo")
 
-        // string, not null
+        // string, not None
         @Assert("", oldVal)
 
         println("Pass8")
@@ -129,7 +141,49 @@ public class AttributeTest {
         @Assert(Attribute.isBooleanAttribute("REQUIRED"), true)
         @Assert(Attribute.isBooleanAttribute("rEQUIREd"), true)
         @Assert(Attribute.isBooleanAttribute("random string"), false)
+        var html: String = "<a href=autofocus REQUIRED>One</a>"
+        var doc: Document = Soup4cj.parse(html)
+        @Assert("<a href=\"autofocus\" required>One</a>", doc.selectFirst("a").getOrThrow().outerHtml())
+        var doc2: Document = Soup4cj.parse(html, Parser.htmlParser().settings(ParseSettings.preserveCase))
+        @Assert("<a href=\"autofocus\" REQUIRED>One</a>", doc2.selectFirst("a").getOrThrow().outerHtml())
 
         println("Pass9")
+    }
+
+    @TestCase
+    public func hashCodeTest(): Unit {
+        // 10
+        var a1: Attribute = Attribute("one", "")
+        var attribute: Attribute = Attribute("key", "value")
+        var attribute2: Attribute = Attribute("key", None)
+        @Assert(a1.hashCode(), a1.hashCode())
+        @Assert(attribute.hashCode(), attribute.hashCode())
+        @Assert(attribute2.hashCode(), attribute2.hashCode())
+
+        println("Pass10")
+    }
+
+    @TestCase
+    public func cloneTest(): Unit {
+        // 11
+        var a1: Attribute = Attribute("one", "")
+        var a2: Attribute = a1.clone()
+        @Assert(a2.getKey(), "one")
+
+        println("Pass11")
+    }
+
+    @TestCase
+    public func equationTest(): Unit {
+        // 12
+        var attribute: Attribute = Attribute("key", "value")
+        var attribute2: Attribute = Attribute("key", "value")
+        @Assert(attribute == attribute2, true)
+        @Assert(attribute == Attribute("key", "value"), true)
+        @Assert(attribute == Attribute("key1", "value"), false)
+        @Assert(attribute == Attribute("key", "value1"), false)
+        @Assert(attribute != attribute, false)
+
+        println("Pass12")
     }
 }
