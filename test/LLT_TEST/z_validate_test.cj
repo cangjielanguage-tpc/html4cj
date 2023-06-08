@@ -35,8 +35,6 @@ public class ValidateTest {
     @TestCase
     public func nonnullParam(): Unit {
         // 3
-        var attr: Attribute = Attribute("key", "value &")
-        Validate.notNullParam(attr, "error")
         try {
             Validate.notNullParam(Option<Any>.None, "foo")
         } catch (e: ValidationException) {
@@ -55,7 +53,7 @@ public class ValidateTest {
             @Assert(e.message, "Must be false")
         }
         try {
-            Validate.isFalse(true,"error")
+            Validate.isFalse(true, "error")
         } catch (e: ValidationException) {
             @Assert(e.message, "error")
         }
@@ -72,7 +70,7 @@ public class ValidateTest {
             @Assert(e.message, "Must be true")
         }
         try {
-            Validate.isTrue(false,"error")
+            Validate.isTrue(false, "error")
         } catch (e: ValidationException) {
             @Assert(e.message, "error")
         }

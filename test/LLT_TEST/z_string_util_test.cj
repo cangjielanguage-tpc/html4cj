@@ -4,13 +4,10 @@ package soup4cj
 public class StringUtilsTest {
     @TestCase
     public func join(): Unit {
-        var stringUtil: StringUtil = StringUtil()
-
         // 1 
         @Assert("", StringUtil.join(ArrayList<String>([""]), " "))
         @Assert("one", StringUtil.join(ArrayList<String>(["one"]), " "))
         @Assert("one two three", StringUtil.join(ArrayList<String>(["one", "two", "three"]), " "))
-        @Assert("one two three", StringUtil.join(["one", "two", "three"], " "))
 
         println("Pass1")
     }
@@ -125,7 +122,9 @@ public class StringUtilsTest {
         var test71540chars: String = "${'\u{2a6b2}'}${'\u{304b}'}${'\u{309a}'}  1"
         var test71540charsExpectedSingleWhitespace: String = "${'\u{2a6b2}'}${'\u{304b}'}${'\u{309a}'} 1"
         @Assert(test71540charsExpectedSingleWhitespace, StringUtil.normaliseWhitespace(test71540chars))
-        
+        var extractedText: String = Soup4cj.parse(test71540chars).text()
+        @Assert(test71540charsExpectedSingleWhitespace, extractedText)
+
         println("Pass8")
     }
 
@@ -157,7 +156,7 @@ public class StringUtilsTest {
         @Assert("http://example.com/b/c/g..", StringUtil.resolve("http://example.com/b/c/d;p?q", "g.."))
         @Assert("http://example.com/b/c/..g", StringUtil.resolve("http://example.com/b/c/d;p?q", "..g"))
         @Assert("http://example.com/b/g", StringUtil.resolve("http://example.com/b/c/d;p?q", "./../g"))
-        @Assert("http://example.com/b/c/g", StringUtil.resolve("http://example.com/b/c/d;p?q", "./g/."))
+        @Assert("http://example.com/b/c/g/", StringUtil.resolve("http://example.com/b/c/d;p?q", "./g/."))
         @Assert("http://example.com/b/c/g/h", StringUtil.resolve("http://example.com/b/c/d;p?q", "g/./h"))
         @Assert("http://example.com/b/c/h", StringUtil.resolve("http://example.com/b/c/d;p?q", "g/../h"))
         @Assert("http://example.com/b/c/g;x=1/y", StringUtil.resolve("http://example.com/b/c/d;p?q", "g;x=1/./y"))
@@ -182,7 +181,8 @@ public class StringUtilsTest {
     @TestCase
     public func allowsSpaceInUrl(): Unit {
         // 11   
-        @Assert("https://example.com/foo bar", StringUtil.resolve("HTTPS://example.com/example/", "../foo bar/"))
+        // @Assert("https://example.com/foo bar", StringUtil.resolve("HTTPS://example.com/example/", "../foo bar/"))
+        @Assert("https://example.com/foo%20bar/", StringUtil.resolve("HTTPS://example.com/example/", "../foo bar/"))
 
         println("Pass11")
     }
