@@ -68,7 +68,7 @@ abstract class TokeniserState <: ToString {
     static let MarkupDeclarationOpen = MarkupDeclarationOpen()
     static let CommentStart = CommentStart()
     static let CommentStartDash = CommentStartDash()
-    static let Comment = CommentState()
+    static let CommentState = CommentState()
     static let CommentEndDash = CommentEndDash()
     static let CommentEnd = CommentEnd()
     static let CommentEndBang = CommentEndBang()
@@ -138,7 +138,7 @@ abstract class TokeniserState <: ToString {
             case v: soup4cj.MarkupDeclarationOpen => "MarkupDeclarationOpen"
             case v: soup4cj.CommentStart => "CommentStart"
             case v: soup4cj.CommentStartDash => "CommentStartDash"
-            case v: soup4cj.Comment => "CommentState"
+            case v: soup4cj.CommentState => "CommentState"
             case v: soup4cj.CommentEndDash => "CommentEndDash"
             case v: soup4cj.CommentEnd => "CommentEnd"
             case v: soup4cj.CommentEndBang => "CommentEndBang"
@@ -1046,7 +1046,7 @@ class CommentStart <: TokeniserState {
             case v where v == nullChar =>
                 tker.error(this)
                 tker.commentPending.append(replacementChar)
-                tker.transition(Comment)
+                tker.transition(CommentState)
             case '>' =>
                 tker.error(this)
                 tker.emitCommentPending()
@@ -1057,7 +1057,7 @@ class CommentStart <: TokeniserState {
                 tker.transition(Data)
             case _ =>
                 r.unconsume()
-                tker.transition(Comment)
+                tker.transition(CommentState)
         }
     }
 }
@@ -1069,7 +1069,7 @@ class CommentStartDash <: TokeniserState {
             case v where v == nullChar =>
                 tker.error(this)
                 tker.commentPending.append(replacementChar)
-                tker.transition(Comment)
+                tker.transition(CommentState)
             case '>' =>
                 tker.error(this)
                 tker.emitCommentPending()
@@ -1080,7 +1080,7 @@ class CommentStartDash <: TokeniserState {
                 tker.transition(Data)
             case _ =>
                 tker.commentPending.append(c)
-                tker.transition(Comment)
+                tker.transition(CommentState)
         }
     }
 }
@@ -1109,14 +1109,14 @@ class CommentEndDash <: TokeniserState {
             case v where v == nullChar =>
                 tker.error(this)
                 tker.commentPending.append('-').append(replacementChar)
-                tker.transition(Comment)
+                tker.transition(CommentState)
             case v where v == eof =>
                 tker.eofError(this)
                 tker.emitCommentPending()
                 tker.transition(Data)
             case _ =>
                 tker.commentPending.append('-').append(c)
-                tker.transition(Comment)
+                tker.transition(CommentState)
         }
     }
 }
@@ -1130,7 +1130,7 @@ class CommentEnd <: TokeniserState {
             case v where v == nullChar =>
                 tker.error(this)
                 tker.commentPending.append("--").append(replacementChar)
-                tker.transition(Comment)
+                tker.transition(CommentState)
             case '!' => tker.transition(CommentEndBang)
             case '-' => tker.commentPending.append('-')
             case v where v == eof =>
@@ -1139,7 +1139,7 @@ class CommentEnd <: TokeniserState {
                 tker.transition(Data)
             case _ =>
                 tker.commentPending.append("--").append(c)
-                tker.transition(Comment)
+                tker.transition(CommentState)
         }
     }
 }
@@ -1156,14 +1156,14 @@ class CommentEndBang <: TokeniserState {
             case v where v == nullChar =>
                 tker.error(this)
                 tker.commentPending.append("--!").append(replacementChar)
-                tker.transition(Comment)
+                tker.transition(CommentState)
             case v where v == eof =>
                 tker.eofError(this)
                 tker.emitCommentPending()
                 tker.transition(Data)
             case _ =>
                 tker.commentPending.append("--!").append(c)
-                tker.transition(Comment)
+                tker.transition(CommentState)
         }
     }
 }
