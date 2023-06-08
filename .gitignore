@@ -1,6 +1,7 @@
 .git/
 .gitee/
 .vscode/
+cov_output/
 build/
 module-resolve.json
 *.cjo
