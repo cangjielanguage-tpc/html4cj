@@ -2,19 +2,28 @@ package soup4cj
 
 @Test
 public class XmlDeclarationTest {
-    private static let charsetUtf8: String = "UTF-8"
-
     @TestCase
     public func initTest(): Unit {
         // 1
-        var xmlCharsetUTF8: String = "<?xml version=\"1.0\" encoding=\"" + charsetUtf8 + "\"?>\n" + "<root>\n" +
-            " node\n" + "</root>"
-        var xmlDeclaration: XmlDeclaration = XmlDeclaration(xmlCharsetUTF8, false)
+        var xmlDeclaration: XmlDeclaration = XmlDeclaration("xml", false)
         @Assert(xmlDeclaration.nodeName(), "#declaration")
-        // @Assert(xmlDeclaration.name(), "xml")
-        println(xmlDeclaration.name())
-        println(xmlDeclaration.attr("encoding"))
-        println(xmlDeclaration.getWholeDeclaration())
+        @Assert(xmlDeclaration.name(), "xml")
+        xmlDeclaration.attr("version", "1.0")
+        xmlDeclaration.attr("encoding", "UTF-8")
+        @Assert(xmlDeclaration.getWholeDeclaration(), "version=\"1.0\" encoding=\"UTF-8\"")
+        @Assert(xmlDeclaration.toString(), "<?xml version=\"1.0\" encoding=\"UTF-8\"?>")
+
+        var xmlDeclaration1: XmlDeclaration = XmlDeclaration("xml", true)
+        @Assert(xmlDeclaration1.nodeName(), "#declaration")
+        @Assert(xmlDeclaration1.name(), "xml")
+        xmlDeclaration1.attr("version", "1.0")
+        xmlDeclaration1.attr("encoding", "UTF-8")
+        @Assert(xmlDeclaration1.getWholeDeclaration(), "version=\"1.0\" encoding=\"UTF-8\"")
+        @Assert(xmlDeclaration1.toString(), "<!xml version=\"1.0\" encoding=\"UTF-8\"!>")
+
+        var xmlDeclaration2: XmlDeclaration = xmlDeclaration1.clone()
+        @Assert(refEq(xmlDeclaration1, xmlDeclaration2), false)
+        @Assert(xmlDeclaration1 == xmlDeclaration2, false)
 
         println("Pass1")
     }

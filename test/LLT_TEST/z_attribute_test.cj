@@ -55,6 +55,15 @@ public class AttributeTest {
     @TestCase
     public func booleanAttributesAreEmptyStringValues(): Unit {
         // 5
+        var doc: Document = Soup4cj.parse("<div hidden>")
+        var attributes: Attributes = doc.body().child(0).attributes()
+        @Assert("", attributes.get("hidden"))
+        var first: Attribute = attributes.iterator().next().getOrThrow()
+        @Assert("hidden", first.getKey())
+        @Assert("", first.getValue())
+        @Assert(first.hasDeclaredValue(), false)
+        @Assert(Attribute.isBooleanAttribute(first.getKey()), true)
+
         println("Pass5")
     }
 
@@ -108,7 +117,12 @@ public class AttributeTest {
         @Assert(Attribute.isBooleanAttribute("REQUIRED"), true)
         @Assert(Attribute.isBooleanAttribute("rEQUIREd"), true)
         @Assert(Attribute.isBooleanAttribute("random string"), false)
-        
+        var html: String = "<a href=autofocus REQUIRED>One</a>"
+        var doc: Document = Soup4cj.parse(html)
+        @Assert("<a href=\"autofocus\" required>One</a>", doc.selectFirst("a").getOrThrow().outerHtml())
+        var doc2: Document = Soup4cj.parse(html, Parser.htmlParser().settings(ParseSettings.preserveCase))
+        @Assert("<a href=\"autofocus\" REQUIRED>One</a>", doc2.selectFirst("a").getOrThrow().outerHtml())
+
         println("Pass9")
     }
 
@@ -117,7 +131,7 @@ public class AttributeTest {
         // 10
         var a2: Attribute = Attribute.createFromEncoded("one", "amp")
         @Assert(a2.getKey(), "one")
-        @Assert(a2.getValue(), "")
+        @Assert(a2.getValue(), "amp")
 
         println("Pass10")
     }
@@ -170,10 +184,6 @@ public class AttributeTest {
         // 15
         var a1: Attribute = Attribute("one", "")
         var a2: Attribute = a1.clone()
-        @Assert(a2.getKey(), "one")
-        var as3: Attributes = Attributes()
-        var a3: Attribute = Attribute("one", "", as3)
-        var a4: Attribute = a3.clone()
         @Assert(a2.getKey(), "one")
 
         println("Pass15")

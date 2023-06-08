@@ -4,6 +4,7 @@ package soup4cj
 from std import io.ByteArrayStream
 from std import sort.*
 from std import time.*
+from std import sync.*
 from std import unittest.*
 from std import unittest.testmacro.*
 
@@ -29,5 +30,17 @@ public class TextUtil {
 
     public static func stripCRs(text: String): String {
         return _stripCRs.matcher(text).replaceAll("")
+    }
+}
+
+@Test
+class Test1 {
+    @TestCase
+    func case1(): Unit {
+        let doc: Document = Soup4cj.parseBodyFragment("<head><script>aaaa</script></head><tag2/>")
+        let doc1: Document = Soup4cj.parse("<script>aaaa</script><tag1/><body><tag2/></body>")
+
+        println(doc)
+        println(doc1)
     }
 }
