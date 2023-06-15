@@ -178,8 +178,8 @@ class HtmlTreeBuilder <: TreeBuilder {
             match (contextTag) {
                 case "title" | "textarea" => tokeniser?.transition(TokeniserState.Rcdata)
 
-                case "iframe" | "noembed" | "noframes" | "style" | "xml" =>
-                    tokeniser?.transition(TokeniserState.Rawtext)
+                case "iframe" | "noembed" | "noframes" | "style" | "xml" => tokeniser?.transition(
+                        TokeniserState.Rawtext)
 
                 case "script" => tokeniser?.transition(TokeniserState.ScriptData)
 
@@ -592,7 +592,7 @@ class HtmlTreeBuilder <: TreeBuilder {
     }
 
     /*
-     * Reset the insertion mode, by searching up the stack for an appropriate insertion mode. 
+     * Reset the insertion mode, by searching up the stack for an appropriate insertion mode.
      * The stack search depth is limited to #maxQueueDepth.
      * @return true if the insertion mode was actually changed.
      */
@@ -622,57 +622,8 @@ class HtmlTreeBuilder <: TreeBuilder {
                 case Some(v) => v.normalName()
                 case _ => ""
             }
-            match (name) {
-                case "select" =>
-                    transition(HtmlTreeBuilderState.InSelect)
-                    break
-                case "td" | "th" =>
-                    if (!last) {
-                        transition(HtmlTreeBuilderState.InCell)
-                        break
-                    }
-
-                case "tr" =>
-                    transition(HtmlTreeBuilderState.InRow)
-                    break
-                case "tbody" | "thead" | "tfoot" =>
-                    transition(HtmlTreeBuilderState.InTableBody)
-                    break
-                case "caption" =>
-                    transition(HtmlTreeBuilderState.InCaption)
-                    break
-                case "colgroup" =>
-                    transition(HtmlTreeBuilderState.InColumnGroup)
-                    break
-                case "table" =>
-                    transition(HtmlTreeBuilderState.InTable)
-                    break
-                case "template" =>
-                    let tmplState: ?HtmlTreeBuilderState = currentTemplateMode()
-                    Validate.notNull(tmplState, "Bug: no template insertion mode on stack!")
-                    transition(tmplState())
-                    break
-                case "head" =>
-                    if (!last) {
-                        transition(HtmlTreeBuilderState.InHead)
-                        break
-                    }
-
-                case "body" =>
-                    transition(HtmlTreeBuilderState.InBody)
-                    break
-                case "frameset" =>
-                    transition(HtmlTreeBuilderState.InFrameset)
-                    break
-                case "html" =>
-                    transition(
-                        match (headElement) {
-                            case None => HtmlTreeBuilderState.BeforeHead
-                            case _ => HtmlTreeBuilderState.AfterHead
-                        }
-                    )
-                    break
-                case _ => ()
+            if (resetInsertionModeMatchName(name, last)) {
+                break
             }
             if (last) {
                 transition(HtmlTreeBuilderState.InBody)
@@ -680,6 +631,44 @@ class HtmlTreeBuilder <: TreeBuilder {
             }
         }
         return !refEq(state(), origState)
+    }
+    private func resetInsertionModeMatchName(name: String, last: Bool): Bool {
+        var needBreakLoop = true
+        match (name) {
+            case "select" => transition(HtmlTreeBuilderState.InSelect)
+            case "td" | "th" =>
+                if (!last) {
+                    transition(HtmlTreeBuilderState.InCell)
+                } else {
+                    needBreakLoop = false
+                }
+            case "tr" => transition(HtmlTreeBuilderState.InRow)
+            case "tbody" | "thead" | "tfoot" => transition(HtmlTreeBuilderState.InTableBody)
+            case "caption" => transition(HtmlTreeBuilderState.InCaption)
+            case "colgroup" => transition(HtmlTreeBuilderState.InColumnGroup)
+            case "table" => transition(HtmlTreeBuilderState.InTable)
+            case "template" =>
+                let tmplState: ?HtmlTreeBuilderState = currentTemplateMode()
+                Validate.notNull(tmplState, "Bug: no template insertion mode on stack!")
+                transition(tmplState())
+            case "head" =>
+                if (!last) {
+                    transition(HtmlTreeBuilderState.InHead)
+                } else {
+                    needBreakLoop = false
+                }
+            case "body" => transition(HtmlTreeBuilderState.InBody)
+            case "frameset" => transition(HtmlTreeBuilderState.InFrameset)
+            case "html" =>
+                transition(
+                    match (headElement) {
+                        case None => HtmlTreeBuilderState.BeforeHead
+                        case _ => HtmlTreeBuilderState.AfterHead
+                    }
+                )
+            case _ => needBreakLoop = false
+        }
+        return needBreakLoop
     }
 
     /* Places the body back onto the stack and moves to InBody, for cases in AfterBody / AfterAfterBody when more content comes */

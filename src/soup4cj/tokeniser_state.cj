@@ -127,6 +127,11 @@ abstract class TokeniserState <: ToString {
             case v: soup4cj.ScriptDataDoubleEscapeEnd => "ScriptDataDoubleEscapeEnd"
             case v: soup4cj.BeforeAttributeName => "BeforeAttributeName"
             case v: soup4cj.AttributeName => "AttributeName"
+            case _ => toStringOtherCase()
+        }
+    }
+    private func toStringOtherCase(): String {
+        match (this) {
             case v: soup4cj.AfterAttributeName => "AfterAttributeName"
             case v: soup4cj.BeforeAttributeValue => "BeforeAttributeValue"
             case v: soup4cj.AttributeValue_doubleQuoted => "AttributeValue_doubleQuoted"
