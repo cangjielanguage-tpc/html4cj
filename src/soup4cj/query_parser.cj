@@ -172,7 +172,12 @@ class QueryParser <: ToString {
             matches(false)
         } else if (tq.matches(":matchesOwn(")) {
             matches(true)
-        } else if (tq.matches(":matchesWholeText(")) {
+        } else {
+            findElementsElseif()
+        }
+    }
+    private func findElementsElseif(): Unit {
+        if (tq.matches(":matchesWholeText(")) {
             matchesWholeText(false)
         } else if (tq.matches(":matchesWholeOwnText(")) {
             matchesWholeText(true)
@@ -229,9 +234,8 @@ class QueryParser <: ToString {
         // namespaces: wildcard match equals(tagName) or ending in ":"+tagName
         if (tagName.startsWith("*|")) {
             let plainTag: String = tagName.substring(2) // strip *|
-            evals.append(
-                CombiningEvaluatorOr([EvaluatorTag(plainTag), EvaluatorTagEndsWith(tagName.replace("*|", ":"))])
-            )
+            evals.append(CombiningEvaluatorOr([EvaluatorTag(plainTag), EvaluatorTagEndsWith(tagName.replace("*|", ":"))]
+                ))
         } else {
             // namespaces: if element name is "abc:def", selector must be "abc|def", so flip:
             if (tagName.contains("|")) {
