@@ -12,8 +12,7 @@ class XmlTreeBuilder <: TreeBuilder {
     protected override func initialiseParse(input: StringReader, baseUri: String, parser: Parser): Unit {
         super.initialiseParse(input, baseUri, parser)
         stack?.append(doc()) // place the document onto the stack. differs from HtmlTreeBuilder (not on stack)
-        doc().outputSettings().syntax(Syntax.xmlSyntax).escapeMode(EscapeMode.xhtml).
-        prettyPrint(false) // as XML, we don't understand what whitespace is significant or not
+        doc().outputSettings().syntax(Syntax.xmlSyntax).escapeMode(EscapeMode.xhtml).prettyPrint(false) // as XML, we don't understand what whitespace is significant or not
     }
 
     func parse(input: StringReader, baseUri: String): Document {

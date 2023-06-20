@@ -738,11 +738,11 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
      * @return an object identity based hashcode for this Node
      */
     @OverflowWrapping
-    public func hashCode(): Int64 {
-        var hashcode: Int64 = 0
+    public open func hashCode(): Int64 {
+        var hashcode: Int64 = 1
         var thisNode: ?Node = this
         while (thisNode().parentNodeAll != Option<Node>.None) {
-            hashcode = hashcode + thisNode().siblingIndexInt
+            hashcode = calcHash(hashcode, thisNode().siblingIndexInt)
             thisNode = thisNode().parentNodeAll
         }
         return hashcode

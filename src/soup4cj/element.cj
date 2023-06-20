@@ -1607,6 +1607,27 @@ public open class Element <: Node & Equatable<Element> {
     public operator func ==(that: Element): Bool {
         return refEq(this, that)
     }
+
+    @OverflowWrapping
+    public override func hashCode(): Int64 {
+        var result: Int64 = super.hashCode()
+        result = calcHash(result, tagValue.hashCode())
+        result = calcHash(result, hashCodeNodeList(childNodesValue))
+        match (attributesValue) {
+            case Some(v) => result = calcHash(result, v.hashCode())
+            case None => result = calcHash(result, 0)
+        }
+        return result
+    }
+
+    @OverflowWrapping
+    private func hashCodeNodeList(code: ArrayList<Node>): Int64 {
+        var result: Int64 = 1
+        for (node in code) {
+            result = calcHash(result, node.hashCode())
+        }
+        return result
+    }
 }
 
 class WholeTextNodeVisitor <: NodeVisitor {

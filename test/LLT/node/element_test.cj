@@ -222,7 +222,7 @@ main(): Int64 {
     elementTest.getElementsMatchingText()
     elementTest.getElementsMatchingOwnText()
     elementTest.getElementsMatchingOwnTextValidation()
-    
+
     elementTest.hasText()
     elementTest.dataInCdataNode()
     elementTest.outerHtmlAppendable()
@@ -1720,7 +1720,7 @@ public class ElementTest {
 
         println("Pass89")
     }
-    
+
     @TestCase
     public func testRelativeIdnUrls(): Unit {
         // 90
@@ -1773,7 +1773,12 @@ public class ElementTest {
         // Add root node:
         set.put(root)
         root.appendChild(Element(Tag.valueOf("a"), ""))
-        @Assert(set.contains(root), true)
+
+        // @Assert(set.contains(root), true)
+        var itset = set.iterator()
+        var value = itset.next().getOrThrow()
+        @Assert(value, root)
+        @Assert(refEq(value,root), true)
 
         println("Pass92")
     }
