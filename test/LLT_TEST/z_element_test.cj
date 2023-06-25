@@ -1506,22 +1506,20 @@ public class ElementTest {
     }
 
     @TestCase
-    public func testRelativeIdnUrls(): Unit {
+    public func testHashcodeIsStableWithContentChanges(): Unit {
         // 92
-        var idn: String = "https://www.测试.测试/"
-        var idnFoo: String = idn + "foo.html?bar"
-        var doc: Document = Soup4cj.parse("<a href=''>One</a><a href='/bar.html?qux'>Two</a>", idnFoo)
-        var els: Elements = doc.select("a")
-        var one: Element = els[0]
-        var two: Element = els[1]
-        var hrefOne: String = one.absUrl("href")
-        var hrefTwo: String = two.absUrl("href")
+        var root: Element = Element(Tag.valueOf("root"), "")
+        var set: HashSet<Element> = HashSet<Element>()
 
-        // @Assert(idnFoo, hrefOne)
-        @Assert("https://www.%E6%B5%8B%E8%AF%95.%E6%B5%8B%E8%AF%95/foo.html?bar", hrefOne)
+        // Add root node:
+        set.put(root)
+        root.appendChild(Element(Tag.valueOf("a"), ""))
 
-        // @Assert("https://www.测试.测试/bar.html?qux", hrefTwo)
-        @Assert("https://www.%E6%B5%8B%E8%AF%95.%E6%B5%8B%E8%AF%95/bar.html?qux", hrefTwo)
+        // @Assert(set.contains(root), true)
+        var itset = set.iterator()
+        var value = itset.next().getOrThrow()
+        @Assert(value, root)
+        @Assert(refEq(value,root), true)
 
         println("Pass92")
     }

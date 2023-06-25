@@ -149,10 +149,10 @@ class Validate {
      */
     public static func notEmpty(string: ?String): Unit {
         match (string) {
-            case None => throw ValidationException("Object must not be null")
+            case None => throw ValidationException("String must not be empty")
             case Some(v) =>
                 if (v.size == 0) {
-                    throw ValidationException("Object must not be null")
+                    throw ValidationException("String must not be empty")
                 }
         }
     }

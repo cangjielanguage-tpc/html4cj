@@ -165,3 +165,8 @@ func parseRadix36(s: String) {
     }
     sum
 }
+
+@OverflowWrapping
+func calcHash(hash: Int64, mask: Int64): Int64 {
+    return 31 * hash + mask
+}
