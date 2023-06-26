@@ -109,8 +109,11 @@ class TokenQueue {
        @return if matches a word character
      */
     func matchesWord(): Bool {
+        if(isEmpty()){
+            return false
+        }
         let c = queue[pos]
-        return !isEmpty() && (c.isLetter() || c.isNumber())
+        return c.isLetter() || c.isNumber()
     }
 
     /*
