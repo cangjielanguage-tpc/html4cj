@@ -19,6 +19,7 @@ public interface NodeVisitor {
      * @param depth the depth of the node, relative to the root node.
      */
     func tail(node: Node, depth: Int64): Unit {
+        (node, depth)
         // no-op by default, to allow just specifying the head() method
     }
 }

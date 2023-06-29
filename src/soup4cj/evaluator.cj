@@ -27,6 +27,7 @@ class EvaluatorTag <: Evaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         return (element.normalName().equals(tagName))
     }
 
@@ -46,6 +47,7 @@ class EvaluatorTagEndsWith <: Evaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         return (element.normalName().endsWith(tagName))
     }
 
@@ -65,7 +67,8 @@ class EvaluatorId <: Evaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
-        return (id.equals(element.id()))
+        root
+        return id.equals(element.id())
     }
 
     public func toString(): String {
@@ -84,7 +87,8 @@ class EvaluatorClass <: Evaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
-        return (element.hasClass(className))
+        root
+        return element.hasClass(className)
     }
 
     public func toString(): String {
@@ -103,6 +107,7 @@ class EvaluatorAttribute <: Evaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         return element.hasAttr(key)
     }
 
@@ -123,6 +128,7 @@ class EvaluatorAttributeStarting <: Evaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         var values: ArrayList<Attribute> = element.attributes().asList()
         for (attribute in values) {
             if (Normalizer.lowerCase(attribute.getKey()).startsWith(keyPrefix)) {
@@ -146,6 +152,7 @@ class EvaluatorAttributeWithValue <: EvaluatorAttributeKeyPair {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         let v = element.attr(key).strip()
         return element.hasAttr(key) && value.equalsIgnoreCase(v)
     }
@@ -164,6 +171,7 @@ class EvaluatorAttributeWithValueNot <: EvaluatorAttributeKeyPair {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         return !value.equalsIgnoreCase(element.attr(key))
     }
 
@@ -181,6 +189,7 @@ class EvaluatorAttributeWithValueStarting <: EvaluatorAttributeKeyPair {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         // value is lower case already
         return element.hasAttr(key) && Normalizer.lowerCase(element.attr(key)).startsWith(value)
     }
@@ -199,6 +208,7 @@ class EvaluatorAttributeWithValueEnding <: EvaluatorAttributeKeyPair {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         // value is lower case
         return element.hasAttr(key) && Normalizer.lowerCase(element.attr(key)).endsWith(value)
     }
@@ -217,6 +227,7 @@ class EvaluatorAttributeWithValueContaining <: EvaluatorAttributeKeyPair {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         // value is lower case
         return element.hasAttr(key) && Normalizer.lowerCase(element.attr(key)).contains(value)
     }
@@ -239,9 +250,10 @@ class EvaluatorAttributeWithValueMatching <: Evaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         match (pattern.matcher(element.attr(key)).find()) {
             case None => return false
-            case Some(v) => return element.hasAttr(key)
+            case _ => return element.hasAttr(key)
         }
     }
 
@@ -286,6 +298,8 @@ abstract class EvaluatorAttributeKeyPair <: Evaluator {
  */
 class EvaluatorAllElements <: Evaluator {
     public override func matches(root: ?Element, element: Element): Bool {
+        root
+        element
         return true
     }
 
@@ -320,6 +334,7 @@ class EvaluatorIndexGreaterThan <: EvaluatorIndexEvaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         return element.elementSiblingIndex() > index
     }
 
@@ -337,6 +352,7 @@ class EvaluatorIndexEquals <: EvaluatorIndexEvaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         return element.elementSiblingIndex() == index
     }
 
@@ -350,6 +366,7 @@ class EvaluatorIndexEquals <: EvaluatorIndexEvaluator {
  */
 class EvaluatorIsLastChild <: Evaluator {
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         var p: ?Element = match (element.parent()) {
             case Some(v: Element) => v
             case _ => None
@@ -434,6 +451,7 @@ class EvaluatorIsNthChild <: EvaluatorCssNthEvaluator {
     }
 
     public override func calculatePosition(root: Element, element: Element): Int64 {
+        root
         return element.elementSiblingIndex() + 1
     }
 
@@ -451,6 +469,7 @@ class EvaluatorIsNthLastChild <: EvaluatorCssNthEvaluator {
     }
 
     public override func calculatePosition(root: Element, element: Element): Int64 {
+        root
         if (element.parent() == None) {
             return 0
         }
@@ -474,6 +493,7 @@ open class EvaluatorIsNthOfType <: EvaluatorCssNthEvaluator {
     }
 
     public func calculatePosition(root: Element, element: Element): Int64 {
+        root
         var pos: Int64 = 0
         if (element.parent() == None) {
             return 0
@@ -501,6 +521,7 @@ open class EvaluatorIsNthLastOfType <: EvaluatorCssNthEvaluator {
     }
 
     public override func calculatePosition(root: Element, element: Element): Int64 {
+        root
         var pos: Int64 = 0
         if (element.parent() == None) {
             return 0
@@ -527,6 +548,7 @@ open class EvaluatorIsNthLastOfType <: EvaluatorCssNthEvaluator {
  */
 class EvaluatorIsFirstChild <: Evaluator {
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         var p: ?Element = match (element.parent()) {
             case Some(v: Element) => v
             case _ => None
@@ -560,6 +582,7 @@ class EvaluatorIsRoot <: Evaluator {
 
 class EvaluatorIsOnlyChild <: Evaluator {
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         var p: ?Element = match (element.parent()) {
             case Some(v: Element) => v
             case _ => None
@@ -574,6 +597,7 @@ class EvaluatorIsOnlyChild <: Evaluator {
 
 class EvaluatorIsOnlyOfType <: Evaluator {
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         let p: ?Element = match (element.parent()) {
             case Some(v: Element) => v
             case _ => None
@@ -598,6 +622,7 @@ class EvaluatorIsOnlyOfType <: Evaluator {
 
 class EvaluatorIsEmpty <: Evaluator {
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         var family: ArrayList<Node> = element.childNodes()
         for (n in family) {
             if (!(n is Comment || n is XmlDeclaration || n is DocumentType)) {
@@ -633,6 +658,7 @@ class EvaluatorContainsText <: Evaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         return Normalizer.lowerCase(element.text()).contains(searchText)
     }
 
@@ -652,6 +678,7 @@ class EvaluatorContainsWholeText <: Evaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         return element.wholeText().contains(searchText)
     }
 
@@ -671,6 +698,7 @@ class EvaluatorContainsWholeOwnText <: Evaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         return element.wholeOwnText().contains(searchText)
     }
 
@@ -690,6 +718,7 @@ class EvaluatorContainsData <: Evaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         // not whitespace normalized
         return Normalizer.lowerCase(element.data()).contains(searchText)
     }
@@ -710,6 +739,7 @@ class EvaluatorContainsOwnText <: Evaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         return Normalizer.lowerCase(element.ownText()).contains(searchText)
     }
 
@@ -729,10 +759,11 @@ class EvaluatorMatches <: Evaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         var m: Matcher = pattern.matcher(element.text())
         return match (m.find()) {
             case None => false
-            case Some(v) => true
+            case _ => true
         }
     }
 
@@ -752,10 +783,11 @@ class EvaluatorMatchesOwn <: Evaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         var m: Matcher = pattern.matcher(element.ownText())
         return match (m.find()) {
             case None => false
-            case Some(v) => true
+            case _ => true
         }
     }
 
@@ -775,10 +807,11 @@ class EvaluatorMatchesWholeText <: Evaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         var m: Matcher = pattern.matcher(element.wholeText())
         return match (m.find()) {
             case None => false
-            case Some(v) => true
+            case _ => true
         }
     }
 
@@ -798,10 +831,11 @@ class EvaluatorMatchesWholeOwnText <: Evaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         var m: Matcher = pattern.matcher(element.wholeOwnText())
         return match (m.find()) {
             case None => false
-            case Some(v) => true
+            case _ => true
         }
     }
 
@@ -812,6 +846,7 @@ class EvaluatorMatchesWholeOwnText <: Evaluator {
 
 class EvaluatorMatchText <: Evaluator {
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         if (element is PseudoTextElement) {
             return true
         }

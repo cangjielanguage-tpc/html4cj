@@ -45,6 +45,7 @@ class CollectorNodeVisitor <: NodeVisitor {
     }
 
     public override func head(node: Node, depth: Int64): Unit {
+        depth
         match (node) {
             case v: Element =>
                 if (eval.matches(root, v)) {
@@ -72,6 +73,7 @@ class FirstFinder <: NodeFilter {
     }
 
     public override func head(node: Node, depth: Int64): FilterResult {
+        depth
         if (node is Element) {
             var el: Element = (node as Element)()
             if (eval.matches(evalRoot, el)) {
@@ -83,6 +85,8 @@ class FirstFinder <: NodeFilter {
     }
 
     public override func tail(node: Node, depth: Int64): FilterResult {
+        node
+        depth
         return FilterResult.CONTINUE
     }
 }

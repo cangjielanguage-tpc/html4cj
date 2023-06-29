@@ -471,6 +471,7 @@ class CharacterReader {
     }
 
     func consumeAttributeQuoted(single: Bool): String {
+        single
         // None, " or ', &
         //bufferUp() // no need to bufferUp, just called consume()
         var pos = bufPos

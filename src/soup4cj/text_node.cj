@@ -120,7 +120,7 @@ public open class TextNode <: LeafNode {
         Entities.escape(accum, coreValue(), out, false, normaliseWhite, trimLeading, trimTrailing)
     }
 
-    protected open override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {}
+    protected open override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {(accum, depth, out)}
 
     public func toString(): String {
         return outerHtml()

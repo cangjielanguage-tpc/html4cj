@@ -15,8 +15,7 @@ class NodeTraversor {
         var depth: Int64 = 0
 
         while (node != None) {
-            let tmp = node().nodeName()
-
+            // let tmp = node().nodeName()
             // remember parent to find nodes that get replaced in .head
             var parent: ?Node = node().parentNode()
             var origSize: Int64 = if (parent != None) {

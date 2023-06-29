@@ -387,14 +387,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
      */
     public func hasDeclaredValueForKey(key: String): Bool {
         var i: Int64 = indexOfKey(key)
-        if (i != NotFound) {
-            match (vals[i]) {
-                case None => return false
-                case Some(v) => return true
-            }
-        } else {
-            return false
-        }
+        return i != NotFound && vals[i].notNone()
     }
 
     /*
@@ -405,14 +398,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
      */
     public func hasDeclaredValueForKeyIgnoreCase(key: String): Bool {
         var i: Int64 = indexOfKeyIgnoreCase(key)
-        if (i != NotFound) {
-            match (vals[i]) {
-                case None => return false
-                case Some(v) => return true
-            }
-        } else {
-            return false
-        }
+        return i != NotFound && vals[i].notNone()
     }
 
     /*

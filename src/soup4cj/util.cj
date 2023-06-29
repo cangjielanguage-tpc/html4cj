@@ -20,10 +20,7 @@ extend Option<T> {
     }
 
     func instanceof<R>(): Bool where R <: T {
-        match (this) {
-            case Some(v: R) => true
-            case _ => false
-        }
+        this.notNone() && this.getOrThrow() is R
     }
 
     func instanceget<R>(): R where R <: T {

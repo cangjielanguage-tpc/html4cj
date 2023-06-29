@@ -22,10 +22,12 @@ public class CDataNode <: TextNode {
     }
 
     protected override func outerHtmlHead(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {
+        (depth, out)
         accum.append("<![CDATA[").append(getWholeText())
     }
 
     protected override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {
+        (depth, out)
         accum.append("]]>")
     }
 

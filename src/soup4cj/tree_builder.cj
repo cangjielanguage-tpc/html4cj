@@ -145,7 +145,7 @@ abstract class TreeBuilder {
        Data Nodes).
      */
     protected open func isContentForTagData(normalName: String): Bool {
-        (normalName)
+        normalName
         return false
     }
 

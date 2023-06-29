@@ -543,48 +543,45 @@ class InBody <: HtmlTreeBuilderState {
         let startTag = tk.asStartTag()
         let name = startTag.normalName()
         match (name) {
-            case "a" => return inBodyStartTagA(tk, builder, startTag, name)
-            case "span" => inBodyStartTagSpan(tk, builder, startTag, name)
-            case "li" => return inBodyStartTagLi(tk, builder, startTag, name)
-            case "html" => return inBodyStartTagHtml(tk, builder, startTag, name)
-            case "body" => return inBodyStartTagBody(tk, builder, startTag, name)
-            case "frameset" => return inBodyStartTagFrameset(tk, builder, startTag, name)
-            case "form" => return inBodyStartTagForm(tk, builder, startTag, name)
-            case "plaintext" => inBodyStartTagPlaintext(tk, builder, startTag, name)
-            case "button" => inBodyStartTagButton(tk, builder, startTag, name)
-            case "nobr" => inBodyStartTagNobr(tk, builder, startTag, name)
-            case "table" => inBodyStartTagTable(tk, builder, startTag, name)
-            case "input" => inBodyStartTagInput(tk, builder, startTag, name)
-            case "hr" => inBodyStartTagHr(tk, builder, startTag, name)
-            case "image" => return inBodyStartTagImage(tk, builder, startTag, name)
-            case "isindex" => return inBodyStartTagIsindex(tk, builder, startTag, name)
-            case "textarea" => inBodyStartTagTextarea(tk, builder, startTag, name)
-            case "xmp" => inBodyStartTagXmp(tk, builder, startTag, name)
-            case "iframe" => inBodyStartTagIframe(tk, builder, startTag, name)
+            case "a" => return inBodyStartTagA(builder, startTag)
+            case "span" => inBodyStartTagSpan(builder, startTag)
+            case "li" => return inBodyStartTagLi(builder, startTag)
+            case "html" => return inBodyStartTagHtml(builder, startTag)
+            case "body" => return inBodyStartTagBody(builder, startTag)
+            case "frameset" => return inBodyStartTagFrameset(builder, startTag)
+            case "form" => return inBodyStartTagForm(builder, startTag)
+            case "plaintext" => inBodyStartTagPlaintext(builder, startTag)
+            case "button" => inBodyStartTagButton(builder, startTag)
+            case "nobr" => inBodyStartTagNobr(builder, startTag)
+            case "table" => inBodyStartTagTable(builder, startTag)
+            case "input" => inBodyStartTagInput(builder, startTag)
+            case "hr" => inBodyStartTagHr(builder, startTag)
+            case "image" => return inBodyStartTagImage(builder, startTag)
+            case "isindex" => return inBodyStartTagIsindex(builder, startTag)
+            case "textarea" => inBodyStartTagTextarea(builder, startTag)
+            case "xmp" => inBodyStartTagXmp(builder, startTag)
+            case "iframe" => inBodyStartTagIframe(builder, startTag)
             case "noembed" => handleRawtext(startTag, builder) // also handle noscript if script enabled
-            case "select" => return inBodyStartTagSelect(tk, builder, startTag, name)
-            case "math" => inBodyStartTagMath(tk, builder, startTag, name)
-            case "svg" => inBodyStartTagSvg(tk, builder, startTag, name)
-            case "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => inBodyStartTagH1H2H3H4H5H6(tk, builder, startTag, name)
-            case "pre" | "listing" => inBodyStartTagPreListing(tk, builder, startTag, name)
-            case "dd" | "dt" => return inBodyStartTagDddt(tk, builder, startTag, name)
-            case "optgroup" | "option" => inBodyStartTagOptgroupOption(tk, builder, startTag, name)
-            case "rp" | "rt" => return inBodyStartTagRprt(tk, builder, startTag, name)
+            case "select" => return inBodyStartTagSelect(builder, startTag)
+            case "math" => inBodyStartTagMath(builder, startTag)
+            case "svg" => inBodyStartTagSvg(builder, startTag)
+            case "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => inBodyStartTagH1H2H3H4H5H6(builder, startTag)
+            case "pre" | "listing" => inBodyStartTagPreListing(builder, startTag)
+            case "dd" | "dt" => return inBodyStartTagDddt(builder, startTag)
+            case "optgroup" | "option" => inBodyStartTagOptgroupOption(builder, startTag)
+            case "rp" | "rt" => return inBodyStartTagRprt(builder, startTag)
             case "area" | "br" | "embed" | "img" | "keygen" | "wbr" =>
                 inBodyStartTagAreaBrEmbedImgKeygenWbr(
-                    tk,
                     builder,
-                    startTag,
-                    name
+                    startTag
                 )
             case "b" | "big" | "code" | "em" | "font" | "i" | "s" | "small" | "strike" | "strong" | "tt" | "u" =>
-                inBodyStartTagBBigCodeEmFontISSmallStrikeStrongTtU(tk, builder, startTag, name)
+                inBodyStartTagBBigCodeEmFontISSmallStrikeStrongTtU(builder, startTag)
             case _ => return inBodyStartTagOther(tk, builder, startTag, name)
         }
         return true
     }
-    private func inBodyStartTagA(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
-        (tk, builder, name)
+    private func inBodyStartTagA(builder: HtmlTreeBuilder, startTag: StartTagToken): Bool {
         var el: Element
         if (builder.getActiveFormattingElement("a").notNone()) {
             builder.error(this)
@@ -602,13 +599,12 @@ class InBody <: HtmlTreeBuilderState {
         builder.pushActiveFormattingElements(el)
         return true
     }
-    private func inBodyStartTagSpan(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Unit {
+    private func inBodyStartTagSpan(builder: HtmlTreeBuilder, startTag: StartTagToken): Unit {
         // same as final else, but short circuits lots of checks
         builder.reconstructFormattingElements()
         builder.insert(startTag)
     }
-    private func inBodyStartTagLi(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
-        (tk, builder, name)
+    private func inBodyStartTagLi(builder: HtmlTreeBuilder, startTag: StartTagToken): Bool {
         var stack: ArrayList<Element>
         var el: Element
         builder.framesetOk(false)
@@ -629,8 +625,7 @@ class InBody <: HtmlTreeBuilderState {
         builder.insert(startTag)
         return true
     }
-    private func inBodyStartTagHtml(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
-        (tk, builder, name)
+    private func inBodyStartTagHtml(builder: HtmlTreeBuilder, startTag: StartTagToken): Bool {
         var stack: ArrayList<Element>
         builder.error(this)
         if (builder.onStack("template")) {
@@ -651,8 +646,7 @@ class InBody <: HtmlTreeBuilderState {
         }
         return true
     }
-    private func inBodyStartTagBody(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
-        (tk, builder, name)
+    private func inBodyStartTagBody(builder: HtmlTreeBuilder, startTag: StartTagToken): Bool {
         var stack: ArrayList<Element>
         builder.error(this)
         stack = builder.getStack()
@@ -677,8 +671,7 @@ class InBody <: HtmlTreeBuilderState {
         }
         return true
     }
-    private func inBodyStartTagFrameset(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
-        (tk, builder, name)
+    private func inBodyStartTagFrameset(builder: HtmlTreeBuilder, startTag: StartTagToken): Bool {
         var stack: ArrayList<Element>
         builder.error(this)
         stack = builder.getStack()
@@ -702,8 +695,7 @@ class InBody <: HtmlTreeBuilderState {
         }
         return true
     }
-    private func inBodyStartTagForm(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
-        (tk, builder, name)
+    private func inBodyStartTagForm(builder: HtmlTreeBuilder, startTag: StartTagToken): Bool {
         if (builder.getFormElement().notNone() && !builder.onStack("template")) {
             builder.error(this)
             return false
@@ -714,14 +706,14 @@ class InBody <: HtmlTreeBuilderState {
         builder.insertForm(startTag, true, true) // won't associate to any template
         return true
     }
-    private func inBodyStartTagPlaintext(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Unit {
+    private func inBodyStartTagPlaintext(builder: HtmlTreeBuilder, startTag: StartTagToken): Unit {
         if (builder.inButtonScope("p")) {
             builder.processEndTag("p")
         }
         builder.insert(startTag)
         builder.tokeniser?.transition(TokeniserState.PLAINTEXT) // once in, never gets out
     }
-    private func inBodyStartTagButton(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Unit {
+    private func inBodyStartTagButton(builder: HtmlTreeBuilder, startTag: StartTagToken): Unit {
         if (builder.inButtonScope("button")) {
             // close and reprocess
             builder.error(this)
@@ -733,7 +725,7 @@ class InBody <: HtmlTreeBuilderState {
             builder.framesetOk(false)
         }
     }
-    private func inBodyStartTagNobr(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Unit {
+    private func inBodyStartTagNobr(builder: HtmlTreeBuilder, startTag: StartTagToken): Unit {
         builder.reconstructFormattingElements()
         if (builder.inScope("nobr")) {
             builder.error(this)
@@ -743,7 +735,7 @@ class InBody <: HtmlTreeBuilderState {
         let el = builder.insert(startTag)
         builder.pushActiveFormattingElements(el)
     }
-    private func inBodyStartTagTable(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Unit {
+    private func inBodyStartTagTable(builder: HtmlTreeBuilder, startTag: StartTagToken): Unit {
         let isquirks = match (builder.getDocument().quirksMode()) {
             case QuirksMode.quirks => true
             case _ => false
@@ -755,21 +747,21 @@ class InBody <: HtmlTreeBuilderState {
         builder.framesetOk(false)
         builder.transition(InTable)
     }
-    private func inBodyStartTagInput(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Unit {
+    private func inBodyStartTagInput(builder: HtmlTreeBuilder, startTag: StartTagToken): Unit {
         builder.reconstructFormattingElements()
         let el = builder.insertEmpty(startTag)
         if (!el.attr("type").equalsIgnoreCase("hidden")) {
             builder.framesetOk(false)
         }
     }
-    private func inBodyStartTagHr(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Unit {
+    private func inBodyStartTagHr(builder: HtmlTreeBuilder, startTag: StartTagToken): Unit {
         if (builder.inButtonScope("p")) {
             builder.processEndTag("p")
         }
         builder.insertEmpty(startTag)
         builder.framesetOk(false)
     }
-    private func inBodyStartTagImage(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
+    private func inBodyStartTagImage(builder: HtmlTreeBuilder, startTag: StartTagToken): Bool {
         if (builder.getFromStack("svg").isNone()) {
             return builder.process(startTag.name("img")) // change <image> to <img>, unless in svg
         } else {
@@ -777,9 +769,7 @@ class InBody <: HtmlTreeBuilderState {
         }
         return true
     }
-    private func inBodyStartTagIsindex(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
-        (tk, builder, name)
-
+    private func inBodyStartTagIsindex(builder: HtmlTreeBuilder, startTag: StartTagToken): Bool {
         // how much do we care about the early 90s?
         builder.error(this)
         if (builder.getFormElement().notNone()) {
@@ -822,7 +812,7 @@ class InBody <: HtmlTreeBuilderState {
         builder.processEndTag("form")
         return true
     }
-    private func inBodyStartTagTextarea(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Unit {
+    private func inBodyStartTagTextarea(builder: HtmlTreeBuilder, startTag: StartTagToken): Unit {
         builder.insert(startTag)
         if (!startTag.isSelfClosing()) {
             builder.tokeniser().transition(TokeniserState.Rcdata)
@@ -831,7 +821,7 @@ class InBody <: HtmlTreeBuilderState {
             builder.transition(Text)
         }
     }
-    private func inBodyStartTagXmp(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Unit {
+    private func inBodyStartTagXmp(builder: HtmlTreeBuilder, startTag: StartTagToken): Unit {
         if (builder.inButtonScope("p")) {
             builder.processEndTag("p")
         }
@@ -839,12 +829,11 @@ class InBody <: HtmlTreeBuilderState {
         builder.framesetOk(false)
         handleRawtext(startTag, builder)
     }
-    private func inBodyStartTagIframe(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Unit {
+    private func inBodyStartTagIframe(builder: HtmlTreeBuilder, startTag: StartTagToken): Unit {
         builder.framesetOk(false)
         handleRawtext(startTag, builder)
     }
-    private func inBodyStartTagSelect(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
-        (tk, builder, name)
+    private func inBodyStartTagSelect(builder: HtmlTreeBuilder, startTag: StartTagToken): Bool {
         builder.reconstructFormattingElements()
         builder.insert(startTag)
         builder.framesetOk(false)
@@ -861,15 +850,15 @@ class InBody <: HtmlTreeBuilderState {
         }
         return true
     }
-    private func inBodyStartTagMath(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Unit {
+    private func inBodyStartTagMath(builder: HtmlTreeBuilder, startTag: StartTagToken): Unit {
         builder.reconstructFormattingElements()
         builder.insert(startTag)
     }
-    private func inBodyStartTagSvg(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Unit {
+    private func inBodyStartTagSvg(builder: HtmlTreeBuilder, startTag: StartTagToken): Unit {
         builder.reconstructFormattingElements()
         builder.insert(startTag)
     }
-    private func inBodyStartTagH1H2H3H4H5H6(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Unit {
+    private func inBodyStartTagH1H2H3H4H5H6(builder: HtmlTreeBuilder, startTag: StartTagToken): Unit {
         if (builder.inButtonScope("p")) {
             builder.processEndTag("p")
         }
@@ -879,7 +868,7 @@ class InBody <: HtmlTreeBuilderState {
         }
         builder.insert(startTag)
     }
-    private func inBodyStartTagPreListing(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Unit {
+    private func inBodyStartTagPreListing(builder: HtmlTreeBuilder, startTag: StartTagToken): Unit {
         if (builder.inButtonScope("p")) {
             builder.processEndTag("p")
         }
@@ -887,8 +876,7 @@ class InBody <: HtmlTreeBuilderState {
         builder.reader?.matchConsume("\n") // ignore LF if next token
         builder.framesetOk(false)
     }
-    private func inBodyStartTagDddt(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
-        (tk, builder, name)
+    private func inBodyStartTagDddt(builder: HtmlTreeBuilder, startTag: StartTagToken): Bool {
         var stack: ArrayList<Element>
         var el: Element
         builder.framesetOk(false)
@@ -915,15 +903,14 @@ class InBody <: HtmlTreeBuilderState {
         builder.insert(startTag)
         return true
     }
-    private func inBodyStartTagOptgroupOption(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Unit {
+    private func inBodyStartTagOptgroupOption(builder: HtmlTreeBuilder, startTag: StartTagToken): Unit {
         if (builder.currentElementIs("option")) {
             builder.processEndTag("option")
         }
         builder.reconstructFormattingElements()
         builder.insert(startTag)
     }
-    private func inBodyStartTagRprt(tk: Token, builder: HtmlTreeBuilder, startTag: StartTagToken, name: String): Bool {
-        (tk, builder, name)
+    private func inBodyStartTagRprt(builder: HtmlTreeBuilder, startTag: StartTagToken): Bool {
         if (builder.inScope("ruby")) {
             builder.generateImpliedEndTags()
             if (!builder.currentElementIs("ruby")) {
@@ -934,23 +921,13 @@ class InBody <: HtmlTreeBuilderState {
         }
         return true
     }
-    private func inBodyStartTagAreaBrEmbedImgKeygenWbr(
-        tk: Token,
-        builder: HtmlTreeBuilder,
-        startTag: StartTagToken,
-        name: String
-    ): Unit {
+    private func inBodyStartTagAreaBrEmbedImgKeygenWbr(builder: HtmlTreeBuilder, startTag: StartTagToken): Unit {
         // InBodyStartEmptyFormatters:
         builder.reconstructFormattingElements()
         builder.insertEmpty(startTag)
         builder.framesetOk(false)
     }
-    private func inBodyStartTagBBigCodeEmFontISSmallStrikeStrongTtU(
-        tk: Token,
-        builder: HtmlTreeBuilder,
-        startTag: StartTagToken,
-        name: String
-    ): Unit {
+    private func inBodyStartTagBBigCodeEmFontISSmallStrikeStrongTtU(builder: HtmlTreeBuilder, startTag: StartTagToken): Unit {
         // Formatters:
         builder.reconstructFormattingElements()
         let el = builder.insert(startTag)
@@ -992,17 +969,17 @@ class InBody <: HtmlTreeBuilderState {
         match (name) {
             case "template" => builder.process(tk, InHead)
             case "sarcasm" | "span" => return anyOtherEndTag(tk, builder) // same as final fall through, but saves short circuit
-            case "li" => return inBodyEndTagLi(tk, builder, name)
-            case "body" => return inBodyEndTagBody(tk, builder, name)
+            case "li" => return inBodyEndTagLi(builder, name)
+            case "body" => return inBodyEndTagBody(tk, builder)
             case "html" =>
                 let notIgnored = builder.processEndTag("body")
                 if (notIgnored) {
                     return builder.process(endTag)
                 }
-            case "form" => return inBodyEndTagForm(tk, builder, name)
-            case "p" => return inBodyEndTagP(tk, builder, name, endTag)
-            case "dd" | "dt" => return inBodyEndTagDdDt(tk, builder, name)
-            case "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => return inBodyEndTagH(tk, builder, name)
+            case "form" => return inBodyEndTagForm(builder, name)
+            case "p" => return inBodyEndTagP(builder, name, endTag)
+            case "dd" | "dt" => return inBodyEndTagDdDt(builder, name)
+            case "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => return inBodyEndTagH(builder, name)
             case "br" =>
                 builder.error(this)
                 builder.processStartTag("br")
@@ -1011,7 +988,7 @@ class InBody <: HtmlTreeBuilderState {
         }
         return true
     }
-    private func inBodyEndTagLi(tk: Token, builder: HtmlTreeBuilder, name: String): Bool {
+    private func inBodyEndTagLi(builder: HtmlTreeBuilder, name: String): Bool {
         if (!builder.inListItemScope(name)) {
             builder.error(this)
             return false
@@ -1024,7 +1001,7 @@ class InBody <: HtmlTreeBuilderState {
         }
         return true
     }
-    private func inBodyEndTagBody(tk: Token, builder: HtmlTreeBuilder, name: String): Bool {
+    private func inBodyEndTagBody(tk: Token, builder: HtmlTreeBuilder): Bool {
         if (!builder.inScope("body")) {
             builder.error(this)
             return false
@@ -1034,7 +1011,7 @@ class InBody <: HtmlTreeBuilderState {
         }
         return true
     }
-    private func inBodyEndTagP(tk: Token, builder: HtmlTreeBuilder, name: String, endTag: EndTagToken): Bool {
+    private func inBodyEndTagP(builder: HtmlTreeBuilder, name: String, endTag: EndTagToken): Bool {
         if (!builder.inButtonScope(name)) {
             builder.error(this)
             builder.processStartTag(name) // if no p to close, creates an empty <p></p>
@@ -1048,7 +1025,7 @@ class InBody <: HtmlTreeBuilderState {
         }
         return true
     }
-    private func inBodyEndTagDdDt(tk: Token, builder: HtmlTreeBuilder, name: String): Bool {
+    private func inBodyEndTagDdDt(builder: HtmlTreeBuilder, name: String): Bool {
         if (!builder.inScope(name)) {
             builder.error(this)
             return false
@@ -1061,7 +1038,7 @@ class InBody <: HtmlTreeBuilderState {
         }
         return true
     }
-    private func inBodyEndTagH(tk: Token, builder: HtmlTreeBuilder, name: String): Bool {
+    private func inBodyEndTagH(builder: HtmlTreeBuilder, name: String): Bool {
         if (!builder.inScope(Constants.Headings)) {
             builder.error(this)
             return false
@@ -1074,8 +1051,7 @@ class InBody <: HtmlTreeBuilderState {
         }
         return true
     }
-    private func inBodyEndTagForm(tk: Token, builder: HtmlTreeBuilder, name: String): Bool {
-        (tk, builder, name)
+    private func inBodyEndTagForm(builder: HtmlTreeBuilder, name: String): Bool {
         if (!builder.onStack("template")) {
             let currentForm = builder.getFormElement()
             builder.setFormElement(None)
@@ -1858,7 +1834,7 @@ class InSelect <: HtmlTreeBuilderState {
     }
 
     private func anythingElse(tk: Token, builder: HtmlTreeBuilder): Bool {
-        (tk, builder)
+        tk
         builder.error(this)
         return false
     }

@@ -177,9 +177,8 @@ class StringUtil {
         var chars: Array<Char> = string.toArray()
         for (i in 0..chars.size) {
             var char: Char = chars[i]
-            match (numberRegex.matcher(char.toString()).find()) {
-                case None => return false
-                case Some(v) => ()
+            if (numberRegex.matcher(char.toString()).find().isNone()) {
+                return false
             }
         }
         return true
@@ -280,7 +279,7 @@ class StringUtil {
     static func matcherUrl(relUrl: String): String {
         return match (validUriScheme.matcher(relUrl).find()) {
             case None => ""
-            case Some(v) => relUrl
+            case _ => relUrl
         }
     }
 

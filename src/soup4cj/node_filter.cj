@@ -21,6 +21,7 @@ public interface NodeFilter {
      * @return Filter decision
      */
     func tail(node: Node, depth: Int64): FilterResult {
+        (node, depth)
         return FilterResult.CONTINUE
     }
 }

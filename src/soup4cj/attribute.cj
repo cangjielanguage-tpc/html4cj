@@ -198,7 +198,7 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
             keyNew = xmlKeyReplace.matcher(keyNew).replaceAll("")
             match (Matcher(xmlKeyValid, keyNew).fullMatch()) {
                 case None => return None
-                case Some(v) => return keyNew
+                case _ => return keyNew
             }
         } else if (syntaxEnum == Syntax.htmlSyntax) {
             let charBool: (Char) -> Bool = {

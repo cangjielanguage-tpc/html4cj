@@ -88,6 +88,7 @@ public class DocumentType <: LeafNode {
         depth: Int64,
         documentOutputSettings: DocumentOutputSettings
     ): Unit {
+        depth
         // add a newline if the doctype has a preceding node (which must be a comment)
         if (siblingIndexInt > 0 && documentOutputSettings.prettyPrint()) {
             stringBuilder.append('\n')
@@ -113,7 +114,7 @@ public class DocumentType <: LeafNode {
         stringBuilder.append('>')
     }
 
-    protected override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {}
+    protected override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {(accum, depth, out)}
 
     private func has(attribute: String): Bool {
         return !StringUtil.isBlank(attr(attribute))
