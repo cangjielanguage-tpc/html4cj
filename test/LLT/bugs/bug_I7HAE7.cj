@@ -1,0 +1,21 @@
+// EXEC: cjc %import-path %L %l %f
+// EXEC: ./main
+from soup4cj import soup4cj.*
+from std import unittest.*
+from std import unittest.testmacro.*
+
+main(): Int64 {
+    let reference: String =
+        "<div id=div1><p>Hello</p><p>Another <b>element</b></p><div id=div2><img src=foo.png></div></div>"
+    var doc: Document = Soup4cj.parse(reference)
+    var varBool: Bool = false
+    try {
+        Selector.selectFirst(" ", doc)
+    } catch (e: Exception) {
+        varBool = true
+        @Assert("Could not parse query '': unexpected token at ''", e.message)
+    }
+    @Assert(true, varBool)
+
+    return 0
+}
