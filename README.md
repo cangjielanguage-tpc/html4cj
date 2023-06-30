@@ -31,9 +31,12 @@
 
 ```shell
 .
-├─ README.md
+├─ .gitignore
+├─ CHANGELOG.md
 ├─ gitee_gate.cfg
 ├─ module.json
+├─ README.md
+├─ README.OpenSource
 ├─ doc
 │   ├─ assets
 │   └─ feature_api.md
@@ -41,12 +44,19 @@
 │  └─ soup4cj
 └─ test
     ├─ HLT
-    └─ LLT
+    ├─ htmltests
+    ├─ LLT
+    └─ LLT_TEST
 ```
 
 - `doc`  文档目录，用于存放API接口等文档
 - `src`  源码目录
 - `test` 测试目录
+- `test HLT` HLT用例
+- `test htmltests` 测试用到的文件
+- `test LLT` public接口LLT用例
+- `test LLT_TEST` 所有接口的LLT用例
+
 
 ### 接口说明
 
@@ -88,40 +98,34 @@ cpm test - V   ---> 执行 test/LLT 用例
 
 #### 属性
 
-功能示例描述:节点属性 - 单个属性
-
 示例代码如下：
 
 ```cangjie
 from soup4cj import soup4cj.*
 
 main(): Int64 {
-    var attr: Attribute = Attribute("key", "value &")
-    if (attr.html().equals("key=\"value &amp;\"")) {
+    var doc: Document = Soup4cj.parse("<a href=/foo>Hello</a>", "https://jsoup.org/")
+    var a: Element = doc.select("a").first().getOrThrow()
+    if (a.attr("href") == "/foo") {
         println("pass1")
     }
-    if (attr.toString().equals(attr.html())) {
+    if (a.attr("abs:href") == "https://jsoup.org/foo") {
         println("pass2")
     }
-    if (attr.getKey().equals("key")) {
+    if (a.hasAttr("abs:href")) {
         println("pass3")
     }
-    if (attr.getValue().equals("value &")) {
+    if (a.hasAttr("abs:href")) {
+        println("pass3")
+    }
+    if (a.baseUri() == "https://jsoup.org/") {
         println("pass4")
     }
-    if (attr.hasDeclaredValue()) {
+    if (a.nodeName() == "a") {
         println("pass5")
     }
-    var attr1: Attribute = attr.clone()
-    if (attr == attr1) {
+    if (a.html() == "Hello") {
         println("pass6")
-    }
-    if (attr.hashCode() == attr1.hashCode()) {
-        println("pass7")
-    }
-    var attr2: Attribute = Attribute("key", "value1", Attributes())
-    if (attr != attr2) {
-        println("pass8")
     }
 
     return 0
@@ -137,99 +141,6 @@ pass3
 pass4
 pass5
 pass6
-pass7
-pass8
-```
-
-功能示例描述:节点属性 - 属性列表
-
-示例代码如下：
-
-```cangjie
-from soup4cj import soup4cj.*
-
-main(): Int64 {
-    var attributes1: Attributes = Attributes()
-    attributes1.put("Tot", "a&p")
-    attributes1.put("Hello", "There")
-    attributes1.put("data-name", "Jsoup")
-    if (attributes1.size == 3) {
-        println("pass1")
-    }
-    if (attributes1.get("Tot").equals("a&p")) {
-        println("pass2")
-    }
-    attributes1.remove("Tot")
-    if (attributes1.get("Tot").equals("")) {
-        println("pass3")
-    }
-    if (attributes1.size == 2) {
-        println("pass4")
-    }
-    if (attributes1.get("HELLO").equals("")) {
-        println("pass5")
-    }
-    if (attributes1.getIgnoreCase("HELLO").equals("There")) {
-        println("pass6")
-    }
-    if (!attributes1.hasKey("HELLO")) {
-        println("pass7")
-    }
-    if (attributes1.hasKeyIgnoreCase("HELLO")) {
-        println("pass8")
-    }
-    if (attributes1.dataSize == 1) {
-        println("pass9")
-    }
-    if (attributes1.getData("name").getOrThrow().equals("Jsoup")) {
-        println("pass10")
-    }
-    var attr: Attribute = Attribute("key", "value &")
-    attributes1.put(attr)
-    if (attributes1.size == 3) {
-        println("pass11")
-    }
-    if (!attributes1.isEmpty()) {
-        println("pass12")
-    }
-    if (attributes1.toString() == attributes1.html()) {
-        println("pass13")
-    }
-    if (attributes1.hasDeclaredValueForKeyIgnoreCase("key")) {
-        println("pass14")
-    }
-    var attributes2: Attributes = attributes1.clone()
-    if (attributes1 == attributes2) {
-        println("pass15")
-    }
-    var attributes3: Attributes = Attributes()
-    if (attributes1 != attributes3) {
-        println("pass16")
-    }
-
-    return 0
-}
-```
-
-执行结果如下：
-
-```shell
-pass1
-pass2
-pass3
-pass4
-pass5
-pass6
-pass7
-pass8
-pass9
-pass10
-pass11
-pass12
-pass13
-pass14
-pass15
-pass16
 ```
 
 ## <img alt="" src="./doc/assets/readme-icon-contribute.png" style="display: inline-block;" width=3%/> 参与贡献
