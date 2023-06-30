@@ -5,7 +5,7 @@ public class PseudoTextElement <: Element {
         super(tag, baseUri, attributes)
     }
 
-    protected override func outerHtmlHead(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {}
+    protected override func outerHtmlHead(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {(accum, depth, out)}
 
-    protected override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {}
+    protected override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {(accum, depth, out)}
 }

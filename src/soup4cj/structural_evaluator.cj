@@ -28,6 +28,7 @@ class StructuralEvaluatorHas <: StructuralEvaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        root
         // for :has, we only want to match children (or below), not the input element. And we want to minimize GCs
         for (i in 0..element.childNodeSize()) {
             var node: Node = element.childNode(i)

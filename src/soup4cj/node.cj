@@ -831,7 +831,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
                     case None => FormElement(v.tagValue, baseUri(), None)
                     case Some(s) => FormElement(v.tagValue, baseUri(), s.clone())
                 }
-            case v: Document => Document(baseUri())
+            case v: Document => Document(v.baseUri())
             case v: Element =>
                 match (v.attributesValue) {
                     case None => Element(v.tagValue, baseUri(), None)

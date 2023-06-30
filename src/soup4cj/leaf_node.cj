@@ -79,6 +79,7 @@ public abstract open class LeafNode <: Node {
     }
 
     protected override func doSetBaseUri(baseUri: String): Unit {
+        baseUri
         // noop
     }
 

@@ -128,6 +128,7 @@ class LinkedList<T> <: Collection<T> {
         if (index < (this.mySize >> 1)) {
             var firsts: ?LinkedListNode<T> = first
             for (i in 0..index) {
+                i
                 match (firsts) {
                     case Some(v) => firsts = v.next
                     case _ => ()

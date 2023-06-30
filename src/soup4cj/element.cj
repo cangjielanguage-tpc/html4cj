@@ -1640,6 +1640,7 @@ class WholeTextNodeVisitor <: NodeVisitor {
     }
 
     public override func head(node: Node, depth: Int64): Unit {
+        depth
         Element.appendWholeText(node, accum)
     }
 }
@@ -1652,6 +1653,7 @@ class HasTextNodeFilter <: NodeFilter {
     }
 
     public override func head(node: Node, depth: Int64): FilterResult {
+        depth
         if (node is TextNode) {
             var textNode: TextNode = (node as TextNode)()
             if (!textNode.isBlank()) {
@@ -1671,6 +1673,7 @@ class DataNodeVisitor <: NodeVisitor {
     }
 
     public override func head(childNode: Node, depth: Int64): Unit {
+        depth
         if (childNode is DataNode) {
             var data: DataNode = (childNode as DataNode)()
             sb.append(data.getWholeData())
@@ -1694,6 +1697,7 @@ class TextNodeVisitor <: NodeVisitor {
     }
 
     public override func head(node: Node, depth: Int64): Unit {
+        depth
         if (node is TextNode) {
             var textNode: TextNode = (node as TextNode)()
             Element.appendNormalisedText(accum, textNode)
@@ -1707,6 +1711,7 @@ class TextNodeVisitor <: NodeVisitor {
     }
 
     public override func tail(node: Node, depth: Int64): Unit {
+        depth
         // make sure there is a space between block tags and 
         // immediately following text nodes or inline elements <div>One</div>Two should be "One Two".
         if (node is Element) {

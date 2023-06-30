@@ -116,7 +116,7 @@ class Entities {
 
         // let encoder: CharsetEncoder = out.encoder()
         // let coreCharset: CoreCharset = out.coreCharset // init in out.prepareEncoder()
-        let length: Int64 = string.size
+        // let length: Int64 = string.size
 
         var skipped: Bool = false
         for (c in string) {
@@ -228,6 +228,7 @@ class Entities {
     }
 
     private static func canEncode(charset: CoreCharset, c: Char, fallback: ?Any): Bool {
+        fallback
         return match (charset) {
             case ascii => c < '\u{80}'
             case utf => true

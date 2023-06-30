@@ -61,6 +61,7 @@ public class XmlDeclaration <: LeafNode {
     }
 
     protected override func outerHtmlHead(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {
+        depth
         var str1: String
         if (isProcessingInstruction) {
             str1 = "!"
@@ -72,7 +73,7 @@ public class XmlDeclaration <: LeafNode {
         accum.append(str1).append(">")
     }
 
-    protected override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {}
+    protected override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {(accum, depth, out)}
 
     public func toString(): String {
         return outerHtml()

@@ -38,11 +38,12 @@ public class DataNode <: LeafNode {
     }
 
     protected override func outerHtmlHead(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {
+        (depth, out)
         // data is not escaped in return from data nodes, so " in script, style is plain
         accum.append(getWholeData())
     }
 
-    protected override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {}
+    protected override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {(accum, depth, out)}
 
     public func toString(): String {
         return outerHtml()

@@ -330,13 +330,13 @@ abstract class TagToken <: Token {
 
     func appendAttributeName(append: String): Unit {
         // might have None Chars because we eat in one pass - need to replace with None replacement Character
-        let _append = append.replace(TokeniserState.nullChar, Tokeniser.replacementChar)
+        let appendSafe = append.replace(TokeniserState.nullChar, Tokeniser.replacementChar)
 
         ensureAttrName()
         if (attrName.size == 0) {
-            attrNameS = append
+            attrNameS = appendSafe
         } else {
-            attrName.append(append)
+            attrName.append(appendSafe)
         }
     }
 
