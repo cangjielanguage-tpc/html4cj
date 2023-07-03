@@ -122,13 +122,13 @@ public class Parser
 ```cangjie
     /*
      * 创建一个新的解析器作为它的深层副本: 包括初始化一个新的 TreeBuilder.
-     * @return a copied parser
+     * @return Parser对象
      */
     public func newInstance(): Parser
 
     /*
      * 创建一个新的解析器
-     * @return Parser
+     * @return Parser对象
      */
     public static func htmlParser(): Parser
 ```
@@ -140,7 +140,7 @@ public class Parser
      * 将HTML解析为Document.
      * @param html      html文本
      * @param baseUri   用于解析相对链接
-     * @return Document
+     * @return Document对象
      */
     public func parseInput(html: String, baseUri: String): Document
 
@@ -148,7 +148,7 @@ public class Parser
      * 将HTML解析为Document.
      * @param html      html文本
      * @param baseUri   用于解析相对链接.
-     * @return Document
+     * @return Document对象
      */
     public static func parse(html: String, baseUri: String): Document
 
@@ -198,14 +198,14 @@ public class Parser
 ```cangjie
     /*
      * 设置ParseSettings, 控制标记和属性区分大小写.
-     * @param settings the new settings
-     * @return Parser
+     * @param 新设置
+     * @return Parser对象
      */
     public func settings(settings: ParseSettings): Parser
 
     /*
      * 获取当前ParseSettings
-     * @return ParseSettings
+     * @return ParseSettings对象
      */
     public func settings(): ParseSettings
 ```
@@ -222,7 +222,7 @@ public class Parser
     /*
      * 启用/停用异常追踪
      * @param maxErrors 最大异常数量, 0:无限制
-     * @return this, 链式调用
+     * @return Parser对象
      */
     public func setTrackErrors(maxErrors: Int64): Parser
 
@@ -241,7 +241,7 @@ public class Parser
     /*
      * 启用/停用位置跟踪. 如果true,节点将有一个position来跟踪它们在原始输入源中的创建位置.
      * @param trackPosition true启用 false停用
-     * @return this Parser, 链式调用
+     * @return Parser对象
      */
     public func setTrackPosition(trackPosition: Bool): Parser
 ```
@@ -323,14 +323,14 @@ public class Tag <: Equatable<Tag> & ToString & Hashable
      * 获取标签
      * @param tagName 标签名
      * @param settings 大小写设置
-     * @return The tag
+     * @return Tag对象
      */
     public static func valueOf(tagName: String, settings: ParseSettings): Tag
 
     /*
      * 获取标签, 保留大小写
      * @param tagName 标签名, 保留大小写
-     * @return The tag
+     * @return Tag对象
      */
     public static func valueOf(tagName: String): Tag
 ```
@@ -471,14 +471,14 @@ public class ParseErrorList <: Iterable<ParseError>
 ```cangjie
     /*
      * 空list
-     * @return ParseErrorList
+     * @return ParseErrorList对象
      */
     public static func noTracking(): ParseErrorList
 
     /*
      * 指定长度list
-     * @param maxSize 
-     * @return ParseErrorList
+     * @param maxSize 最大长度
+     * @return ParseErrorList对象
      */
     public static func tracking(maxSize: Int64): ParseErrorList
 ```
@@ -659,7 +659,7 @@ public class Selector
      * 查找匹配选择器的元素
      * @param query CSS选择器
      * @param root  查询的起始节点
-     * @return matching elements, empty if none
+     * @return 匹配元素，如果没有则为空Elements
      */
     public static func select(query: String, root: Element): Elements
 
@@ -667,7 +667,7 @@ public class Selector
      * 查找匹配选择器的元素
      * @param evaluator 自定义过滤器 对遍历的每个节点执行
      * @param root 查询的起始节点
-     * @return matching elements, empty if none
+     * @return 匹配元素，如果没有则为空Elements
      */
     public static func select(evaluator: Evaluator, root: Element): Elements
 
@@ -675,7 +675,7 @@ public class Selector
      * 查找匹配选择器的元素
      * @param query CSS选择器
      * @param roots 查询的起始节点 多个
-     * @return matching elements, empty if none
+     * @return 匹配元素，如果没有则为空Elements
      */
     public static func select(query: String, roots: Iterable<Element>): Elements
 
@@ -683,7 +683,7 @@ public class Selector
      * 查找第一个匹配选择器的元素
      * @param cssQuery CSS选择器
      * @param root 查询的起始节点
-     * @return the matching element, or none.
+     * @return 匹配元素，如果没有则为None
      */
     public static func selectFirst(cssQuery: String, root: Element): ?Element
 ```
@@ -769,62 +769,62 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements>
      * 为所有匹配的元素设置属性. 
      * @param attributeKey 属性名
      * @param attributeValue 属性值
-     * @return this
+     * @return Elements对象
      */
     public func attr(attributeKey: String, attributeValue: String): Elements
 
     /*
      * 从每个匹配的元素中删除一个属性. 
      * @param attributeKey 要删除的属性名
-     * @return this
+     * @return Elements对象
      */
     public func removeAttr(attributeKey: String): Elements
 
     /*
      * 将类名添加到每个匹配元素的 class 属性中. 
-     * @param className class name to add
-     * @return this
+     * @param className 要添加的类名
+     * @return Elements对象
      */
     public func addClass(className: String): Elements
 
     /*
      * 如果存在, 则从每个匹配元素的 class 属性中删除类名. 
-     * @param className class name to remove
-     * @return this
+     * @param className 要添加的类名
+     * @return Elements对象
      */
     public func removeClass(className: String): Elements
 
     /*
      * 在每个匹配元素上toggleClass
-     * @param className
-     * @return this
+     * @param className 要添加的类名
+     * @return Elements对象
      */
     public func toggleClass(className: String): Elements
 
     /*
      * 确定任何元素的 class 属性中是否设置了这个类名. 
-     * @param className class name to check for
-     * @return true if any do, false if none do
+     * @param className 要检查的类名
+     * @return 有值为true，没有为false
      */
     public func hasClass(className: String): Bool
 
     /*
      * 获取第一个匹配元素的val()
-     * @return String or ""
+     * @return val数据 或者 ""
      */
     public func val(): String
 
     /*
      * 在每个匹配的元素中设置val(value)
      * @param value 要设置到每个匹配元素中的值
-     * @return this (for chaining)
+     * @return Elements对象
      */
     public func val(value: String): Elements
 
     /*
      * 更新(重命名)每个匹配元素的标签名.
      * @param tagName 新标签名
-     * @return this, for chaining
+     * @return Elements对象
      */
     public func tagName(tagName: String): Elements
 ```
@@ -882,28 +882,28 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements>
     /*
      * 将提供的 HTML 添加到每个匹配元素的内部 HTML 的开头.
      * @param html 在每个元素内添加 HTML, 在现有的 HTML 之前
-     * @return this, for chaining
+     * @return Elements对象
      */
     public func prepend(html: String): Elements
 
     /*
      * 将提供的 HTML 添加到每个匹配元素的内部 HTML 的末尾.
      * @param html 在每个元素中添加 HTML, 在现有的 HTML 之后
-     * @return this, for chaining
+     * @return Elements对象
      */
     public func append(html: String): Elements
 
     /*
      * 在每个元素中添加 HTML, 在现有的 HTML 之后.
      * @param html 在每个元素之前插入 HTML
-     * @return this, for chaining
+     * @return Elements对象
      */
     public func before(html: String): Elements
 
     /*
      * 在每个匹配元素的外部 HTML 之后插入提供的 HTML.
      * @param html 在每个元素后面插入 HTML
-     * @return this, for chaining
+     * @return Elements对象
      */
     public func after(html: String): Elements
 
@@ -913,7 +913,7 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements>
      * doc.select("b").wrap("<i></i>"); 
      * becomes <p><i><b>This</b></i> is <i><b>jsoup</b></i></p>
      * @param html 包围每个元素的 HTML, e.g. <div class="head"></div>.
-     * @return this (for chaining)
+     * @return Elements对象
      */
     public func wrap(html: String): Elements
 
@@ -923,7 +923,7 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements>
      * <div><font>One</font> <font><a href="/">Two</a></font></div>
      * doc.select("font").unwrap();
      * HTML = <div>One <a href="/">Two</a></div>
-     * @return this (for chaining)
+     * @return Elements对象
      */
     public func unwrap(): Elements
 
@@ -932,7 +932,7 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements>
      * E.g. HTML: <div><p>Hello <b>there</b></p> <p>now</p></div> 
      * doc.select("p").empty(); 
      * HTML = <div><p></p> <p></p></div>
-     * @return this, for chaining
+     * @return Elements对象
      */
     public func empty(): Elements
 
@@ -941,7 +941,7 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements>
      * E.g. HTML: <div><p>Hello</p> <p>there</p> <img /></div> 
      * doc.select("p").remove(); 
      * HTML = <div> <img /></div>
-     * @return this, for chaining
+     * @return Elements对象
      */
     public func remove(): Elements
 ```
@@ -968,21 +968,21 @@ all = 所有 = 匹配所有 = 贪婪匹配
 ```cangjie
     /*
      * 在此元素列表中查找匹配的元素.
-     * @param query A Selector query
+     * @param query 选择器查询
      * @return 匹配列表或空列表
      */
     public func select(query: String): Elements
 
     /*
      * 获取此列表中每个元素的直接后元素.
-     * @return next element siblings.
+     * @return 下一个同级Elements对象。
      */
     public func next(): Elements
 
     /*
      * 获取此列表中每个元素的直接后元素, 并通过查询进行筛选.
      * @param query CSS query 用于匹配后元素
-     * @return next element siblings.
+     * @return 下一个同级Elements对象。
      */
     public func next(query: String): Elements
 
@@ -1073,7 +1073,7 @@ all = 所有 = 匹配所有 = 贪婪匹配
 
     /*
      * 测试是否有任何匹配的元素与提供的查询匹配.
-     * @param query A selector
+     * @param query 选择器
      * @return 如果列表中至少有一个元素与查询匹配, 则为 true.
      */
     public func check(query: String): Bool
@@ -1103,14 +1103,14 @@ all = 所有 = 匹配所有 = 贪婪匹配
     /*
      * 对每个选定的元素执行深度优先遍历.
      * @param nodeVisitor 要在每个节点上执行的visitor
-     * @return this, for chaining
+     * @return Elements对象
      */
     public func traverse(nodeVisitor: NodeVisitor): Elements
 
     /*
      * 对每个选定的元素执行深度优先过滤.
      * @param nodeFilter 要在每个节点上执行的filter
-     * @return this, for chaining
+     * @return Elements对象
      */
     public func filter(nodeFilter: NodeFilter): Elements
 ```
@@ -1800,7 +1800,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
     * 通过属性的键获取属性的值。
     *
     * @参数 attributeKey 属性键
-    * @返回值 如果时true代表有父节点，否则没有
+    * @返回值 属性值
     */
     public open func attr(attributeKey: String): String
 
@@ -2414,7 +2414,7 @@ public open class Element <: Node & Equatable<Element> {
     /*
     * 判断当前节点是否为块级结构
     *
-    * @返回值 否为块级结构
+    * @返回值 否为块级结构，true为块级结构，false不是块级结构
     */
     public func isBlock(): Bool
 
@@ -2488,9 +2488,9 @@ public open class Element <: Node & Equatable<Element> {
     public func childrenSize(): Int64
 
     /*
-     * 获取当前节点的子文本节点。
+     * 获取当前节点的子节点。
      *
-     * @返回值 当前节点的子文本节点。
+     * @返回值 当前节点的子节点。
      */
     public func children(): Elements
 
@@ -4046,22 +4046,72 @@ pass14
 
 ```cangjie
 public abstract open class LeafNode <: Node {
+    /*
+    * 获取元素的所有属性。
+    *
+    * @返回值 属性
+    */
     public override func attributes(): Attributes
 
+    /*
+    * 通过属性的键获取属性的值。
+    *
+    * @参数 key 属性键
+    * @返回值 如果时true代表有父节点，否则没有
+    */
     public override func attr(key: String): String
 
+    /*
+    * 设置属性键值对
+    *
+    * @参数 key 属性键
+    * @参数 value 属性值
+    * @返回值 当前节点
+    */
     public override func attr(key: String, value: String): Node
 
+    /*
+     * 检查是否有任何匹配的元素定义了此属性.
+     * @param attributeKey 属性key
+     * @return Bool
+     */
     public override func hasAttr(key: String): Bool
 
+    /*
+    * 从该节点中删除一个属性。
+    *
+    * @参数 attributeKey 要删除的属性。
+    * @返回值 当前节点
+    */
     public override func removeAttr(key: String): Node
 
+    /*
+    * 从可能是相对的URL属性中获取绝对URL
+    *
+    * @参数 baseUri 属性键
+    * @返回值 如果可以生成，则为绝对URL；如果属性丢失或无法成功生成URL，则为空字符串
+    */
     public override func absUrl(key: String): String
 
+    /*
+    * 获取应用于此节点的基本URI。
+    *
+    * @返回值 基本URI
+    */
     public override func baseUri(): String
 
+    /*
+    * 获取此节点包含的子节点数。
+    *
+    * @返回值 此节点包含的子节点数。
+    */
     public override func childNodeSize(): Int64
 
+    /*
+    * 删除此节点的所有子节点。
+    *
+    * @返回值 当前节点。
+    */
     public override func empty(): Node
 }
 ```
