@@ -6,6 +6,7 @@ from std import unittest.testmacro.*
 
 main(): Int64 {
     let tester = TagTest()
+
     tester.isCaseSensitive()
     tester.canBeInsensitive()
     tester.trims()
@@ -17,6 +18,7 @@ main(): Int64 {
     tester.valueOfChecksNotEmpty()
     tester.knownTags()
     tester.initTest()
+
     0
 }
 
@@ -110,12 +112,14 @@ public class TagTest {
     @TestCase
     public func valueOfChecksNotEmpty(): Unit {
         // 9
+        var isBool = false
         try {
             Tag.valueOf(" ")
         } catch (e: ValidationException) {
-            return
+            (e)
+            isBool = true
         }
-        throw Exception()
+        @Assert(isBool, true)
 
         println("Pass9")
     }
@@ -140,9 +144,9 @@ public class TagTest {
         @Assert(false, foo2.preserveWhitespace())
         @Assert(false, foo2.isFormListed())
         @Assert(false, foo2.isFormSubmittable())
+
         // foo2.setSelfClosing()
         // @Assert(foo1.hashCode() == foo2.hashCode(), false)
-
         println("Pass11")
     }
 }

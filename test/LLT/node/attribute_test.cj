@@ -53,7 +53,7 @@ public class AttributeTest {
         // 3
         var threw: Bool = false
         try {
-            var attr3: Attribute = Attribute(" ", "Check")
+            Attribute(" ", "Check")
         } catch (validationException: ValidationException) {
             threw = true
         }

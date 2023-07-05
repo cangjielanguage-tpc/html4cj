@@ -54,7 +54,7 @@ public class ParseErrorList <: Iterable<ParseError> {
     private let initialCapacity: Int64
     private let maxSize: Int64
     private let arr: ArrayList<ParseError>
-    public prop let size: Int64 {
+    public prop size: Int64 {
         get() {
             arr.size
         }

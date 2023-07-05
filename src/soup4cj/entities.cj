@@ -296,7 +296,7 @@ public enum EscapeMode <: Equatable<EscapeMode> & ToString {
     | extended
 
     // table of named references to their codepoints. sorted so we can binary search. built by BuildEntities.
-    private prop let nameKeys: Array<String> {
+    private prop nameKeys: Array<String> {
         get() {
             match (this) {
                 case xhtml => Entities.xhtmlData[0]
@@ -307,7 +307,7 @@ public enum EscapeMode <: Equatable<EscapeMode> & ToString {
     }
 
     // limitation is the few references with multiple characters; those go into multipoints.
-    private prop let codeVals: Array<Int64> {
+    private prop codeVals: Array<Int64> {
         get() {
             match (this) {
                 case xhtml => Entities.xhtmlData[1]
@@ -319,7 +319,7 @@ public enum EscapeMode <: Equatable<EscapeMode> & ToString {
 
     // table of codepoints to named entities.
     // we don't support multicodepoints to single named value currently
-    private prop let codeKeys: Array<Int64> {
+    private prop codeKeys: Array<Int64> {
         get() {
             match (this) {
                 case xhtml => Entities.xhtmlData[2]
@@ -329,7 +329,7 @@ public enum EscapeMode <: Equatable<EscapeMode> & ToString {
         }
     }
 
-    private prop let nameVals: Array<String> {
+    private prop nameVals: Array<String> {
         get() {
             match (this) {
                 case xhtml => Entities.xhtmlData[3]

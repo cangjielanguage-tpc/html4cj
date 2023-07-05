@@ -440,7 +440,8 @@ public class ElementsTest {
     @TestCase
     public func eachText(): Unit {
         let doc: Document = Soup4cj.parse(
-            "<div><p>1<p>2<p>3<p>4<p>5<p>6</div><div><p>7<p>8<p>9<p>10<p>11<p>12<p></p></div>")
+            "<div><p>1<p>2<p>3<p>4<p>5<p>6</div><div><p>7<p>8<p>9<p>10<p>11<p>12<p></p></div>"
+        )
         let divText: ArrayList<String> = doc.select("div").eachText()
         @Assert(2, divText.size)
         @Assert("1 2 3 4 5 6", divText[0])
@@ -480,13 +481,18 @@ public class ElementsTest {
 
 class MyVisitor <: NodeVisitor {
     let accum: StringBuilder
+
     init(accum: StringBuilder) {
         this.accum = accum
     }
+
     public func head(node: Node, depth: Int64): Unit {
+        (node, depth)
         accum.append("<").append(node.nodeName()).append(">")
     }
+
     public func tail(node: Node, depth: Int64): Unit {
+        (node, depth)
         accum.append("</").append(node.nodeName()).append(">")
     }
 }

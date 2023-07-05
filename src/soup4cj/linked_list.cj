@@ -16,7 +16,7 @@ class LinkedList<T> <: Collection<T> {
 
     public init() {}
 
-    public prop let size: Int64 {
+    public prop size: Int64 {
         get() {
             return this.mySize
         }

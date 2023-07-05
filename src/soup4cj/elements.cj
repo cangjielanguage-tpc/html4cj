@@ -6,13 +6,13 @@ package soup4cj
 public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
     private var elementsValue: ArrayList<Element>
 
-    public prop let elementArr: ArrayList<Element> {
+    public prop elementArr: ArrayList<Element> {
         get() {
             elementsValue
         }
     }
 
-    public prop let size: Int64 {
+    public prop size: Int64 {
         get() {
             elementsValue.size
         }
