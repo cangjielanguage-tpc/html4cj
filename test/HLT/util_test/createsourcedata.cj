@@ -89,7 +89,7 @@ public class SourceData <:Collection<String>{
         return resStr
     }
 
-    public prop let size: Int64 {
+    public prop size: Int64 {
         get() {
             return this.memberStr.size
         }

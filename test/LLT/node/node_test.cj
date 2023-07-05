@@ -150,8 +150,8 @@ public class NodeTest {
     public func handleAbsOnFileUris(): Unit {
         // 7
         var doc: Document = Soup4cj.parse("<a href='password'>One/a><a href='/var/log/messages'>Two</a>", "file:/etc/")
-        var one: Element = doc.select("a").first().getOrThrow()
-        var two: Element = doc.select("a").elementArr[1]
+        doc.select("a").first().getOrThrow()
+        doc.select("a").elementArr[1]
 
         println("Pass7")
     }
@@ -460,7 +460,7 @@ public class NodeTest {
         @Assert(div != None, true)
         var text: ?TextNode = div.getOrThrow().childNode(0) as TextNode
         match (text) {
-            case Some(v: TextNode) => ()
+            case Some(v: TextNode) => (v)
             case _ => @Assert(false, true)
         }
         var textClone: TextNode = text.getOrThrow().clone()
@@ -533,9 +533,11 @@ class TrestNodeVisitor <: NodeVisitor {
         this.accum = accum
     }
     public override func head(node: Node, deptT: Int64): Unit {
+        deptT
         accum.append("<").append(node.nodeName()).append(">")
     }
     public override func tail(node: Node, deptT: Int64): Unit {
+        deptT
         accum.append("</").append(node.nodeName()).append(">")
     }
 }

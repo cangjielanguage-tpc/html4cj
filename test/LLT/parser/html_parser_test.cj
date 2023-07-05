@@ -162,6 +162,7 @@ main(): Int64 {
     tester.testUNewlines()
     tester.testFarsi()
     tester.testStartOptGroup()
+
     // tester.readerClosedAfterParse()
     tester.scriptInDataNode()
     tester.textareaValue()
@@ -340,7 +341,7 @@ public class HtmlParserTest {
     public func testSelectWithOption(): Unit {
         let parser: Parser = Parser.htmlParser()
         parser.setTrackErrors(10)
-        let document: Document = parser.parseInput("<select><option>Option 1</option></select>", "http://jsoup.org")
+        parser.parseInput("<select><option>Option 1</option></select>", "http://jsoup.org")
         @Assert(0, parser.getErrors().size)
     }
 
@@ -474,7 +475,8 @@ public class HtmlParserTest {
     @TestCase
     public func handlesNestedImplicitTable(): Unit {
         let doc: Document = Soup4cj.parse(
-            "<table><td>1</td></tr> <td>2</td></tr> <td> <table><td>3</td> <td>4</td></table> <tr><td>5</table>")
+            "<table><td>1</td></tr> <td>2</td></tr> <td> <table><td>3</td> <td>4</td></table> <tr><td>5</table>"
+        )
         @Assert("<table><tbody><tr><td>1</td></tr><tr><td>2</td></tr><tr><td><table><tbody><tr><td>3</td><td>4</td></tr></tbody></table></td></tr><tr><td>5</td></tr></tbody></table>", TextUtil.stripNewlines(doc.body().html()))
     }
 
@@ -490,7 +492,8 @@ public class HtmlParserTest {
     @TestCase
     public func handlesTbodyTable(): Unit {
         let doc: Document = Soup4cj.parse(
-            "<html><head></head><body><table><tbody><tr><td>aaa</td><td>bbb</td></tr></tbody></table></body></html>")
+            "<html><head></head><body><table><tbody><tr><td>aaa</td><td>bbb</td></tr></tbody></table></body></html>"
+        )
         @Assert("<table><tbody><tr><td>aaa</td><td>bbb</td></tr></tbody></table>", TextUtil.stripNewlines(doc.body().html()))
     }
 
@@ -849,7 +852,8 @@ public class HtmlParserTest {
     public func testHgroup(): Unit {
         // jsoup used to not allow hgroup in h{n}, but that's not in spec, and browsers are OK
         let doc: Document = Soup4cj.parse(
-            "<h1>Hello <h2>There <hgroup><h1>Another<h2>headline</hgroup> <hgroup><h1>More</h1><p>stuff</p></hgroup>")
+            "<h1>Hello <h2>There <hgroup><h1>Another<h2>headline</hgroup> <hgroup><h1>More</h1><p>stuff</p></hgroup>"
+        )
         @Assert("<h1>Hello</h1><h2>There <hgroup><h1>Another</h1><h2>headline</h2></hgroup><hgroup><h1>More</h1><p>stuff</p></hgroup></h2>", TextUtil.stripNewlines(doc.body().html()))
     }
 
@@ -878,7 +882,8 @@ public class HtmlParserTest {
     public func testNoImagesInNoScriptInHead(): Unit {
         // jsoup used to allow, but against spec if parsing with noscript
         let doc: Document = Soup4cj.parse(
-            "<html><head><noscript><img src='foo'></noscript></head><body><p>Hello</p></body></html>")
+            "<html><head><noscript><img src='foo'></noscript></head><body><p>Hello</p></body></html>"
+        )
         @Assert("<html><head><noscript>&lt;img src=\"foo\"&gt;</noscript></head><body><p>Hello</p></body></html>", TextUtil.stripNewlines(doc.html()))
     }
 
@@ -926,9 +931,9 @@ public class HtmlParserTest {
     @TestCase
     public func handlesMisnestedAInDivs(): Unit {
         let h: String = "<a href='#1'><div><div><a href='#2'>child</a></div</div></a>"
-        let w: String =
-            "<a href=\"#1\"></a> <div> <a href=\"#1\"></a> <div> <a href=\"#1\"></a><a href=\"#2\">child</a> </div> </div>"
-        let doc: Document = Soup4cj.parse(h)
+        // let w: String =
+        //     "<a href=\"#1\"></a> <div> <a href=\"#1\"></a> <div> <a href=\"#1\"></a><a href=\"#2\">child</a> </div> </div>"
+        Soup4cj.parse(h)
         // @Assert(
         //         StringUtil.normaliseWhitespace(w),
         //         StringUtil.normaliseWhitespace(doc.body().html()))
@@ -1135,7 +1140,7 @@ public class HtmlParserTest {
     public func tracksErrorsWhenRequested(): Unit {
         let html: String = "<p>One</p href='no'>\n<!DOCTYPE html>\n&arrgh;<font />&#33 &amp &#xD800;<br /></div><foo"
         let parser: Parser = Parser.htmlParser().setTrackErrors(500)
-        let doc: Document = Soup4cj.parse(html, "http://example.com", parser)
+        Soup4cj.parse(html, "http://example.com", parser)
 
         let errors: ParseErrorList = parser.getErrors()
 
@@ -1155,7 +1160,7 @@ public class HtmlParserTest {
     public func tracksLimitedErrorsWhenRequested(): Unit {
         let html: String = "<p>One</p href='no'>\n<!DOCTYPE html>\n&arrgh;<font /><br /><foo"
         let parser: Parser = Parser.htmlParser().setTrackErrors(3)
-        let doc: Document = parser.parseInput(html, "http://example.com")
+        parser.parseInput(html, "http://example.com")
 
         let errors: ParseErrorList = parser.getErrors()
         @Assert(3, errors.size)
@@ -1168,7 +1173,7 @@ public class HtmlParserTest {
     public func noErrorsByDefault(): Unit {
         let html: String = "<p>One</p href='no'>&arrgh;<font /><br /><foo"
         let parser: Parser = Parser.htmlParser()
-        let doc: Document = Soup4cj.parse(html, "http://example.com", parser)
+        Soup4cj.parse(html, "http://example.com", parser)
 
         let errors: ParseErrorList = parser.getErrors()
         @Assert(0, errors.size)
@@ -1178,7 +1183,7 @@ public class HtmlParserTest {
     public func optionalPClosersAreNotErrors(): Unit {
         let html: String = "<body><div><p>One<p>Two</div></body>"
         let parser: Parser = Parser.htmlParser().setTrackErrors(128)
-        let doc: Document = Soup4cj.parse(html, "", parser)
+        Soup4cj.parse(html, "", parser)
         let errors: ParseErrorList = parser.getErrors()
         @Assert(0, errors.size)
     }
@@ -1208,7 +1213,7 @@ public class HtmlParserTest {
         let nodes: ArrayList<Node> = Parser.parseFragment(html, None, "http://example.com/")
         @Assert(1, nodes.size) // returns <html> node (not document) -- no context means doc gets created
         @Assert("html", nodes[0].nodeName())
-      //  @Assert("<html> <head></head> <body> <ol> <li>One</li> </ol> <p>Two</p> </body> </html>", StringUtil.normaliseWhitespace(nodes[0].outerHtml()))
+        //  @Assert("<html> <head></head> <body> <ol> <li>One</li> </ol> <p>Two</p> </body> </html>", StringUtil.normaliseWhitespace(nodes[0].outerHtml()))
     }
 
     @TestCase
@@ -1216,7 +1221,7 @@ public class HtmlParserTest {
         // previous behaviour was to identify a possible entity, then chomp down the string until a match was found.
         // (as defined in html5.) However in practise that lead to spurious matches against the author's intent.
         let html: String = "One &clubsuite; &clubsuit;"
-        let doc: Document = Soup4cj.parse(html)
+        Soup4cj.parse(html)
         //@Assert(StringUtil.normaliseWhitespace("One &amp;clubsuite; ♣"), doc.body().html())
     }
 
@@ -1232,8 +1237,8 @@ public class HtmlParserTest {
     @TestCase
     public func handlesXmlDeclarationAsBogusComment(): Unit {
         let html: String = "<?xml encoding='UTF-8' ?><body>One</body>"
-        let doc: Document = Soup4cj.parse(html)
-       // @Assert("<!--?xml encoding='UTF-8' ?--> <html> <head></head> <body> One </body> </html>", StringUtil.normaliseWhitespace(doc.outerHtml()))
+        Soup4cj.parse(html)
+        // @Assert("<!--?xml encoding='UTF-8' ?--> <html> <head></head> <body> One </body> </html>", StringUtil.normaliseWhitespace(doc.outerHtml()))
     }
 
     @TestCase
@@ -1301,15 +1306,15 @@ public class HtmlParserTest {
     public func handlesInvalidDoctypes(): Unit {
         // would previously throw invalid name exception on empty doctype
         var doc: Document = Soup4cj.parse("<!DOCTYPE>")
+
         // @Assert(
         //     "<!doctype> <html> <head></head> <body></body> </html>",
         //     StringUtil.normaliseWhitespace(doc.outerHtml()))
-
         doc = Soup4cj.parse("<!DOCTYPE><html><p>Foo</p></html>")
+
         // @Assert(
         //     "<!doctype> <html> <head></head> <body> <p>Foo</p> </body> </html>",
         //     StringUtil.normaliseWhitespace(doc.outerHtml()))
-
         doc = Soup4cj.parse("<!DOCTYPE \u{0000}>")
         // @Assert(
         //     "<!doctype ${'\u{FFFD}'}> <html> <head></head> <body></body> </html>",
@@ -1352,7 +1357,7 @@ public class HtmlParserTest {
     @TestCase
     public func testNormalisesIsIndex(): Unit {
         let doc: Document = Soup4cj.parse("<body><isindex action='/submit'></body>")
-        let html: String = doc.outerHtml()
+        doc.outerHtml()
         // @Assert("<form action=\"/submit\"> <hr><label>This is a searchable index. Enter search keywords: <input name=\"isindex\"></label> <hr> </form>",
         //     StringUtil.normaliseWhitespace(doc.body().html()))
     }
@@ -1395,8 +1400,7 @@ public class HtmlParserTest {
     @TestCase
     public func testFragment(): Unit {
         // make sure when parsing a body fragment, a script tag at start goes into the body
-        let html: String =
-            "<script type=\"text/javascript\">console.log('foo');</script>\n" +
+        let html: String = "<script type=\"text/javascript\">console.log('foo');</script>\n" +
             "<div id=\"somecontent\">some content</div>\n" +
             "<script type=\"text/javascript\">console.log('bar');</script>"
 
@@ -1413,7 +1417,6 @@ public class HtmlParserTest {
         let html: String = "<!doctype HTML><DIV ID=1>One</DIV>"
         let doc: Document = Soup4cj.parse(html)
         //@Assert("<!doctype html> <html> <head></head> <body> <div id=\"1\"> One </div> </body> </html>", StringUtil.normaliseWhitespace(doc.outerHtml()))
-
         let div: Element = doc.selectFirst("#1").getOrThrow()
         div.after("<TaG>One</TaG>")
         @Assert("<tag>One</tag>", TextUtil.stripNewlines(div.nextElementSibling().getOrThrow().outerHtml()))
@@ -1422,14 +1425,14 @@ public class HtmlParserTest {
     @TestCase
     public func testHtmlLowerCaseAttributesOfVoidTags(): Unit {
         let html: String = "<!doctype HTML><IMG ALT=One></DIV>"
-        let doc: Document = Soup4cj.parse(html)
+        Soup4cj.parse(html)
         //@Assert("<!doctype html> <html> <head></head> <body> <img alt=\"One\"> </body> </html>", StringUtil.normaliseWhitespace(doc.outerHtml()))
     }
 
     @TestCase
     public func testHtmlLowerCaseAttributesForm(): Unit {
         let html: String = "<form NAME=one>"
-        let doc: Document = Soup4cj.parse(html)
+        Soup4cj.parse(html)
         //@Assert("<form name=\"one\"></form>", StringUtil.normaliseWhitespace(doc.body().html()))
     }
 
@@ -1438,8 +1441,8 @@ public class HtmlParserTest {
         let parser: Parser = Parser.htmlParser()
         parser.settings(ParseSettings(true, false))
         let doc: Document = parser.parseInput("<div id=1><SPAN ID=2>", "")
-        //@Assert("<html> <head></head> <body> <div id=\"1\"> <SPAN id=\"2\"></SPAN> </div> </body> </html>", StringUtil.normaliseWhitespace(doc.outerHtml()))
 
+        //@Assert("<html> <head></head> <body> <div id=\"1\"> <SPAN id=\"2\"></SPAN> </div> </body> </html>", StringUtil.normaliseWhitespace(doc.outerHtml()))
         let div: Element = doc.selectFirst("#1").getOrThrow()
         div.after("<TaG ID=one>One</TaG>")
         @Assert("<TaG id=\"one\">One</TaG>", TextUtil.stripNewlines(div.nextElementSibling().getOrThrow().outerHtml()))
@@ -1450,8 +1453,8 @@ public class HtmlParserTest {
         let parser: Parser = Parser.htmlParser()
         parser.settings(ParseSettings(false, true))
         let doc: Document = parser.parseInput("<div id=1><SPAN ID=2>", "")
-        //@Assert("<html> <head></head> <body> <div id=\"1\"> <span ID=\"2\"></span> </div> </body> </html>", StringUtil.normaliseWhitespace(doc.outerHtml()))
 
+        //@Assert("<html> <head></head> <body> <div id=\"1\"> <span ID=\"2\"></span> </div> </body> </html>", StringUtil.normaliseWhitespace(doc.outerHtml()))
         let div: Element = doc.selectFirst("#1").getOrThrow()
         div.after("<TaG ID=one>One</TaG>")
         @Assert("<tag ID=\"one\">One</tag>", TextUtil.stripNewlines(div.nextElementSibling().getOrThrow().outerHtml()))
@@ -1462,8 +1465,8 @@ public class HtmlParserTest {
         let parser: Parser = Parser.htmlParser()
         parser.settings(ParseSettings(true, true))
         let doc: Document = parser.parseInput("<div id=1><SPAN ID=2>", "")
-        //@Assert("<html> <head></head> <body> <div id=\"1\"> <SPAN ID=\"2\"></SPAN> </div> </body> </html>", StringUtil.normaliseWhitespace(doc.outerHtml()))
 
+        //@Assert("<html> <head></head> <body> <div id=\"1\"> <SPAN ID=\"2\"></SPAN> </div> </body> </html>", StringUtil.normaliseWhitespace(doc.outerHtml()))
         let div: Element = doc.selectFirst("#1").getOrThrow()
         div.after("<TaG ID=one>One</TaG>")
         @Assert("<TaG ID=\"one\">One</TaG>", TextUtil.stripNewlines(div.nextElementSibling().getOrThrow().outerHtml()))
@@ -1480,7 +1483,7 @@ public class HtmlParserTest {
         let html: String = "<r><X>A</X><y>B</y></r>"
         let parser: Parser = Parser.htmlParser()
         parser.settings(ParseSettings.preserveCase)
-        let doc: Document = parser.parseInput(html, "")
+        parser.parseInput(html, "")
         //@Assert("<r> <X> A </X> <y> B </y> </r>", StringUtil.normaliseWhitespace(doc.body().html()))
     }
 
@@ -1488,7 +1491,7 @@ public class HtmlParserTest {
     public func caseInsensitiveParseTree(): Unit {
         let html: String = "<r><X>A</X><y>B</y></r>"
         let parser: Parser = Parser.htmlParser()
-        let doc: Document = parser.parseInput(html, "")
+        parser.parseInput(html, "")
         //@Assert("<r> <x> A </x> <y> B </y> </r>", StringUtil.normaliseWhitespace(doc.body().html()))
     }
 
@@ -1549,6 +1552,7 @@ public class HtmlParserTest {
     public func testHandlesDeepSpans(): Unit {
         let sb: StringBuilder = StringBuilder()
         for (i in 0..200) {
+            (i)
             sb.append("<span>")
         }
 
@@ -1581,7 +1585,6 @@ public class HtmlParserTest {
 
         // @Assert("<!--?xml version=\"1.0\" encoding=\"utf-8\"?--><!-- so --> <!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\"><!-- what --> <html xml:lang=\"en\" lang=\"en\" xmlns=\"http://www.w3.org/1999/xhtml\"><!-- now --> <head><!-- then --> <meta http-equiv=\"Content-type\" content=\"text/html; charset=utf-8\"> <title>A Certain Kind of Test</title> </head> <body> <h1>Hello</h1>h1&gt; (There is a UTF8 hidden BOM at the top of this file.) </body> </html>",
         //     StringUtil.normaliseWhitespace(doc.html()))
-
         @Assert("A Certain Kind of Test", doc.head().select("title").text())
     }
 
@@ -1594,29 +1597,28 @@ public class HtmlParserTest {
     //     let input = ByteArrayStream()
     //     input.write(inStr.toUtf8Array())
     //     let doc: Document = Soup4cj.parse(input, None, "")
-
+    
     //     @Assert("UTF-8", doc.charset())
     //     @Assert("One", doc.text())
-
+    
     //     let html: String = doc.outerHtml()
     //     @Assert("<html><head><meta charset=\"UTF-8\"></head><body>One</body></html>", TextUtil.stripNewlines(html))
     // }
-
+    
     // @Skip
     // @TestCase
     // public func characterReaderBuffer(): Unit {
     //     let inFile: File = File("character-reader-buffer.html.gz", Open(true, false))
     //     let content = String.fromUtf8(inFile.readToEnd())
     //     let doc: Document = Soup4cj.parse(content, "UTF-8")
-
+    
     //     let expectedHref: String = "http://www.domain.com/path?param_one=value&param_two=value"
-
+    
     //     let links: Elements = doc.select("a")
     //     @Assert(2, links.size)
     //     @Assert(expectedHref, links[0].attr("href")) // passes
     //     @Assert(expectedHref, links[1].attr("href")) // fails, "but was:<...ath?param_one=value&[]_two-value>"
     // }
-
     @TestCase
     public func selfClosingTextAreaDoesntLeaveDroppings(): Unit {
         // https://github.com/jhy/jsoup/issues/1220
@@ -1722,7 +1724,6 @@ public class HtmlParserTest {
     //     @Assert(treeBuilder.reader.isNone())
     //     @Assert(treeBuilder.tokeniser.isNone())
     // }
-
     @TestCase
     public func scriptInDataNode(): Unit {
         var doc: Document = Soup4cj.parse("<script>Hello</script><style>There</style>")
@@ -1915,7 +1916,7 @@ public class HtmlParserTest {
         @Assert(want, TextUtil.stripNewlines(doc.html()))
 
         // todo - will be nice to add some simpler template element handling like clone children etc?
-        let tmplTbl: Element = doc.selectFirst("template#1").getOrThrow()
+        doc.selectFirst("template#1").getOrThrow()
         let tmplRow: Element = doc.selectFirst("template#2").getOrThrow()
 
         // assertNotNull(tmplTbl)

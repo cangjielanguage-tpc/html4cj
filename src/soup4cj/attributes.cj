@@ -31,13 +31,13 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
     // Genericish: all non-internal attribute values must be Strings and are cast on access.
     var vals: Array<?Any> = Array<?Any>(InitialCapacity, item: Option<Any>.None)
 
-    public prop let size: Int64 {
+    public prop size: Int64 {
         get() {
             return length
         }
     }
 
-    public prop let dataSize: Int64 {
+    public prop dataSize: Int64 {
         get() {
             var len: Int64 = 0
             for (i in 0..length) {

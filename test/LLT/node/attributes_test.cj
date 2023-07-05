@@ -138,7 +138,7 @@ public class AttributesTest {
         for (atts in datas) {
             a.put(atts[0], atts[1])
         }
-        var iterator: Iterator<Attribute> = a.iterator()
+        a.iterator()
         var i: Int64 = 0
         for (attribute in a) {
             @Assert(datas[i][0], attribute.getKey())
@@ -163,6 +163,7 @@ public class AttributesTest {
         @Assert("Two", it.next().getOrThrow().getKey())
         var seen: Int64 = 0
         for (attribute in a) {
+            attribute
             seen++
         }
         @Assert(2, seen)

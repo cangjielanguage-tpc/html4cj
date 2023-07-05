@@ -486,7 +486,7 @@ public class ParseErrorList <: Iterable<ParseError>
 ##### 获取元素
 
 ```cangjie
-    public prop let size: Int64
+    public prop size: Int64
 
     public operator func [](index: Int64): ParseError
 
@@ -729,12 +729,12 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements>
     /*
      * 真实列表
      */
-    public prop let elementArr: ArrayList<Element>
+    public prop elementArr: ArrayList<Element>
 
     /*
      * 列表大小
      */
-    public prop let size: Int64
+    public prop size: Int64
 
     public operator func [](i: Int64): Element
 
@@ -1400,14 +1400,14 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
      *
      * @返回值 集合中的属性数
      */
-    public prop let size: Int64
+    public prop size: Int64
 
     /*
      * 此集合中的前缀为"data-"的属性数
      *
      * @返回值 集合中的前缀为"data-"的属性数
      */
-    public prop let dataSize: Int64
+    public prop dataSize: Int64
 
     /*
      * 通过属性键获取属性键值

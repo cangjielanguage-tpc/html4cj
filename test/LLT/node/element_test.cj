@@ -748,6 +748,7 @@ public class ElementTest {
         // deep to test default and extended max
         var divs: StringBuilder = StringBuilder()
         for (i in 0..40) {
+            (i)
             divs.append("<div>")
         }
         divs.append("Foo")
@@ -2550,7 +2551,7 @@ public class ElementTest {
         var doc: Document = Soup4cj.parse("<div><p><a href=foo>One</a>")
         var div: Element = doc.selectFirst("div").getOrThrow()
         var p: Element = doc.selectFirst("p").getOrThrow()
-        var a: Element = doc.selectFirst("a").getOrThrow()
+        doc.selectFirst("a").getOrThrow()
 
         // should not create attributes
         @Assert("", div.attr("href"))
@@ -2610,7 +2611,7 @@ public class ElementTest {
         var doc: Document = Soup4cj.parse("<div>Text</div><div>Two</div>")
         doc.outputSettings().prettyPrint(false)
         var div: Element = doc.selectFirst("div").getOrThrow()
-        var text: Node = div.childNode(0)
+        div.childNode(0)
         var divClone: Element = div.clone()
         var docClone: Document = divClone.ownerDocument().getOrThrow()
         @Assert(false, docClone.outputSettings().prettyPrint())
@@ -2641,6 +2642,7 @@ public class ElementTest {
             DocumentOutputSettings().prettyPrint(false)
         )
         for (i in 0..list.size) {
+            i
             prettySerializationRoundTrips(list[i])
         }
 
@@ -2745,7 +2747,7 @@ public class ElementTest {
         @Assert(doc.selectFirst("div") == None, true)
         var threw: Bool = false
         try {
-            var div: Element = doc.expectFirst("div")
+            doc.expectFirst("div")
         } catch (e: Exception) {
             threw = true
         }
@@ -2761,7 +2763,7 @@ public class ElementTest {
         var threw: Bool = false
         var p: Element = doc.expectFirst("P")
         try {
-            var span: Element = p.expectFirst("span.doesNotExist")
+            p.expectFirst("span.doesNotExist")
         } catch (e: Exception) {
             threw = true
             @Assert("No elements matched the query 'span.doesNotExist' on element 'p'.", e.message)
@@ -2776,9 +2778,9 @@ public class ElementTest {
         // 147
         var doc: Document = Soup4cj.parse("<p>One</p><p>Two <span>Three</span> <span>Four</span>")
         var threw: Bool = false
-        var p: Element = doc.expectFirst("P")
+        doc.expectFirst("P")
         try {
-            var span: Element = doc.expectFirst("span.doesNotExist")
+            doc.expectFirst("span.doesNotExist")
         } catch (e: Exception) {
             threw = true
             @Assert("No elements matched the query 'span.doesNotExist' in the document.", e.message)
@@ -3183,8 +3185,8 @@ public class ElementTest {
     public func outerHtmlAppendable(): Unit {
         // 178
         // tests not string builder flow
-        var doc: Document = Soup4cj.parse("<div>One</div>")
-        var builder: StringBuilder = StringBuilder()
+        Soup4cj.parse("<div>One</div>")
+        StringBuilder()
 
         println("Pass178")
     }
@@ -3197,10 +3199,13 @@ class TestNodeVisitor <: NodeVisitor {
         this.counter = counter
     }
     public override func head(node: Node, depth: Int64): Unit {
+        (node, depth)
         counter.append(0)
     }
 
-    public override func tail(node: Node, depth: Int64): Unit {}
+    public override func tail(node: Node, depth: Int64): Unit {
+        (node, depth)
+    }
 }
 
 class Test1NodeVisitor <: NodeVisitor {
@@ -3211,22 +3216,26 @@ class Test1NodeVisitor <: NodeVisitor {
     }
 
     public override func head(node: Node, depth: Int64): Unit {
+        (node, depth)
         counter.append(0)
     }
 }
 
 class Test2NodeVisitor <: NodeFilter {
     public override func head(node: Node, depth: Int64): FilterResult {
+        (node, depth)
         return FilterResult.CONTINUE
     }
 
     public override func tail(node: Node, depth: Int64): FilterResult {
+        (node, depth)
         return FilterResult.CONTINUE
     }
 }
 
 class Test3NodeVisitor <: NodeFilter {
     public override func head(node: Node, depth: Int64): FilterResult {
+        depth
         node.attr("id").equals("2")
         return if (node.attr("id").equals("2")) {
             return FilterResult.REMOVE
