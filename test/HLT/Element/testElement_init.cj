@@ -1,5 +1,6 @@
 // 3rd_party_lib:soup4cj/build/soup4cj
 
+
 from soup4cj import soup4cj.*
 from std import unittest.*
 from std import collection.*
@@ -25,7 +26,6 @@ public class ElementTest {
     @Assert(ele_1.attributes().size,1)  // 1  同java 默认会有一个/baseUri内部属性
 
     strRes = ele_1.attributes().toString()
-    println("strRes_1: ${strRes}")
     strRes = ele_1.baseUri()
     @Assert(strRes, "") 
     intRes = ele_1.childNodeSize()
@@ -56,7 +56,6 @@ public class ElementTest {
     let ele_1:Element = Element(Tag.valueOf(tagArr[1]),"")
     let ele_2:Element = Element(Tag.valueOf(tagArr[1]).toString())
     strRes = ele_1.attributes().toString()
-    println("strRes_1: ${strRes}")
     strRes = ele_1.baseUri()
     @Assert(strRes, "") 
     intRes = ele_1.childNodeSize()
@@ -139,9 +138,10 @@ public class ElementTest {
     }
     
     try{
-      let ele_2:Element = Element(Tag.valueOf(" "),"https://www.baidu.com/",attrs_1)
+      Element(Tag.valueOf(" "),"https://www.baidu.com/",attrs_1)
     }catch(e2:Exception){
-      @Assert(e2.toString().contains("Exception: Object must not be null"), true)
+      println("e2>> ${e2}")
+      @Assert(e2.toString().contains("Exception: String must not be empty"), true)
       returnFlag = 0
     }
 
@@ -174,9 +174,9 @@ public class ElementTest {
     }
     
     try{
-      let ele_2:Element = Element(Tag.valueOf(" "),"https://www.baidu.com/")
+      Element(Tag.valueOf(" "),"https://www.baidu.com/")
     }catch(e2:Exception){
-      @Assert(e2.toString().contains("Exception: Object must not be null"), true)
+      @Assert(e2.toString().contains("Exception: String must not be empty"), true)
       returnFlag = 0
     }
 
@@ -189,7 +189,6 @@ public class ElementTest {
       println("e3:>> ${e3}")
       returnFlag = 2
     }
-    
     @Assert(returnFlag ,0)
 
   }

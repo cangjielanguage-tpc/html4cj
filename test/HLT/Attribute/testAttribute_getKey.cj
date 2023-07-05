@@ -38,7 +38,6 @@ public class AttributeTest {
     let tuple_res:(Array<String>,ArrayList<String>,HashSet<String>) = sourceDataIns.generateSourceDataWithString()
     let ins_2:Attribute = Attribute(tuple_res[0][1],tuple_res[0][9])
     strRes = ins_2.getKey()
-    println("strRes: ${strRes}")
     @Assert(strRes, "\"Hello Cangjie Lang\"") 
     ins_2.setKey(tuple_res[1][3]) //插值str
     strRes = ins_2.getKey()
@@ -67,7 +66,7 @@ public class AttributeTest {
         }
     }catch(e2:Exception){
       println("e2:>> ${e2}")
-      @Assert(e2.toString().contains("Object must not be null"), true) 
+      @Assert(e2.toString().contains("Exception: String must not be empty"), true) 
       returnFlag = 0
     }
     // strRes_3: Hello Cang!@#$%^&*()_+:<>?|jie LangHello Cangjie Lang\nHello,\nCangjie Lang\n你好\n
@@ -82,7 +81,7 @@ public class AttributeTest {
     let ins_3:Attribute = Attribute(str,"key_键一")
     strRes = ins_3.getKey()
     println("strRes_3: ${strRes.size}")
-    // @Assert(strRes.size, 111934) 
+    @Assert(strRes.size, 495000) 
   }
 
 }
