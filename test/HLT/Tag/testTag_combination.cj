@@ -88,10 +88,10 @@ public class TagTest {
   func testTag_combination_03():Unit{ 
     returnFlag = -1
     try{
-      var tagErr:Tag = Tag.valueOf(" ")
+      Tag.valueOf(" ")
     }catch(e1:Exception){
       println("e1:>> ${e1}")
-      @Assert(e1.toString().contains("Exception: Object must not be null"), true)
+      @Assert(e1.toString().contains("Exception: String must not be empty"), true)
       returnFlag = 0
     }
     var tagIns1:Tag = Tag.valueOf("$#$@#%#^%|?>")

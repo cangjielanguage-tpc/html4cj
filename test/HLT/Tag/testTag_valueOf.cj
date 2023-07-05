@@ -74,10 +74,10 @@ public class TagTest {
   @TestCase
   func testTag_valueOf_03():Unit{ 
     try{
-      var tagErr:Tag = Tag.valueOf(" ")
+      Tag.valueOf(" ")
     }catch(e1:Exception){
       println("e1:>> ${e1}")
-      @Assert(e1.toString().contains("Exception: Object must not be null"), true)
+      @Assert(e1.toString().contains("Exception: String must not be empty"), true)
       returnFlag = 0
     }
 
