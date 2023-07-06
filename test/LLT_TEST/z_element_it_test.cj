@@ -73,6 +73,7 @@ public class ElementITTest {
         var el: Element = doc.body()
         var rows: Int64 = 50
         for (i in 0..=rows) {
+            i
             el = el.appendElement("p")
         }
         @Assert(doc.hasText(), false)
@@ -91,6 +92,7 @@ public class ElementITTest {
         var el: Element = doc.body()
         var rows: Int64 = 50
         for (i in 0..=rows) {
+            i
             el = el.appendElement("p")
         }
         var script: Element = el.appendElement("script")
@@ -112,6 +114,7 @@ public class ElementITTest {
         var el: Element = doc.body()
         var num: Int64 = 50
         for (i in 0..=num) {
+            i
             el = el.appendElement("p")
         }
         var parents: Elements = el.parents()
@@ -132,6 +135,7 @@ public class ElementITTest {
         var num: Int64 = 50
         var sb: StringBuilder = StringBuilder()
         for (i in 0..=num) {
+            i
             sb.append("<div>")
         }
 

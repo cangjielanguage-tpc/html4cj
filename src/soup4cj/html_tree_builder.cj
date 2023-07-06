@@ -1057,7 +1057,7 @@ class HtmlTreeBuilder <: TreeBuilder {
         }
     }
 
-    func toString(): String {
+    public func toString(): String {
         return "TreeBuilder{currentToken=${currentToken()}, state=${state()}, currentElement=${currentElement()}}"
     }
 

@@ -12,7 +12,7 @@ public class LeafNodeTest {
         let html: Element = doc.child(0)
         @Assert(false, hasAnyAttributes(html))
 
-        let s: String = doc.outerHtml()
+        doc.outerHtml()
         @Assert(false, hasAnyAttributes(html))
 
         var els: Elements = doc.select("p")
@@ -50,10 +50,12 @@ public class LeafNodeTest {
 
 class MyNodeFilter1 <: NodeFilter {
     let found: Array<Bool>
+    
     init(found: Array<Bool>) {
         this.found = found
     }
     public override func head(node: Node, depth: Int64): FilterResult {
+        (node, depth)
         if (node.hasAttributes()) {
             found[0] = true
             return FilterResult.STOP
@@ -62,6 +64,7 @@ class MyNodeFilter1 <: NodeFilter {
         }
     }
     public override func tail(node: Node, depth: Int64): FilterResult {
+        (node, depth)
         return FilterResult.CONTINUE
     }
 }

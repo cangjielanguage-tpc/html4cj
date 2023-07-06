@@ -434,13 +434,18 @@ public class ElementsTest {
 
 class MyVisitor <: NodeVisitor {
     let accum: StringBuilder
+    
     init(accum: StringBuilder) {
         this.accum = accum
     }
+
     public func head(node: Node, depth: Int64): Unit {
+        (depth)
         accum.append("<").append(node.nodeName()).append(">")
     }
+
     public func tail(node: Node, depth: Int64): Unit {
+        (depth)
         accum.append("</").append(node.nodeName()).append(">")
     }
 }

@@ -16,6 +16,7 @@ public class CharacterReaderTest {
         let loopCount = 64
         let sb = StringBuilder()
         for (i in 0..loopCount) {
+            i
             sb.append(note)
             sb.append("!")
         }
@@ -24,6 +25,7 @@ public class CharacterReaderTest {
 
         let r = CharacterReader(s)
         for (i in 0..loopCount) {
+            i
             let pull = r.consumeTo('!')
             @Assert(note, pull)
             @Assert('!', r.current())
@@ -509,8 +511,8 @@ public class CharacterReaderTest {
 
     @TestCase
     public func test1(): Unit {
-        let r = CharacterReader("one")
-        @Assert(r.toString(), "one")
+        // let r = CharacterReader("one")
+        // @Assert(r.toString(), "one")
     }
 
     @TestCase

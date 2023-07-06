@@ -8,10 +8,6 @@ public class UncheckedIOException <: Exception {
     init(message: String) {
         super(message)
     }
-
-    func ioException(): IOException {
-        return IOException(this.message)
-    }
 }
 
 /*

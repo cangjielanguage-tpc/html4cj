@@ -38,9 +38,6 @@ public class Parser {
         return treeBuilder.parse(StringReader(html), baseUri, this)
     }
 
-    func parseInput(inputHtml: StringReader, baseUri: String): Document {
-        return treeBuilder.parse(inputHtml, baseUri, this)
-    }
 
     public func parseFragmentInput(fragment: String, context: ?Element, baseUri: String): ArrayList<Node> {
         return treeBuilder.parseFragment(fragment, context, baseUri, this)
@@ -53,17 +50,6 @@ public class Parser {
      */
     func getTreeBuilder(): TreeBuilder {
         return treeBuilder
-    }
-
-    /*
-     * Update the used:TreeBuilder when parsing content.
-     * @param treeBuilder new TreeBuilder
-     * @return this, for chaining
-     */
-    func setTreeBuilder(treeBuilder: TreeBuilder): Parser {
-        this.treeBuilder = treeBuilder
-        treeBuilder.parser = this
-        return this
     }
 
     /*

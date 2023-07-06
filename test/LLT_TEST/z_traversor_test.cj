@@ -10,11 +10,13 @@ public class TraversorTest {
         let accum: StringBuilder = StringBuilder()
         let headFunc: filterFunc = {
             node, depth =>
+            (depth)
             accum.append("<").append(node.nodeName()).append(">")
             return FilterResult.CONTINUE
         }
         let tailFunc: filterFunc = {
             node, depth =>
+            (depth)
             accum.append("</").append(node.nodeName()).append(">")
             return FilterResult.CONTINUE
         }
@@ -29,10 +31,11 @@ public class TraversorTest {
         let accum: StringBuilder = StringBuilder()
         let headFunc: filterFunc = {
             node, depth =>
+            (depth)
             accum.append("<").append(node.nodeName()).append(">")
 
             // OMIT contents of p:
-            return if ("p" == node.nodeName()) {
+        return if ("p" == node.nodeName()) {
                 FilterResult.SKIP_CHILDREN
             } else {
                 FilterResult.CONTINUE
@@ -40,6 +43,7 @@ public class TraversorTest {
         }
         let tailFunc: filterFunc = {
             node, depth =>
+            (depth)
             accum.append("</").append(node.nodeName()).append(">")
             return FilterResult.CONTINUE
         }
@@ -55,6 +59,7 @@ public class TraversorTest {
         let headFunc: filterFunc = {
             node, depth =>
             // OMIT p:
+        (depth)
             if ("p" == node.nodeName()) {
                 return FilterResult.SKIP_ENTIRELY
             }
@@ -63,6 +68,7 @@ public class TraversorTest {
         }
         let tailFunc: filterFunc = {
             node, depth =>
+            (depth)
             accum.append("</").append(node.nodeName()).append(">")
             return FilterResult.CONTINUE
         }
@@ -75,7 +81,9 @@ public class TraversorTest {
     public func filterRemove(): Unit {
         let doc: Document = Soup4cj.parse("<div><p>Hello</p></div><div>There be <b>bold</b></div>")
         let headFunc: filterFunc = {
-            node, depth => // Delete "p" in head:
+            node, depth =>
+            // Delete "p" in head:
+        (node, depth)
             return if ("p" == node.nodeName()) {
                 FilterResult.REMOVE
             } else {
@@ -83,7 +91,9 @@ public class TraversorTest {
             }
         }
         let tailFunc: filterFunc = {
-            node, depth => // Delete "b" in tail:
+            node, depth =>
+            // Delete "b" in tail:
+        (node, depth)
             return if ("b" == node.nodeName()) {
                 FilterResult.REMOVE
             } else {
@@ -101,15 +111,17 @@ public class TraversorTest {
         let accum: StringBuilder = StringBuilder()
         let headFunc: filterFunc = {
             node, depth =>
+            (depth)
             accum.append("<").append(node.nodeName()).append(">")
             return FilterResult.CONTINUE
         }
         let tailFunc: filterFunc = {
             node, depth =>
+            (depth)
             accum.append("</").append(node.nodeName()).append(">")
 
             // Stop after p.
-            return if ("p" == node.nodeName()) {
+        return if ("p" == node.nodeName()) {
                 FilterResult.STOP
             } else {
                 FilterResult.CONTINUE
@@ -129,6 +141,7 @@ public class TraversorTest {
 
         let headFunc: visitorFunc = {
             node, depth => if (node is Element) {
+                (depth)
                 let el: Element = (node as Element).getOrThrow()
                 if (el.normalName() == "i") {
                     let u: Element = Element("u").insertChildren(0, el.childNodes())
@@ -150,6 +163,7 @@ public class TraversorTest {
         let flag: AtomicInt64 = AtomicInt64(0)
         let headFunc: visitorFunc = {
             node, depth => if (node.nodeName() == "p") {
+                (depth)
                 let p: Element = (node as Element).getOrThrow()
                 p.append("<span>${flag.load()}</span>")
                 flag.fetchAdd(1)
@@ -157,6 +171,7 @@ public class TraversorTest {
         }
         let tailFunc: visitorFunc = {
             node, depth => if (node.nodeName() == "p") {
+                (depth)
                 let p: Element = (node as Element).getOrThrow()
                 p.append("<span>${flag.load()}</span>")
                 flag.fetchAdd(1)
@@ -175,7 +190,16 @@ public class TraversorTest {
         // really, a compilation test - works as a lambda if just head
         let doc: Document = Soup4cj.parse("<div><p>One</p></div>")
         let count: Array<Int64> = [0]
-        NodeTraversor.traverse(MyNodeVisitor({node, depth => count[0] = count[0] + 1}), doc)
+        NodeTraversor.traverse(
+            MyNodeVisitor(
+                {
+                    node, depth =>
+                    (node, depth)
+                    count[0] = count[0] + 1
+                }
+            ),
+            doc
+        )
         @Assert(7, count[0])
     }
 
@@ -184,6 +208,7 @@ public class TraversorTest {
         let doc: Document = Soup4cj.parse("<div><p id=1>Zero<p id=1>One<p id=2>Two<p>Three</div>")
         let headFunc: visitorFunc = {
             node, depth => if (node.attr("id") == "1") {
+                (depth)
                 node.remove()
             } else if (node is TextNode && (node as TextNode).getOrThrow().text() == "Three") {
                 node.remove()
@@ -194,32 +219,42 @@ public class TraversorTest {
         @Assert("<div><p id=\"2\">Two</p><p></p></div>", TextUtil.stripNewlines(doc.body().html()))
     }
 }
+
 type filterFunc = (Node, Int64) -> FilterResult
+
 class MyNodeFilter <: NodeFilter {
     let headFunc: filterFunc
     let tailFunc: filterFunc
+
     init(headFunc: filterFunc, tailFunc: filterFunc) {
         this.headFunc = headFunc
         this.tailFunc = tailFunc
     }
+
     public override func head(node: Node, depth: Int64): FilterResult {
         return headFunc(node, depth)
     }
+
     public override func tail(node: Node, depth: Int64): FilterResult {
         return tailFunc(node, depth)
     }
 }
+
 type visitorFunc = (Node, Int64) -> Unit
+
 class MyNodeVisitor <: NodeVisitor {
     let headFunc: visitorFunc
     let tailFunc: visitorFunc
-    init(headFunc: visitorFunc, tailFunc!: visitorFunc = {node, depth => }) {
+
+    init(headFunc: visitorFunc, tailFunc!: visitorFunc = {node, depth => (node, depth)}) {
         this.headFunc = headFunc
         this.tailFunc = tailFunc
     }
+
     public override func head(node: Node, depth: Int64): Unit {
         return headFunc(node, depth)
     }
+
     public override func tail(node: Node, depth: Int64): Unit {
         return tailFunc(node, depth)
     }

@@ -219,20 +219,6 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
         return html()
     }
 
-    /*
-     * Create a new Attribute from an unencoded key and a HTML attribute encoded value.
-     *
-     * @param unencodedKey assumes the key is not encoded, as can be only run of simple \w chars.
-     * @param encodedValue HTML attribute encoded value
-     * @return attribute
-     */
-    static func createFromEncoded(unencodedKey: String, encodedValue: String): Attribute {
-        var value: String = Entities.unescape(encodedValue, true)
-
-        // parent will get set when Put
-        return Attribute(unencodedKey, value, None)
-    }
-
     protected func isDataAttribute(): Bool {
         return isDataAttribute(key)
     }

@@ -73,7 +73,7 @@ public class CommentTest {
     @TestCase
     public func asXmlDeclaration(): Unit {
         // 7
-        var xmlDeclaration: XmlDeclaration = decl.asXmlDeclaration().getOrThrow()
+        decl.asXmlDeclaration().getOrThrow()
 
         println("Pass7")
     }
@@ -88,7 +88,7 @@ public class CommentTest {
         @Assert(commentNode.getData(), "注释")
         @Assert(commentNode.toString(), "<!--注释-->")
         @Assert(commentNode.isXmlDeclaration(), false)
-        var xmlDeclarat: ?XmlDeclaration = commentNode.asXmlDeclaration()
+        commentNode.asXmlDeclaration()
 
         var commentNode1: Comment = soup4cj.Comment("?xml encoding='ISO-8859-1'?")
         @Assert(commentNode1.nodeName(), "#comment")

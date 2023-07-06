@@ -4,7 +4,7 @@ package soup4cj
 public class NormalizerTest {
     @TestCase
     public func lowerCaseTest(): Unit {
-        var normalizer: Normalizer = Normalizer()
+        Normalizer()
         var s1 = " ASDF "
         var s2 = " ASdf "
         var s3 = " 你好Sf "

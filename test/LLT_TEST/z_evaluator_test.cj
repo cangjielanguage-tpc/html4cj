@@ -33,6 +33,7 @@ public class TestEvaluator <: Evaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
+        (root, element)
         return true
     }
 

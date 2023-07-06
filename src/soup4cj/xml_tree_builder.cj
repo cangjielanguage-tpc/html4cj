@@ -15,14 +15,6 @@ class XmlTreeBuilder <: TreeBuilder {
         doc().outputSettings().syntax(Syntax.xmlSyntax).escapeMode(EscapeMode.xhtml).prettyPrint(false) // as XML, we don't understand what whitespace is significant or not
     }
 
-    func parse(input: StringReader, baseUri: String): Document {
-        return parse(input, baseUri, Parser(this))
-    }
-
-    func parse(input: String, baseUri: String): Document {
-        return parse(StringReader(input), baseUri, Parser(this))
-    }
-
     protected override func newInstance(): XmlTreeBuilder {
         return XmlTreeBuilder()
     }

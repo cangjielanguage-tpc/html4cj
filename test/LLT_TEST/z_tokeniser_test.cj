@@ -14,6 +14,7 @@ public class TokeniserTest {
 
             let charsToFillBuffer: Int64 = maxBufferLen - preamble.size
             for (i in 0..charsToFillBuffer) {
+                i
                 sb.append('a')
             }
 

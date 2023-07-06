@@ -147,7 +147,7 @@ public class HtmlParserTest {
     public func testSelectWithOption(): Unit {
         let parser: Parser = Parser.htmlParser()
         parser.setTrackErrors(10)
-        let document: Document = parser.parseInput("<select><option>Option 1</option></select>", "http://jsoup.org")
+        parser.parseInput("<select><option>Option 1</option></select>", "http://jsoup.org")
         @Assert(0, parser.getErrors().size)
     }
 
@@ -942,7 +942,7 @@ public class HtmlParserTest {
     public func tracksErrorsWhenRequested(): Unit {
         let html: String = "<p>One</p href='no'>\n<!DOCTYPE html>\n&arrgh;<font />&#33 &amp &#xD800;<br /></div><foo"
         let parser: Parser = Parser.htmlParser().setTrackErrors(500)
-        let doc: Document = Soup4cj.parse(html, "http://example.com", parser)
+        Soup4cj.parse(html, "http://example.com", parser)
 
         let errors: ParseErrorList = parser.getErrors()
 
@@ -962,7 +962,7 @@ public class HtmlParserTest {
     public func tracksLimitedErrorsWhenRequested(): Unit {
         let html: String = "<p>One</p href='no'>\n<!DOCTYPE html>\n&arrgh;<font /><br /><foo"
         let parser: Parser = Parser.htmlParser().setTrackErrors(3)
-        let doc: Document = parser.parseInput(html, "http://example.com")
+        parser.parseInput(html, "http://example.com")
 
         let errors: ParseErrorList = parser.getErrors()
         @Assert(3, errors.size)
@@ -975,7 +975,7 @@ public class HtmlParserTest {
     public func noErrorsByDefault(): Unit {
         let html: String = "<p>One</p href='no'>&arrgh;<font /><br /><foo"
         let parser: Parser = Parser.htmlParser()
-        let doc: Document = Soup4cj.parse(html, "http://example.com", parser)
+        Soup4cj.parse(html, "http://example.com", parser)
 
         let errors: ParseErrorList = parser.getErrors()
         @Assert(0, errors.size)
@@ -985,7 +985,7 @@ public class HtmlParserTest {
     public func optionalPClosersAreNotErrors(): Unit {
         let html: String = "<body><div><p>One<p>Two</div></body>"
         let parser: Parser = Parser.htmlParser().setTrackErrors(128)
-        let doc: Document = Soup4cj.parse(html, "", parser)
+        Soup4cj.parse(html, "", parser)
         let errors: ParseErrorList = parser.getErrors()
         @Assert(0, errors.size)
     }
@@ -1159,7 +1159,7 @@ public class HtmlParserTest {
     @TestCase
     public func testNormalisesIsIndex(): Unit {
         let doc: Document = Soup4cj.parse("<body><isindex action='/submit'></body>")
-        let html: String = doc.outerHtml()
+        doc.outerHtml()
         @Assert("<form action=\"/submit\"> <hr><label>This is a searchable index. Enter search keywords: <input name=\"isindex\"></label> <hr> </form>",
             StringUtil.normaliseWhitespace(doc.body().html()))
     }
@@ -1356,6 +1356,7 @@ public class HtmlParserTest {
     public func testHandlesDeepSpans(): Unit {
         let sb: StringBuilder = StringBuilder()
         for (i in 0..200) {
+            i
             sb.append("<span>")
         }
 
@@ -1722,7 +1723,7 @@ public class HtmlParserTest {
         @Assert(want, TextUtil.stripNewlines(doc.html()))
 
         // todo - will be nice to add some simpler template element handling like clone children etc?
-        let tmplTbl: Element = doc.selectFirst("template#1").getOrThrow()
+        doc.selectFirst("template#1").getOrThrow()
         let tmplRow: Element = doc.selectFirst("template#2").getOrThrow()
 
         // assertNotNull(tmplTbl)
