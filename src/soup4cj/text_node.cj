@@ -141,15 +141,6 @@ public open class TextNode <: LeafNode {
         return TextNode(text)
     }
 
-    static func normaliseWhitespace(text: String): String {
-        var textNew: String = StringUtil.normaliseWhitespace(text)
-        return textNew
-    }
-
-    static func stripLeadingWhitespace(text: String): String {
-        return text.trimAsciiLeft()
-    }
-
     static func lastCharIsWhitespace(sb: StringBuilder): Bool {
         return sb.size != 0 && sb.toString()[sb.size - 1] == ' '
     }

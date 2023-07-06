@@ -117,15 +117,6 @@ class TokenQueue {
     }
 
     /*
-     * Drops the next character off the queue.
-     */
-    func advance(): Unit {
-        if (!isEmpty()) {
-            pos++
-        }
-    }
-
-    /*
      * Consume one character off queue.
      * @return first character on queue.
      */
@@ -416,7 +407,7 @@ class TokenQueue {
         return remainder
     }
 
-    func toString(): String {
-        return queue.substring(pos)
-    }
+    // func toString(): String {
+    //     return queue.substring(pos)
+    // }
 }

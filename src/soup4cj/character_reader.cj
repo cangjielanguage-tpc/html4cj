@@ -744,7 +744,7 @@ class CharacterReader {
         return found
     }
 
-    func toString(): String {
+    public func toString(): String {
         if (bufLength - bufPos < 0) {
             return ""
         }

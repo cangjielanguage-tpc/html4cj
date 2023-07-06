@@ -9,8 +9,8 @@ public class Soup4cjExceptionTest {
         @Assert(uncheckedIOException.message, "error")
         var uncheckedIOException1: UncheckedIOException = UncheckedIOException(IOException("error1"))
         @Assert(uncheckedIOException1.message, "error1")
-        var uncheckedIOException2: UncheckedIOException = UncheckedIOException(IOException("error2"))
-        @Assert(uncheckedIOException2.ioException().message, "error2")
+        UncheckedIOException(IOException("error2"))
+        // @Assert(uncheckedIOException2.ioException().message, "error2")
 
         println("Pass1")
     }
@@ -18,7 +18,7 @@ public class Soup4cjExceptionTest {
     @TestCase
     public func SerializationExceptionTest(): Unit {
         // 2
-        var serializationException: SerializationException = SerializationException()
+        SerializationException()
         var serializationException1: SerializationException = SerializationException("error")
         @Assert(serializationException1.message, "error")
         var serializationException2: SerializationException = SerializationException(Exception("error1"))

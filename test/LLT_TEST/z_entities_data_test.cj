@@ -5,7 +5,7 @@ public class EntitiesDataTest {
     @TestCase
     public func initTest(): Unit {
         // 1
-        var entitiesData: EntitiesData = EntitiesData()
+        EntitiesData()
 
         println("Pass1")
     }

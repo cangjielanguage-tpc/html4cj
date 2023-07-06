@@ -90,12 +90,14 @@ public class TagTest {
     @TestCase
     public func valueOfChecksNotEmpty(): Unit {
         // 9
+        var isBool = false
         try {
             Tag.valueOf(" ")
         } catch (e: ValidationException) {
-            return
+            (e)
+            isBool = true
         }
-        throw Exception()
+        @Assert(isBool, true)
 
         println("Pass9")
     }

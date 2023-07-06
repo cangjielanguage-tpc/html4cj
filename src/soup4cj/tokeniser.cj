@@ -163,10 +163,6 @@ class Tokeniser {
         emit(String(chars))
     }
 
-    func getState(): TokeniserState {
-        return state
-    }
-
     func transition(newState: TokeniserState): Unit {
         // track markup / data position on state transitions
         if (newState is TagOpen) {
@@ -366,9 +362,10 @@ class Tokeniser {
             errors.add(ParseError(reader, errorMsg))
         }
     }
-    func currentNodeInHtmlNS(): Bool {
-        return true
-    }
+
+    // func currentNodeInHtmlNS(): Bool {
+    //     return true
+    // }
 
     /*
      * Utility method to consume reader and unescape entities found within.
