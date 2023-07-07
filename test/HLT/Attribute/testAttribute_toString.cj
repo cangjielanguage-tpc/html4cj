@@ -1,4 +1,5 @@
 // 3rd_party_lib:soup4cj/build/soup4cj
+// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
 
 from soup4cj import soup4cj.*
 from std import unittest.*

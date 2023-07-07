@@ -1,4 +1,5 @@
 // 3rd_party_lib:soup4cj/build/soup4cj
+// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
 //dependence:../util_test/createsourcedata.cj
 
 from soup4cj import soup4cj.*
@@ -70,7 +71,6 @@ public class AttributesTest {
     ins_3.put("data-animal-type",Some("value_data"))
     resInt = ins_3.size
     @Assert(resInt, 7)
-    println("###############################################")
     resArrL = ins_3.asList() // 不包含\开头的属性
     @Assert(resArrL.size, 6)
 

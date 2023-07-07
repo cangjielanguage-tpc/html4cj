@@ -1,0 +1,38 @@
+// 3rd_party_lib:soup4cj/build/soup4cj
+// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+from soup4cj import soup4cj.*
+from std import unittest.*
+from std import collection.*
+
+@Test
+public class ParserTest {
+    @TestCase
+    func testDataNode_03_01(): Unit {
+        let datas = DataNode("<head> <meta charset=\"utf-16\"> <title>SoupTest</title> </head> </html>")
+        let src = datas.clone()
+        @Assert(70,src.toString().size)
+    }
+
+    @TestCase
+    func testDataNode_03_02(): Unit {
+        let datas = DataNode(
+            "<!DOCTYPE html> <html> <head> <script language=\"javascript\"> document.location = \"http://www.baidu.com\"; </script> </head> </html>"
+        )
+        let src = datas.clone()
+        @Assert(130,src.toString().size)
+    }
+
+    @TestCase
+    func testDataNode_03_03(): Unit {
+        let datas = DataNode("你好仓颉！【】")
+        let src = datas.clone()
+        @Assert(7,src.toString().size)
+    }
+
+    @TestCase
+    func testDataNode_03_04(): Unit {
+        let datas = DataNode("Hello Cangjie Lang\n")
+        let src = datas.clone()
+        @Assert(19,src.toString().size)
+    }
+}

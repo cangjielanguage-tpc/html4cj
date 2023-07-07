@@ -1,4 +1,5 @@
 // 3rd_party_lib:soup4cj/build/soup4cj
+// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
 //dependence:../util_test/createsourcedata.cj
 
 from soup4cj import soup4cj.*
@@ -63,7 +64,6 @@ public class ElementTest {
     @Assert(strRes, "ele_sub2") 
     ele_res = ele_sub1.parentElement().getOrThrow()
     strRes = ele_res.normalName()
-    println("strRes_1: ${attrs_1.toString()}")
     @Assert(strRes, "style")
 
     @Assert(returnFlag, 0)

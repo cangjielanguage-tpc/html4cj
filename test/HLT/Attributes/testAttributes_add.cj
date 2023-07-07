@@ -1,4 +1,5 @@
 // 3rd_party_lib:soup4cj/build/soup4cj
+// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
 //dependence:../util_test/createsourcedata.cj
 
 from soup4cj import soup4cj.*
@@ -62,9 +63,7 @@ public class AttributesTest {
     @Assert(resInt, 1)
     
     strRes = ins_3.get(tuple_res[0][1])
-    println("strRes: ${strRes.size}")
     @Assert(strRes.size, 7)
-    println("###############################################")
     try{
       strRes = ins_3.add(tuple_res[0][1],Some("当前键已存在")).toString()
       resInt = ins_3.size
@@ -76,7 +75,6 @@ public class AttributesTest {
     @Assert(strRes.size, 53)
     @Assert(resInt, 2)
     strRes = ins_3.get(tuple_res[0][1])  // 你好仓颉！【】 会有两个键为HelloCangjieLang的值，不会覆盖
-    // println("strRes: ${strRes}")
     @Assert(strRes, "你好仓颉！【】")
 
     @Assert(returnFlag, 0)

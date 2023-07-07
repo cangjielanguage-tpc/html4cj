@@ -1,4 +1,5 @@
 // 3rd_party_lib:soup4cj/build/soup4cj
+// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
 //dependence:../util_test/createsourcedata.cj
 
 from soup4cj import soup4cj.*
@@ -27,7 +28,6 @@ public class AttributeTest {
     // public func setValue(val: ?String): String
     ins_1.setValue(Option<String>.Some("setKey: 新键_K1"))
     strRes = ins_1.getValue()
-    println("strRes_2: ${strRes}")
     @Assert(strRes, "setKey: 新键_K1") 
 
   }

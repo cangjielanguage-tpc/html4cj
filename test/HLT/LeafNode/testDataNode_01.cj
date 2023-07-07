@@ -1,0 +1,35 @@
+// 3rd_party_lib:soup4cj/build/soup4cj
+// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+from soup4cj import soup4cj.*
+from std import unittest.*
+from std import collection.*
+
+@Test
+public class ParserTest {
+    @TestCase
+    func testDataNode_01_01(): Unit {
+        let datas = DataNode("#dataHello Cang!@#$%^&*()_+:<>?|jie Lang")
+        let src = datas.nodeName()
+        @Assert(5,src.toString().size)
+        let src1 = datas.getWholeData()
+        @Assert(40,src1.toString().size)
+    }
+
+    @TestCase
+    func testDataNode_01_02(): Unit {
+        let datas = DataNode("")
+        let src = datas.nodeName()
+        @Assert(5,src.toString().size)
+        let src1 = datas.getWholeData()
+        @Assert(0,src1.toString().size)
+    }
+
+    @TestCase
+    func testDataNode_01_03(): Unit {
+        let datas = DataNode("#dataHello Cang!@#$%^&*()_+:<>?|jie Lang Hello Cangjie Lang\n")
+        let src = datas.nodeName()
+        @Assert(5,src.toString().size)
+        let src1 = datas.getWholeData()
+        @Assert(60,src1.toString().size)
+    }
+}

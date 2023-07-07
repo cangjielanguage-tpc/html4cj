@@ -1,4 +1,6 @@
 from std import random.*
+from std import collection.*
+from std import regex.*
 
 public class SourceData <:Collection<String>{
     var memberStr: String
@@ -74,8 +76,10 @@ public class SourceData <:Collection<String>{
     public func getRandomString(enter:Int64):String{
         var resStr:String = "str_start"
         let m: Random = Random()
-        for(i in 0..enter){
+        var i = 0
+        while(i < enter){
             resStr += ":> ${m.nextInt64().toString()}"
+            i++
         }
         return resStr
     }
@@ -83,8 +87,10 @@ public class SourceData <:Collection<String>{
     public func getLargeString(enter:Int64):String{
         var baseStr:String = "str_start>let tuple_res:(Array<String>,ArrayList<String>,HashSet<String>) = (resArr,resArrL,resSet)"
         var resStr:String = ""
-        for(i in 0..enter){
+        var i = 0
+        while(i < enter){
             resStr += baseStr
+            i++
         }
         return resStr
     }
@@ -124,6 +130,115 @@ public class SourceData <:Collection<String>{
         return str1.replace("\n","").replace(" ","")
 
     }
-        
 
+    public func parseString(enter:String,flag:Bool):String{
+        var str1 = enter
+        var strRes = ""
+        if (flag == true) {
+            strRes = str1.replace("\n","").replace("\r","").replace("\t","").replace(" ","")
+        }else {
+            strRes = str1.replace("\n","").trimAscii()
+        }
+        return strRes
+    }
+
+    public let arrLStr_Base:ArrayList<String> = ArrayList<String>([this.s1,this.s2,this.s3,this.s4,this.s5,this.s6,this.s7,this.s8,
+                                                          this.s9,this.s10,this.s3+this.s5,this.s2+this.s7,this.s4+this.s10,this.s7+
+                                                          this.s9,"插值==>${this.s5}::${this.s10}"])
+
+    public func generateBaseURL():ArrayList<String>{
+        var arrL:ArrayList<String> = ArrayList<String>()
+        arrL = arrLStr_Base.clone()
+        arrL.append("https://www.iana.org/domains/reserved")  // 地址可达  15
+        arrL.append("http://jsoup.org/") // 地址可达 16
+        arrL.append("http://jsoup哈喽.org/") // 地址不可达 17
+        arrL.append("中文路径，无实意") // 地址不可达 18
+        arrL.append("HTTP://JSOUP.ORG/") // 地址可达 19
+        arrL.append("https://JSOUP.org/") // 地址可达 20
+        arrL.append("https://JSO UP.org/") // 地址不可达 21
+        arrL.append("https ://jsoup.org/") 
+        arrL.append("https: //JSOUP.org/") 
+        arrL.append("https:/ /JSOUP.org/")       
+        return arrL
+
+    }
+
+        
+    public func generateHTMLStr():ArrayList<String>{
+        var arrL:ArrayList<String> = ArrayList<String>()
+        arrL.append("<!DOCTYPE html> <html> <head> <title>文档标题</title> </head> <body> <h1>我的第一个HTML页面</h1> <p>我的第一个段落。</p> </body> </html>")  // 0
+        arrL.append("<html> <head> <title>SoupTest</title> </head> <body> <p id=\"id_P\"> <span class=\"cla_1\"> hello </span> </p> </body> </html>") // 1
+        arrL.append("<html> <head> <meta charset=\"utf-8\"> <title>SoupTest</title> </head>") //html后标签不封闭  2
+        arrL.append("<head> <meta charset=\"utf-16\"> <title>SoupTest</title> </head> </html>") //html前标签不封闭  3
+        arrL.append("  <head> <meta charset=\"utf-8\"> <title>SoupTest</title> </head>") // 4
+        arrL.append("  <head> <meta charset=\"ASCII\"> <title>SoupTest</title>") //head后标签不封闭  5
+        arrL.append("<meta charset=\"utf-8\"> <title>SoupTest</title> </head>") //head前标签不封闭   6
+        arrL.append("<body> <p id=\"id_P\"> <span class=\"cla_1\"> hello </span> </p> ") //body后标签不封闭   7
+        arrL.append("<p id=\"id_P\"> <span class=\"cla_1\"> hello </span> </p> </body>") //body前标签不封闭   8
+        arrL.append("<body> <p id=\"id_P\"> 刺昂仓，\n季叶杰 <span class=\"cla_1\"> hel\rlo </span> </p> </body>") //html文本含转义  9
+        arrL.append("<head> hello <meta charset=\"utf-8\">你好呀 <title>SoupTest</title> </head>") // 不符合html语法  10
+        arrL.append("<head_Soup> <meta charset=\"utf-8\"> <title22>SoupTest</title22> </head_Soup>")  //不符合html语法  11
+        arrL.append("<!DOCTYPE html> <html> <head> <script language=\"javascript\"> document.location = \"http://www.baidu.com\"; </script> </head> </html>") // 重定向  12
+        arrL.append("<BODY> <P ID=\"ID_P\"> <SPAN CLASS=\"CLA_1\"> HELLO </SPAN> </P> </BODY>") // 全大写  13
+        arrL.append("<BODY> <p ID=\"id_p\"> <SPAN CLASS=\"cla_1\"> hello </SPAN> </p> </body>") // 大小写   14
+        arrL.append("<body> <输入type=\"text\"> <范围> 打我呀 </范围> </body>") // 无效标签  15
+        return arrL
+
+    }
+
+    public func getConsoleOutStr(logStr:String,logTag:String):String{
+        let buf = StringBuilder()
+        for (entry in logStr.split("\n")) {
+            let temp =  entry.split(" [${logTag}] ")
+            if (temp.size >= 2) {
+                buf.append(temp[1])
+            }            
+        }
+        return buf.toString()
+    }
+     
+
+}
+
+public func assertOptionNone<T>(enter:?T):Bool{
+    var flag:Bool = false
+    match (enter) {
+        case None => flag = true
+        case _ => flag = false
+    }
+    return flag
+}
+
+ public func parseData_Arr_D2<T>(enter:Array<Array<T>>):(String,Int64) where T <: ToString{
+    var str_res:String = ""
+    for (arr_D1 in enter) {
+        for (obj in arr_D1) {
+            str_res += obj.toString()
+        }
+    }
+    return (str_res,str_res.size)
+}
+
+public func generateHTMLStr(enter:Int64):String {
+        let sb: StringBuilder = StringBuilder("<html><head></head><body>")
+        sb.append("<div id='pseudo'>")
+        for (i in 1..=enter) {
+            sb.append("<p>test_${i}</p>")
+        }
+        sb.append("</div>")
+        sb.append("<div id='type'>")
+        for (i in 1..=enter) {
+            sb.append("<p>${i}</p>")
+            sb.append("<span>${i}</span>")
+            sb.append("<em>${i}</em>")
+            sb.append("<svg>${i}</svg>")
+        }
+        sb.append("</div>")
+        sb.append("<span id='onlySpan'><br /></span>")
+        sb.append("<p class='empty'><!-- Comment only is still empty! --></p>")
+        sb.append("<div id='only'>")
+        sb.append("Some text before the <em>only</em> child in this div")
+        sb.append("</div>")
+        sb.append("</body></html>")
+    return  sb.toString()
 }
