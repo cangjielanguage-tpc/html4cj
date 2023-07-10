@@ -1,4 +1,5 @@
 // 3rd_party_lib:soup4cj/build/soup4cj
+// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
 //dependence:../util_test/createsourcedata.cj
 
 from soup4cj import soup4cj.*
@@ -23,7 +24,6 @@ public class ElementTest {
   @TestCase
   func testElement_insertChildren_Array_01():Unit{ 
     let ele_Root1:Element = Element("ROOT_1")
-    let root_1:Element = Element(Tag.valueOf("Title"),"https://www.baidu.com/",None)
     let ele_sub1:Element = Element(Tag.valueOf("ele_sub1"),"",None)
     @Assert(ele_Root1.childNodeSize(),0)
     var ele_res:Element = Element("res")
@@ -66,7 +66,6 @@ public class ElementTest {
     let eleArr_3:Array<Node> = Array<Node>([root_1,ele_super1,ele_sub1,ele_sub2,ele_sub3])
 
     let ele_Root1:Element = Element("ROOT_1")
-    var ele_res:Element = Element("res")
     ele_Root1.appendChild(ele_sub1)
     ele_Root1.insertChildren(0,eleArr_1)
     @Assert(ele_Root1.childNodeSize(),3)

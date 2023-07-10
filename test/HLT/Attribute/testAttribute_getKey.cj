@@ -1,4 +1,5 @@
 // 3rd_party_lib:soup4cj/build/soup4cj
+// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
 //dependence:../util_test/createsourcedata.cj
 
 from soup4cj import soup4cj.*
@@ -41,13 +42,11 @@ public class AttributeTest {
     @Assert(strRes, "\"Hello Cangjie Lang\"") 
     ins_2.setKey(tuple_res[1][3]) //插值str
     strRes = ins_2.getKey()
-    println("strRes_2: ${strRes.size}")
     // @Assert(strRes, "插值==>你好仓颉！【】::\nHello,\nCangjie\nLang") 
     @Assert(strRes.size, 82) 
 
     strRes = ins_2.getValue()
     // strRes_3: Hello Cang!@#$%^&*()_+:<>?|jie LangHello Cangjie Lang\nHello,\nCangjie Lang\n你好\n
-    println("strRes_3: ${strRes.size}")
     @Assert(strRes.size, 122) 
 
   }
@@ -70,7 +69,6 @@ public class AttributeTest {
       returnFlag = 0
     }
     // strRes_3: Hello Cang!@#$%^&*()_+:<>?|jie LangHello Cangjie Lang\nHello,\nCangjie Lang\n你好\n
-    println("strRes_3: ${strRes.size}")
     @Assert(strRes.size, 122) 
 
   }
@@ -80,7 +78,6 @@ public class AttributeTest {
     let str:String = sourceDataIns.getLargeString(5000) //超长
     let ins_3:Attribute = Attribute(str,"key_键一")
     strRes = ins_3.getKey()
-    println("strRes_3: ${strRes.size}")
     @Assert(strRes.size, 495000) 
   }
 

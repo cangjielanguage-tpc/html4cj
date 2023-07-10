@@ -1,4 +1,5 @@
 // 3rd_party_lib:soup4cj/build/soup4cj
+// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
 //dependence:../util_test/createsourcedata.cj
 
 from soup4cj import soup4cj.*
@@ -52,7 +53,6 @@ public class AttributesTest {
     for(i in 0..5){
       strRes = ins_2.put("key_${i}",Some("value_${i}")).toString()
     }
-    println("strRes:>> ${strRes}")
     resInt = ins_2.size
     @Assert(resInt, 6)
     var num:Int64 =  0

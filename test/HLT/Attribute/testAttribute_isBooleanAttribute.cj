@@ -1,4 +1,5 @@
 // 3rd_party_lib:soup4cj/build/soup4cj
+// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
 
 from soup4cj import soup4cj.*
 from std import unittest.*
@@ -19,11 +20,9 @@ public class AttributeTest {
   func testAttribute_isBooleanAttribute_01():Unit{ 
     // public static func isBooleanAttribute(key: String): Bool
     boolRes = Attribute.isBooleanAttribute("isBooleanAttribute_false") // false
-    println("boolRes: ${boolRes}")
     @Assert(boolRes, false) 
 
     boolRes = Attribute.isBooleanAttribute("allowfullscreen") // 此属性名称在HTML5中定义为布尔属性
-    println("boolRes: ${boolRes}")
     @Assert(boolRes, true) 
 
   }
@@ -44,7 +43,6 @@ public class AttributeTest {
       }
       count += intArr[i]
     }
-    println("count: ${count}")
     // [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]
     @Assert(count, -30)
 
@@ -61,7 +59,6 @@ public class AttributeTest {
       }
     }
     // intArr : [0, -1, 2, -1, 4, -1, 6, -1, 8, -1, 10, -1, 12, -1, 14, -1, 16, -1, 18, -1, 20, -1, 22, -1, 24, -1, 26, -1, 28, -1]
-    println("count2: ${count2}")
     @Assert(count2, 210)
 
   }

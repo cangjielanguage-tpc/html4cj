@@ -1,4 +1,5 @@
 // 3rd_party_lib:soup4cj/build/soup4cj
+// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
 
 from soup4cj import soup4cj.*
 from std import unittest.*
@@ -20,7 +21,6 @@ public class AttributeTest {
   @TestCase
   func testAttribute_combination_01():Unit{ 
     strRes = ins_1.toString()
-    println("strRes_1: ${strRes}")
     @Assert(strRes, "Attribute_K1=\"中文值【哈喽！】\"") 
     // public override func hashCode(): Int64
     var hashCode_1 = ins_1.hashCode()

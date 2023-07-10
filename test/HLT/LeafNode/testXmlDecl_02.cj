@@ -1,0 +1,50 @@
+// 3rd_party_lib:soup4cj/build/soup4cj
+// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+from soup4cj import soup4cj.*
+from std import unittest.*
+from std import collection.*
+
+@Test
+public class ParserTest {
+    @TestCase
+    func testXmlDecl_02_01(): Unit {
+        let datas = XmlDeclaration("  <head> <meta charset=\"utf-8\"> <title>SoupTest</title> </head>", true)
+        let src = datas.nodeName()
+        @Assert(12,src.toString().size)
+    }
+
+    @TestCase
+    func testXmlDecl_02_02(): Unit {
+        let datas = XmlDeclaration("  <head> <meta charset=\"utf-8\"> <title>SoupTest</title> </head>", true)
+        let src = datas.name()
+        @Assert(63,src.toString().size)
+    }
+
+    @TestCase
+    func testXmlDecl_02_03(): Unit {
+        let datas = XmlDeclaration("", true)
+        let src = datas.name()
+        @Assert(0,src.toString().size)
+    }
+
+    @TestCase
+    func testXmlDecl_02_04(): Unit {
+        let datas = XmlDeclaration("  <head> <meta charset=\"utf-8\"> <title>SoupTest</title> </head>", true)
+        let src = datas.getWholeDeclaration()
+        @Assert(0,src.toString().size)
+    }
+
+    @TestCase
+    func testXmlDecl_02_05(): Unit {
+        let datas = XmlDeclaration("  <head> <meta charset=\"utf-8\"> <title>SoupTest</title> </head>", false)
+        let src = datas.toString()
+        @Assert(67,src.toString().size)
+    }
+
+    @TestCase
+    func testXmlDecl_02_06(): Unit {
+        let datas = XmlDeclaration("  <head> <meta charset=\"utf-8\"> <title>SoupTest</title> </head>", false)
+        let src = datas.clone()
+        @Assert(67,src.toString().size)
+    }
+}

@@ -1,0 +1,55 @@
+// 3rd_party_lib:soup4cj/build/soup4cj
+// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+from soup4cj import soup4cj.*
+from std import unittest.*
+from std import collection.*
+
+@Test
+public class NodeTest {
+    @TestCase
+    func testElement_41_01(): Unit {
+        let cou = "<html><span><body><div><!-- a simple comment --></div><b>two</b></body></span></html>"
+        var doc = Soup4cj.parse(cou)
+        var str = doc.select("html").first().getOrThrow()
+        let sc = str.getElementsByIndexLessThan(-6)
+        @Assert(0,sc.toString().size)
+    }
+
+    @TestCase
+    func testElement_41_02(): Unit {
+        let cou = "<html><span><body><div><!-- a simple comment --></div><b>two</b></body></span></html>"
+        var doc = Soup4cj.parse(cou)
+        var str = doc.select("html").first().getOrThrow()
+        let sc = str.getElementsByIndexLessThan(-1)
+        @Assert(0,sc.toString().size)
+    }
+
+    @TestCase
+    func testElement_41_03(): Unit {
+        let cou = "<html><span><body><div><!-- a simple comment --></div><b>two</b></body></span></html>"
+        var doc = Soup4cj.parse(cou)
+        var str = doc.select("html").first().getOrThrow()
+        let sc = str.getElementsByIndexLessThan(0)
+        @Assert(0,sc.toString().size)
+    }
+
+    @TestCase
+    func testElement_41_04(): Unit {
+        let cou = "<html><span><body><div><!-- a simple comment --></div><b>two</b></body></span></html>"
+        var doc = Soup4cj.parse(cou)
+        var str = doc.select("html").first().getOrThrow()
+        let sc = str.getElementsByIndexLessThan(1)
+        @Assert(sc.toString().contains("</div><b>two</b></span>"),true)
+        @Assert(120,sc.toString().size)
+    }
+
+    @TestCase
+    func testElement_41_05(): Unit {
+        let cou = "<html><span><body><div><!-- a simple comment --></div><b>two</b></body></span></html>"
+        var doc = Soup4cj.parse(cou)
+        var str = doc.select("html").first().getOrThrow()
+        let sc = str.getElementsByIndexLessThan(1000)
+        @Assert(sc.toString().contains("<b>two</b>"),true)
+        @Assert(217,sc.toString().size)
+    }
+}

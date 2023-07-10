@@ -1,4 +1,5 @@
 // 3rd_party_lib:soup4cj/build/soup4cj
+// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
 //dependence:../util_test/createsourcedata.cj
 
 from soup4cj import soup4cj.*
@@ -28,9 +29,6 @@ public class ElementTest {
   let ele_sub3:Element = Element(Tag.valueOf("T ag_$1"),None)
 
   let eleArr:Array<Node> = Array<Node>([root_1,ele_super1,ele_sub1])
-  // let eleArr:Array<Node> = Array<Node>([root_1,ele_super1,ele_sub3])
-  let eleArrL:ArrayList<Node> = ArrayList<Node>([root_1,ele_sub1,ele_sub2,ele_sub3])
-  let eleSet:HashSet<Node> = HashSet<Node>([root_1,ele_super1,ele_sub1,ele_sub2,ele_sub3])
         
   @TestCase
   func testElement_appendChildren_01():Unit{ 
@@ -68,13 +66,10 @@ public class ElementTest {
 
     let eleArr:Array<Node> = Array<Node>([root_1,ele_super1,ele_sub1])
     let eleArr2:Array<Node> = Array<Node>([ele_sub3,ele_sub3,ele_sub3])
-    let eleArrL:ArrayList<Node> = ArrayList<Node>([root_1,ele_sub1,ele_sub2,ele_sub3])
-    let eleSet:HashSet<Node> = HashSet<Node>([root_1,ele_super1,ele_sub1,ele_sub2,ele_sub3])
 
     let ele_Root1:Element = Element("ROOT_1")
     @Assert(ele_Root1.attributes().toString(),"")
     @Assert(ele_Root1.childNodeSize(),0)
-    var ele_res:Element = Element("res")
     ele_Root1.appendChildren(eleArr)
     @Assert(ele_Root1.childNodeSize(),3)
     ele_super1.appendChild(ele_sub1)
@@ -86,7 +81,6 @@ public class ElementTest {
     try{
       ele_super1.appendChildren(eleArr)   // 异常，同java
     }catch(e1:Exception){
-      // println("e21:>> ${e1}")
       @Assert(e1.toString().contains("IndexOutOfBoundsException: index: 1, size: 0"), true)
 
     }

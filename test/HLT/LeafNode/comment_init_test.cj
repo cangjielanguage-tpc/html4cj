@@ -1,0 +1,47 @@
+// 3rd_party_lib:soup4cj/build/soup4cj
+// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+from soup4cj import soup4cj.*
+from std import unittest.*
+from std import collection.*
+
+@Test
+public class CommentInitTest {
+    let strAll1: String =
+        "TextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNodeTextNode"
+
+    @TestCase
+    func commentInit01(): Unit {
+        var comment: Comment = Comment("")
+        @Assert(comment.nodeName(), "#comment")
+    }
+
+    @TestCase
+    func commentInit02(): Unit {
+        var comment: Comment = Comment(" ")
+        @Assert(comment.nodeName(), "#comment")
+    }
+
+    @TestCase
+    func commentInit03(): Unit {
+        var comment: Comment = Comment(strAll1)
+        @Assert(comment.nodeName(), "#comment")
+    }
+
+    @TestCase
+    func commentInit04(): Unit {
+        var comment: Comment = Comment("~!@#$%^&*(){}><asdasadsdadas")
+        @Assert(comment.nodeName(), "#comment")
+    }
+
+    @TestCase
+    func commentInit05(): Unit {
+        var comment: Comment = Comment("<! dsadasdasdas>")
+        @Assert(comment.nodeName(), "#comment")
+    }
+
+    @TestCase
+    func commentInit06(): Unit {
+        var comment: Comment = Comment("<? dsadasdasdas>")
+        @Assert(comment.nodeName(), "#comment")
+    }
+}

@@ -1,0 +1,40 @@
+// 3rd_party_lib:soup4cj/build/soup4cj
+// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+from soup4cj import soup4cj.*
+from std import unittest.*
+from std import collection.*
+
+@Test
+public class SrcRangeTest {
+    @TestCase
+    func testfilter_01(): Unit {
+        var evaluator: MyNodeFilter = MyNodeFilter()
+        var element: Element = Element("html")
+        var element1: Element = Element("html1")
+        var src = evaluator.head(element, 6)
+        @Assert(src.toString(), "CONTINUE")
+        var src1 = evaluator.tail(element1, 61)
+        @Assert(src1.toString(), "SKIP_CHILDREN")
+    }
+}
+
+public class MyNodeFilter <: NodeFilter {
+    init() {}
+
+    public override func head(node: Node, depth: Int64): FilterResult {
+        if (node is Element) {
+            if (depth < 0) {
+                return FilterResult.STOP
+            }
+        }
+        return FilterResult.CONTINUE
+    }
+    public override func tail(node: Node, depth: Int64): FilterResult {
+        if (node is Element) {
+            if (depth < 0) {
+                return FilterResult.STOP
+            }
+        }
+        return FilterResult.SKIP_CHILDREN
+    }
+}
