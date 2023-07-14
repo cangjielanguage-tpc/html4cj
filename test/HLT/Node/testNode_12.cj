@@ -1,6 +1,6 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
-from soup4cj import soup4cj.*
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -8,7 +8,7 @@ from std import collection.*
 public class NodeTest {
     @TestCase
     func testNode_12_01(): Unit {
-        var doc = Soup4cj.parse("<p>One <em>four</em><b>two</b> three</p>")
+        var doc = Html4cj.parse("<p>One <em>four</em><b>two</b> three</p>")
         var str = doc.select("p").first().getOrThrow()
         let sc = str.previousSibling()
         @Assert("None",sc.toString())
@@ -16,7 +16,7 @@ public class NodeTest {
 
     @TestCase
     func testNode_12_02(): Unit {
-        var doc = Soup4cj.parse("<p>One <em>four</em><b>two</b> three</p>")
+        var doc = Html4cj.parse("<p>One <em>four</em><b>two</b> three</p>")
         var str = doc.select("b").first().getOrThrow()
         let sc = str.previousSibling().getOrThrow()
         @Assert("<em>four</em>",sc.toString())
@@ -24,7 +24,7 @@ public class NodeTest {
 
     @TestCase
     func testNode_12_03(): Unit {
-        var doc = Soup4cj.parse("<p>One <em>four</em><b>two</b><a>CSSW</a> three</p>")
+        var doc = Html4cj.parse("<p>One <em>four</em><b>two</b><a>CSSW</a> three</p>")
         var str = doc.select("b").first().getOrThrow()
         let sc = str.siblingIndex()
         @Assert(2,sc)
@@ -32,7 +32,7 @@ public class NodeTest {
 
     @TestCase
     func testNode_12_04(): Unit {
-        var doc = Soup4cj.parse("<p>One <em>four</em><b>two</b><a>CSSW</a> three</p>")
+        var doc = Html4cj.parse("<p>One <em>four</em><b>two</b><a>CSSW</a> three</p>")
         var str = doc.select("em").first().getOrThrow()
         let sc = str.siblingIndex()
         @Assert(1,sc)
@@ -40,7 +40,7 @@ public class NodeTest {
 
     @TestCase
     func testNode_12_05(): Unit {
-        var doc = Soup4cj.parse("<p>One <em>four</em><b>two</b><a>CSSW</a> three</p>")
+        var doc = Html4cj.parse("<p>One <em>four</em><b>two</b><a>CSSW</a> three</p>")
         var str = doc.select("p").first().getOrThrow()
         let sc = str.siblingIndex()
         @Assert(0,sc)

@@ -1,6 +1,6 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
-from soup4cj import soup4cj.*
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -167,14 +167,14 @@ let elementStr15_1: String = """
 public class SelectorSelect05Test {
     @TestCase
     func selectorSelect01(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var element: Element = Selector.selectFirst(":root", document).getOrThrow()
         @Assert(element.outerHtml(), elementStr1)
     }
 
     @TestCase
     func selectorSelect02(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var element: Element = Selector.selectFirst("div :nth-child(5)", document).getOrThrow()
         @Assert(element.outerHtml(), elementStr2_1)
 
@@ -184,7 +184,7 @@ public class SelectorSelect05Test {
 
     @TestCase
     func selectorSelect03(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var element: Element = Selector.selectFirst("div :nth-last-child(5)", document).getOrThrow()
         @Assert(element.outerHtml(), elementStr3_1)
 
@@ -194,7 +194,7 @@ public class SelectorSelect05Test {
 
     @TestCase
     func selectorSelect04(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var element: Element = Selector.selectFirst("div :nth-of-type(5)", document).getOrThrow()
         @Assert(element.outerHtml(), elementStr4_1)
 
@@ -204,7 +204,7 @@ public class SelectorSelect05Test {
 
     @TestCase
     func selectorSelect05(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var element: Element = Selector.selectFirst("div :nth-last-of-type(5)", document).getOrThrow()
         @Assert(element.outerHtml(), elementStr5_1)
 
@@ -214,70 +214,70 @@ public class SelectorSelect05Test {
 
     @TestCase
     func selectorSelect06(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var element: Element = Selector.selectFirst("div :first-child", document).getOrThrow()
         @Assert(element.outerHtml(), elementStr6_1)
     }
 
     @TestCase
     func selectorSelect07(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var element: Element = Selector.selectFirst("div :last-child", document).getOrThrow()
         @Assert(element.outerHtml(), elementStr7_1)
     }
 
     @TestCase
     func selectorSelect08(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var element: Element = Selector.selectFirst("div :first-of-type", document).getOrThrow()
         @Assert(element.outerHtml(), elementStr8_1)
     }
 
     @TestCase
     func selectorSelect09(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var element: Element = Selector.selectFirst("div :last-of-type", document).getOrThrow()
         @Assert(element.outerHtml(), elementStr9_1)
     }
 
     @TestCase
     func selectorSelect10(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var element: Element = Selector.selectFirst("div :only-child", document).getOrThrow()
         @Assert(element.outerHtml(), elementStr10_1)
     }
 
     @TestCase
     func selectorSelect11(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var element: Element = Selector.selectFirst("div :only-of-type", document).getOrThrow()
         @Assert(element.outerHtml(), elementStr11_1)
     }
 
     @TestCase
     func selectorSelect12(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var element: Element = Selector.selectFirst("div :empty", document).getOrThrow()
         @Assert(element.outerHtml(), elementStr12_1)
     }
 
     @TestCase
     func selectorSelect13(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var element: Element = Selector.selectFirst("div :matchText", document).getOrThrow()
         @Assert(element.outerHtml(), elementStr13_1)
     }
 
     @TestCase
     func selectorSelect14(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var element: Element = Selector.selectFirst("div :matchesWholeOwnText(\n)", document).getOrThrow()
         @Assert(element.outerHtml(), elementStr14_1)
     }
 
     @TestCase
     func selectorSelect15(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var element: Element = Selector.selectFirst("div :matchesWholeText(\\s{2,})", document).getOrThrow()
         @Assert(element.outerHtml(), elementStr15_1)
     }

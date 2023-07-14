@@ -1,4 +1,4 @@
-package soup4cj
+package html4cj
 
 @Test
 public class TokeniserTest {
@@ -24,7 +24,7 @@ public class TokeniserTest {
             sb.append(tail).append(quot).append(">\n")
 
             let html: String = sb.toString()
-            let doc: Document = Soup4cj.parse(html)
+            let doc: Document = Html4cj.parse(html)
             let src: String = doc.select("img").attr("src")
 
             @Assert(src.contains("X"))
@@ -61,7 +61,7 @@ public class TokeniserTest {
         let attrName: String = sb.toString()
         let html: String = "<p " + attrName + "=foo>One</p>"
 
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
         let els: Elements = doc.getElementsByAttribute(attrName)
         @Assert(1, els.elementArr.size)
         let el: Element = els.first().getOrThrow()
@@ -82,7 +82,7 @@ public class TokeniserTest {
         let text: String = sb.toString()
         let html: String = "<p>" + text + "</p>"
 
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
         let els: Elements = doc.select("p")
         @Assert(1, els.elementArr.size)
         let el: Element = els.first().getOrThrow()
@@ -100,7 +100,7 @@ public class TokeniserTest {
         let comment: String = sb.toString()
         let html: String = "<p><!-- " + comment + " --></p>"
 
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
         let els: Elements = doc.select("p")
         @Assert(1, els.elementArr.size)
         let el: Element = els.first().getOrThrow()
@@ -119,7 +119,7 @@ public class TokeniserTest {
         let cdata: String = sb.toString()
         let html: String = "<p><![CDATA[" + cdata + "]]></p>"
 
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
         let els: Elements = doc.select("p")
         @Assert(1, els.elementArr.size)
         let el: Element = els.first().getOrThrow()
@@ -139,7 +139,7 @@ public class TokeniserTest {
         let title: String = sb.toString()
         let html: String = "<title>" + title + "</title>"
 
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
         let els: Elements = doc.select("title")
         @Assert(1, els.elementArr.size)
         let el: Element = els.first().getOrThrow()
@@ -153,12 +153,12 @@ public class TokeniserTest {
 
     @TestCase
     public func cp1252Entities(): Unit {
-        println(Soup4cj.parse("&#0128;").text())
-        println(Soup4cj.parse("&#0130;").text())
-        println(Soup4cj.parse("&#x80;").text())
-        @Assert("\u{20ac}", Soup4cj.parse("&#0128;").text())
-        @Assert("\u{201a}", Soup4cj.parse("&#0130;").text())
-        @Assert("\u{20ac}", Soup4cj.parse("&#x80;").text())
+        println(Html4cj.parse("&#0128;").text())
+        println(Html4cj.parse("&#0130;").text())
+        println(Html4cj.parse("&#x80;").text())
+        @Assert("\u{20ac}", Html4cj.parse("&#0128;").text())
+        @Assert("\u{201a}", Html4cj.parse("&#0130;").text())
+        @Assert("\u{20ac}", Html4cj.parse("&#x80;").text())
     }
 
     @TestCase

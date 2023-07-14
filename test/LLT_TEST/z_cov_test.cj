@@ -1,4 +1,4 @@
-package soup4cj
+package html4cj
 
 @Test
 public class CovTest {
@@ -129,170 +129,170 @@ public class CovTest {
     @TestCase
     public func testDoctype(): Unit {
         var str = #"<!DOCTYPE html>"#
-        @Assert(Soup4cj.parse(str).firstChild().getOrThrow().toString(), str.replace("DOCTYPE html", "doctype html"))
+        @Assert(Html4cj.parse(str).firstChild().getOrThrow().toString(), str.replace("DOCTYPE html", "doctype html"))
 
         str = #"<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">"#
-        @Assert(Soup4cj.parse(str).firstChild().getOrThrow().toString(), str.replace("DOCTYPE HTML", "DOCTYPE html"))
+        @Assert(Html4cj.parse(str).firstChild().getOrThrow().toString(), str.replace("DOCTYPE HTML", "DOCTYPE html"))
 
         str = str.replace("\"", "'").replace("PUBLIC", "SYSTEM")
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
 
         str = #"<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">"#
-        @Assert(Soup4cj.parse(str).firstChild().getOrThrow().toString(), str.replace("DOCTYPE HTML", "DOCTYPE html"))
+        @Assert(Html4cj.parse(str).firstChild().getOrThrow().toString(), str.replace("DOCTYPE HTML", "DOCTYPE html"))
 
         str = str.replace("\"", "'").replace("PUBLIC", "SYSTEM")
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
 
         str = #"<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Frameset//EN" "http://www.w3.org/TR/html4/frameset.dtd">"#
-        @Assert(Soup4cj.parse(str).firstChild().getOrThrow().toString(), str.replace("DOCTYPE HTML", "DOCTYPE html"))
+        @Assert(Html4cj.parse(str).firstChild().getOrThrow().toString(), str.replace("DOCTYPE HTML", "DOCTYPE html"))
 
         str = str.replace("\"", "'").replace("PUBLIC", "SYSTEM")
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
 
         str = #"<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">"#
-        @Assert(Soup4cj.parse(str).firstChild().getOrThrow().toString(), str)
+        @Assert(Html4cj.parse(str).firstChild().getOrThrow().toString(), str)
 
         str = str.replace("\"", "'").replace("PUBLIC", "SYSTEM")
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
 
         str = #"<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">"#
-        @Assert(Soup4cj.parse(str).firstChild().getOrThrow().toString(), str)
+        @Assert(Html4cj.parse(str).firstChild().getOrThrow().toString(), str)
 
         str = str.replace("\"", "'").replace("PUBLIC", "SYSTEM")
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
 
         str = #"<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Frameset//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-frameset.dtd">"#
-        @Assert(Soup4cj.parse(str).firstChild().getOrThrow().toString(), str)
+        @Assert(Html4cj.parse(str).firstChild().getOrThrow().toString(), str)
 
         str = str.replace("\"", "'").replace("PUBLIC", "SYSTEM")
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
 
         str = #"<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">"#
-        @Assert(Soup4cj.parse(str).firstChild().getOrThrow().toString(), str)
+        @Assert(Html4cj.parse(str).firstChild().getOrThrow().toString(), str)
 
         str = str.replace("\"", "'").replace("PUBLIC", "SYSTEM")
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
 
         str = #"<!DOCTYPE _ PUBLIC SYSTEM "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">"#
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", ">")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", "\u{FFFF}")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", "\u{0000}")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("SYSTEM", "PUBLIC")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"SYSTEM\"", "'PUBLIC'")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", ">")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", "\u{FFFF}")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", "\u{0000}")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("SYSTEM", "PUBLIC")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"SYSTEM\"", "'PUBLIC'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
 
         str = #"<!DOCTYPE html "SYSTEM" "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd"_"#
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", ">")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", "\u{FFFF}")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", "\u{0000}")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("SYSTEM", "PUBLIC")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"SYSTEM\"", "'PUBLIC'")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", ">")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", "\u{FFFF}")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", "\u{0000}")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("SYSTEM", "PUBLIC")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"SYSTEM\"", "'PUBLIC'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
 
         str = #"<!DOCTYPE html "SYSTEM"_ "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">"#
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", ">")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", "\u{FFFF}")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", "\u{0000}")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("SYSTEM", "PUBLIC")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"SYSTEM\"", "'PUBLIC'")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", ">")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", "\u{FFFF}")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", "\u{0000}")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("SYSTEM", "PUBLIC")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"SYSTEM\"", "'PUBLIC'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
 
         str = #"<!DOCTYPE html _"SYSTEM"  "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">"#
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", ">")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", "\u{FFFF}")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", "\u{0000}")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("SYSTEM", "PUBLIC")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"SYSTEM\"", "'PUBLIC'")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", ">")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", "\u{FFFF}")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", "\u{0000}")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("SYSTEM", "PUBLIC")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"SYSTEM\"", "'PUBLIC'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
 
         str = #"<!DOCTYPE html "SYSTEM" "-//W3C//DTD XHTML 1.1//EN" _ "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">"#
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", ">")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", "\u{FFFF}")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", "\u{0000}")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("SYSTEM", "PUBLIC")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"SYSTEM\"", "'PUBLIC'")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", ">")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", "\u{FFFF}")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", "\u{0000}")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("SYSTEM", "PUBLIC")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"SYSTEM\"", "'PUBLIC'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
 
         str = #"<!DOCTYPE html "SYSTEM" "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd" _>"#
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", ">")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", "\u{FFFF}")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", "\u{0000}")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("SYSTEM", "PUBLIC")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"SYSTEM\"", "'PUBLIC'")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", ">")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", "\u{FFFF}")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", "\u{0000}")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("SYSTEM", "PUBLIC")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"SYSTEM\"", "'PUBLIC'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
 
         str = #"<!DOCTYPE html >"SYSTEM" "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">"#
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", ">")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", "\u{FFFF}")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", "\u{0000}")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("SYSTEM", "PUBLIC")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"SYSTEM\"", "'PUBLIC'")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", ">")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", "\u{FFFF}")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", "\u{0000}")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("SYSTEM", "PUBLIC")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"SYSTEM\"", "'PUBLIC'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
 
         str = #"<!DOCTYPE html "SYSTEM"> "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">"#
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", ">")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", "\u{FFFF}")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("_", "\u{0000}")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("SYSTEM", "PUBLIC")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"SYSTEM\"", "'PUBLIC'")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", ">")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", "\u{FFFF}")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("_", "\u{0000}")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("SYSTEM", "PUBLIC")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"SYSTEM\"", "'PUBLIC'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
 
         str = #"<!DOCTYPE html "SYSTEM" asd>"#
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
         str = str.replace("SYSTEM", "PUBLIC")
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
         str = #"<!DOCTYPE "SYSTEM\u{0000}">"#
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
         str = str.replace("SYSTEM", "PUBLIC")
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
         str = #"<!DOCTYPE "SYSTEM\u{FFFF}">"#
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
         str = str.replace("SYSTEM", "PUBLIC")
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
         str = #"<!DOCTYPE "SYSTEM>">"#
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
         str = str.replace("SYSTEM", "PUBLIC")
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
         str = #"<!DOCTYPE "SYSTEM<">"#
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
         str = str.replace("SYSTEM", "PUBLIC")
-        println(Soup4cj.parse(str).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
-        println(Soup4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "")).firstChild().getOrThrow().toString())
+        println(Html4cj.parse(str.replace("\"", "'")).firstChild().getOrThrow().toString())
 
         let indenArr = ["SYSTEM", "PUBLIC"]
 
@@ -314,20 +314,20 @@ public class CovTest {
                         "<!DOCTYPE html ${i}${q}http://www.w3.org/TR/REC-html40/strict.dtd${q}${ws}>"
                     ]
                     for (html in htmls) {
-                        let doc: Document = Soup4cj.parse(html)
+                        let doc: Document = Html4cj.parse(html)
                         println(doc.childNode(0).outerHtml())
                     }
                 }
             }
         }
 
-        var doc: Document = Soup4cj.parse("<!DOCTYPE>")
+        var doc: Document = Html4cj.parse("<!DOCTYPE>")
         @Assert("<!doctype><html> <head></head> <body></body></html>",doc.outerHtml().replace("\n",""))
 
-        doc = Soup4cj.parse("<!DOCTYPE><html><p>Foo</p></html>")
+        doc = Html4cj.parse("<!DOCTYPE><html><p>Foo</p></html>")
         @Assert("<!doctype><html> <head></head> <body>  <p>Foo</p> </body></html>",doc.outerHtml().replace("\n",""))
 
-        doc = Soup4cj.parse("<!DOCTYPE \u{0000}>")
+        doc = Html4cj.parse("<!DOCTYPE \u{0000}>")
         @Assert("<!doctype ${'\u{FFFD}'}><html> <head></head> <body></body></html>",doc.outerHtml().replace("\n",""))
     }
 

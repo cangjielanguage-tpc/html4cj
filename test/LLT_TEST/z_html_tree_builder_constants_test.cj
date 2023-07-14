@@ -1,4 +1,4 @@
-package soup4cj
+package html4cj
 
 @Test
 public class HtmlTreeBuilderStateTest {
@@ -83,7 +83,7 @@ public class HtmlTreeBuilderStateTest {
     </a>
   </body>
 </html>"#
-        let s: String = Soup4cj.parse(html).toString()
+        let s: String = Html4cj.parse(html).toString()
         let expect = """
 <html>
  <head></head>
@@ -110,7 +110,7 @@ public class HtmlTreeBuilderStateTest {
     </a>
   </body>
 </html>"#
-        let s: String = Soup4cj.parse(html).toString()
+        let s: String = Html4cj.parse(html).toString()
         let expect = """
 <html>
  <head></head>

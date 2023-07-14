@@ -1,4 +1,4 @@
-package soup4cj
+package html4cj
 
 @Test
 public class AttributesTest {
@@ -8,7 +8,7 @@ public class AttributesTest {
         var a: Attributes = Attributes()
         a.put("Tot", "a&p")
         a.put("Hello", "There")
-        a.put("data-name", "Soup4cj")
+        a.put("data-name", "Html4cj")
         @Assert(3, a.size)
         @Assert(a.hasKey("Tot"), true)
         @Assert(a.hasKey("Hello"), true)
@@ -17,11 +17,11 @@ public class AttributesTest {
         @Assert(a.hasKeyIgnoreCase("tot"), true)
         @Assert("There", a.getIgnoreCase("hEllo"))
         @Assert(1, a.dataSize)
-        @Assert("Soup4cj", a.getData("name").getOrThrow())
+        @Assert("Html4cj", a.getData("name").getOrThrow())
         @Assert("", a.get("tot"))
         @Assert("a&p", a.get("Tot"))
         @Assert("a&p", a.getIgnoreCase("tot"))
-        @Assert(" Tot=\"a&amp;p\" Hello=\"There\" data-name=\"Soup4cj\"", a.html())
+        @Assert(" Tot=\"a&amp;p\" Hello=\"There\" data-name=\"Html4cj\"", a.html())
         @Assert(a.html(), a.toString())
 
         println("Pass1")
@@ -33,7 +33,7 @@ public class AttributesTest {
         var a: Attributes = Attributes()
         a.put("Tot", "a&p")
         a.put("Hello", "There")
-        a.put("data-name", "Soup4cj")
+        a.put("data-name", "Html4cj")
         @Assert(a.hasKey("Tot"), true)
         var iterator: Iterator<Attribute> = a.iterator()
         var attr: Attribute = iterator.next().getOrThrow()
@@ -88,7 +88,7 @@ public class AttributesTest {
     public func testIterator(): Unit {
         // 5
         var a: Attributes = Attributes()
-        var datas: Array<Array<String>> = [["Tot", "raul"], ["Hello", "pismuth"], ["data-name", "Soup4cj"]]
+        var datas: Array<Array<String>> = [["Tot", "raul"], ["Hello", "pismuth"], ["data-name", "Html4cj"]]
         for (atts in datas) {
             a.put(atts[0], atts[1])
         }
@@ -172,7 +172,7 @@ public class AttributesTest {
         a.put("tot", "one")
         a.put("Hello", "There")
         a.put("hello", "There")
-        a.put("data-name", "Soup4cj")
+        a.put("data-name", "Html4cj")
         @Assert(5, a.size)
         a.remove("Tot")
         a.remove("Hello")
@@ -238,7 +238,7 @@ public class AttributesTest {
         // 14        
         // want unknown=null, and known like async=null, async="", and async=async to collapse
         var html: String = "<a foo bar=\"\" async=async qux=qux defer=deferring ismap inert=\"\">"
-        var el: Element = Soup4cj.parse(html).selectFirst("a").getOrThrow()
+        var el: Element = Html4cj.parse(html).selectFirst("a").getOrThrow()
         @Assert(" foo bar=\"\" async qux=\"qux\" defer=\"deferring\" ismap inert", el.attributes().html())
 
         println("Pass14")

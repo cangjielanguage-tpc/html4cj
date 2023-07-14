@@ -1,8 +1,8 @@
 Note
 ====
 
-The HTML files in this directory (htmltests) are intended to be used for testing the Soup4cj parser and improving its
-interoperability with real world published HTML. These files are not distributed in the core Soup4cj library.
+The HTML files in this directory (htmltests) are intended to be used for testing the Html4cj parser and improving its
+interoperability with real world published HTML. These files are not distributed in the core Html4cj library.
 
 These files remain the copyright of the original owner.
 

@@ -1,7 +1,7 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
 //dependence:../util_test/createsourcedata.cj
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -52,7 +52,7 @@ public class ElementsTest {
         strRes = ""
         let html_1: String =
             "<p>Hello</p> <div class=headline> <p attrK1=\"p_1\">Hello</p> <p attrK1=\"p_2\">There</p> </div>"
-        let doc: Document = Soup4cj.parse(html_1)
+        let doc: Document = Html4cj.parse(html_1)
         var els_1: Elements = doc.select(".headline").select("p")
         strRes = els_1.html()
         @Assert(strRes,"Hello\nThere")
@@ -69,7 +69,7 @@ public class ElementsTest {
         strRes = ""
         let html_1: String =
             "<p>Hello</p> <div class=headline> <p attrK1=\"p_1\">Hello</p> <p attrK1=\"p_2\">There</p> </div>"
-        let doc: Document = Soup4cj.parse(html_1)
+        let doc: Document = Html4cj.parse(html_1)
         var els_1: Elements = doc.select(".headline").select("p")
         els_1.wrap("<B>")
         strRes = doc.select("b").toString()
@@ -87,7 +87,7 @@ public class ElementsTest {
         strRes = ""
         let html_1: String =
             "<div class=headline> <p attrK1=\"p_1\">Hello</p> <p attrK1=\"p_2\">There</p> </div>"
-        let doc: Document = Soup4cj.parse(html_1)
+        let doc: Document = Html4cj.parse(html_1)
         var els_1: Elements = doc.select(".headline").select("p")
         try {
             els_1.wrap("</B>")
@@ -109,7 +109,7 @@ public class ElementsTest {
         strRes = ""
         let html_1: String =
             "<div class=headline> <p attrK1=\"p_1\">Hello</p> <p id=\"p_2\">There</p> </div>"
-        let doc: Document = Soup4cj.parse(html_1)
+        let doc: Document = Html4cj.parse(html_1)
         var els_1: Elements = doc.select("#p_2")
         try {
             els_1.wrap("") 

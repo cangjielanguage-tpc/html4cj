@@ -1,7 +1,7 @@
 // DEPENDENCE: text_util_test.cj
 // EXEC: cjc %import-path %L %l %f text_util_test.cj -g
 // EXEC: ./main
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import collection.*
 from std import sync.*
 from std import unittest.*
@@ -27,7 +27,7 @@ public class TraversorTest {
     // ElementsTest#traverse()
     @TestCase
     public func filterVisit(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p>Hello</p></div><div>There</div>")
+        let doc: Document = Html4cj.parse("<div><p>Hello</p></div><div>There</div>")
         let accum: StringBuilder = StringBuilder()
         let headFunc: filterFunc = {
             node, depth =>
@@ -50,7 +50,7 @@ public class TraversorTest {
 
     @TestCase
     public func filterSkipChildren(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p>Hello</p></div><div>There</div>")
+        let doc: Document = Html4cj.parse("<div><p>Hello</p></div><div>There</div>")
         let accum: StringBuilder = StringBuilder()
         let headFunc: filterFunc = {
             node, depth =>
@@ -79,7 +79,7 @@ public class TraversorTest {
 
     @TestCase
     public func filterSkipEntirely(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p>Hello</p></div><div>There</div>")
+        let doc: Document = Html4cj.parse("<div><p>Hello</p></div><div>There</div>")
         let accum: StringBuilder = StringBuilder()
         let headFunc: filterFunc = {
             node, depth =>
@@ -107,7 +107,7 @@ public class TraversorTest {
 
     @TestCase
     public func filterRemove(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p>Hello</p></div><div>There be <b>bold</b></div>")
+        let doc: Document = Html4cj.parse("<div><p>Hello</p></div><div>There be <b>bold</b></div>")
         let headFunc: filterFunc = {
             node, depth =>
             // Delete "p" in head:
@@ -137,7 +137,7 @@ public class TraversorTest {
 
     @TestCase
     public func filterStop(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p>Hello</p></div><div>There</div>")
+        let doc: Document = Html4cj.parse("<div><p>Hello</p></div><div>There</div>")
         let accum: StringBuilder = StringBuilder()
         let headFunc: filterFunc = {
             node, depth =>
@@ -169,7 +169,7 @@ public class TraversorTest {
         // https://github.com/jhy/jsoup/issues/1289
         // test we can replace an element during traversal
         let html: String = "<div><p>One <i>two</i> <i>three</i> four.</p></div>"
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
 
         let headFunc: visitorFunc = {
             node, depth => if (node is Element) {
@@ -193,7 +193,7 @@ public class TraversorTest {
 
     @TestCase
     public func canAddChildren(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p></p><p></p></div>")
+        let doc: Document = Html4cj.parse("<div><p></p><p></p></div>")
         let flag: AtomicInt64 = AtomicInt64(0)
         let headFunc: visitorFunc = {
             node, depth => if (node.nodeName() == "p") {
@@ -224,7 +224,7 @@ public class TraversorTest {
     @TestCase
     public func canSpecifyOnlyHead(): Unit {
         // really, a compilation test - works as a lambda if just head
-        let doc: Document = Soup4cj.parse("<div><p>One</p></div>")
+        let doc: Document = Html4cj.parse("<div><p>One</p></div>")
         let count: Array<Int64> = [0]
 
         // NodeTraversor.traverse(MyNodeVisitor({node, depth => count[0] = count[0] + 1}), doc)
@@ -242,7 +242,7 @@ public class TraversorTest {
 
     @TestCase
     public func canRemoveDuringHead(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p id=1>Zero<p id=1>One<p id=2>Two<p>Three</div>")
+        let doc: Document = Html4cj.parse("<div><p id=1>Zero<p id=1>One<p id=2>Two<p>Three</div>")
         let headFunc: visitorFunc = {
             node, depth => if (node.attr("id") == "1") {
                 (depth)

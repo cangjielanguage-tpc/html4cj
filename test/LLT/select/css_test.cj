@@ -1,6 +1,6 @@
 // EXEC: cjc %import-path %L %l %f -g
 // EXEC: ./main
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import collection.*
 from std import unittest.*
 from std import unittest.testmacro.*
@@ -60,7 +60,7 @@ public class CssTest {
         sb.append("</body></html>")
         htmlString = sb.toString()
 
-        html = Soup4cj.parse(htmlString)
+        html = Html4cj.parse(htmlString)
     }
 
     @TestCase

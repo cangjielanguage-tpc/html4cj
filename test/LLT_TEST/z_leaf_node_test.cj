@@ -1,4 +1,4 @@
-package soup4cj
+package html4cj
 
 @Test
 public class LeafNodeTest {
@@ -6,7 +6,7 @@ public class LeafNodeTest {
     public func doesNotGetAttributesTooEasily(): Unit {
         // test to make sure we're not setting attributes on all nodes right away
         let body: String = "<p>One <!-- Two --> Three<![CDATA[Four]]></p>"
-        let doc: Document = Soup4cj.parse(body)
+        let doc: Document = Html4cj.parse(body)
         @Assert(hasAnyAttributes(doc)) // should have one - the base uri on the doc
 
         let html: Element = doc.child(0)

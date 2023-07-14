@@ -1,7 +1,7 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
 //dependence:../util_test/createsourcedata.cj
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -31,7 +31,7 @@ public class DocumentTest {
 
         var html: String =
             "<!DOCTYPE html> <html> <head> <title>文档标题</title> </head> <body> <h1>我的第一个HTML页面</h1> <p>我的第一个段落。</p> </body> </html>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         strRes = doc.quirksMode().toString()
         @Assert(strRes,"noQuirks")
         doc.quirksMode(limitedQuirks)

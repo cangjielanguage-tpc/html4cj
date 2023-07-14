@@ -1,9 +1,9 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 
 main(): Int64 {
-    var commentNode: Comment = soup4cj.Comment("public override func clone(): Comment")
+    var commentNode: Comment = html4cj.Comment("public override func clone(): Comment")
     if (commentNode.nodeName() == "#comment") {
         println("pass1")
     }
@@ -20,7 +20,7 @@ main(): Int64 {
     if (!commentNode.isXmlDeclaration()) {
         println("pass5")
     }
-    var commentNode1: Comment = soup4cj.Comment("?xml encoding='ISO-8859-1'?")
+    var commentNode1: Comment = html4cj.Comment("?xml encoding='ISO-8859-1'?")
     if (commentNode1.nodeName() == "#comment") {
         println("pass6")
     }

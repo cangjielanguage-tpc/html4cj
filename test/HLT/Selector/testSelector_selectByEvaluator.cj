@@ -1,7 +1,7 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
 //dependence:../util_test/createsourcedata.cj
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -17,7 +17,7 @@ public class SelectorTest {
 
     @TestCase
     func testSelector_selectByEvaluator_01(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr)
+        var doc: Document = Html4cj.parse(htmlStr)
         strRes = doc.toString()
         // println("strRes:11> ${strRes}")
         var enter_Evaluator:Evaluator = myEvaluator("type")
@@ -37,7 +37,7 @@ public class SelectorTest {
 
     @TestCase
     func testSelector_selectByEvaluator_02(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr2)
+        var doc: Document = Html4cj.parse(htmlStr2)
         strRes = doc.toString()
         var enter_Evaluator:Evaluator = myEvaluator("only")
         var eles:Elements = Selector.select(enter_Evaluator,doc) 

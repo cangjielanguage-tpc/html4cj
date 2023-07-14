@@ -1,7 +1,7 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
 //dependence:../util_test/createsourcedata.cj
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -43,7 +43,7 @@ public class DocumentTest {
     func testDocument_text_02(): Unit {
         strRes = ""
         var html_1: String = sourceDataIns.generateHTMLStr()[3] //  "<head> <meta charset=\"utf-16\"> <title>SoupTest</title> </head> </html>"
-        var doc_1: Document = Soup4cj.parse(html_1)
+        var doc_1: Document = Html4cj.parse(html_1)
         let ele_1 = doc_1.text("\"Cang_jie\"")  
         strRes = ele_1.toString()
         @Assert(sourceDataIns.parseString(strRes),"<html><head><metacharset=\"utf-16\"><title>SoupTest</title></head><body>\"Cang_jie\"</body></html>")

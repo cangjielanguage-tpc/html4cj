@@ -1,9 +1,9 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 
 main(): Int64 {
-    var doc: Document = Soup4cj.parse("<p>Hello</p>")
+    var doc: Document = Html4cj.parse("<p>Hello</p>")
     doc.text("Replaced")
     if (doc.text() == "Replaced") {
         println("pass1")

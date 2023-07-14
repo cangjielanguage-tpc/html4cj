@@ -1,4 +1,4 @@
-package soup4cj
+package html4cj
 
 @Test
 public class CssTest {
@@ -27,7 +27,7 @@ public class CssTest {
         sb.append("</div>")
         sb.append("</body></html>")
         htmlString = sb.toString()
-        html = Soup4cj.parse(htmlString)
+        html = Html4cj.parse(htmlString)
     }
 
     @TestCase

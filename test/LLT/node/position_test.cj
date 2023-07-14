@@ -1,6 +1,6 @@
 // EXEC: cjc %import-path %L %l %f -g
 // EXEC: ./main
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import collection.ArrayList
 from std import collection.StringBuilder
 from std import unittest.*
@@ -84,7 +84,7 @@ public class PositionTest {
     func tracksPosition(): Unit {
         // 2
         let html: String = "<p id=1\n class=foo>\n<span>Hello\n &reg;\n there &copy.</span> now.\n <!-- comment --> "
-        let doc: Document = Soup4cj.parse(html, TrackingParser)
+        let doc: Document = Html4cj.parse(html, TrackingParser)
         let body: Element = doc.expectFirst("body")
         let p: Element = doc.expectFirst("p")
         let span: Element = doc.expectFirst("span")
@@ -134,7 +134,7 @@ public class PositionTest {
     func tracksMarkup(): Unit {
         // 3
         let html: String = "<!doctype\nhtml>\n<title>jsoup &copy;\n2022</title><body>\n<![CDATA[\n<jsoup>\n]]>"
-        let doc: Document = Soup4cj.parse(html, TrackingParser)
+        let doc: Document = Html4cj.parse(html, TrackingParser)
         let doctype: DocumentType = doc.documentType().getOrThrow()
         @Assert("html", doctype.name())
         @Assert("1,1:0-2,6:15", doctype.sourceRange().toString())
@@ -155,7 +155,7 @@ public class PositionTest {
     public func tracksDataNodes(): Unit {
         // 4
         let html: String = "<head>\n<script>foo;\nbar()\n5 <= 4;</script>"
-        let doc: Document = Soup4cj.parse(html, TrackingParser)
+        let doc: Document = Html4cj.parse(html, TrackingParser)
         let script: Element = doc.expectFirst("script")
         @Assert("2,1:7-2,9:15", script.sourceRange().toString())
         let data: DataNode = (script.firstChild().getOrThrow() as DataNode).getOrThrow()
@@ -169,7 +169,7 @@ public class PositionTest {
         // 5
         let xml: String =
             "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!doctype html>\n<rss url=foo>\nXML\n</rss>\n<!-- comment -->"
-        let doc: Document = Soup4cj.parse(xml, Parser.xmlParser().setTrackPosition(true))
+        let doc: Document = Html4cj.parse(xml, Parser.xmlParser().setTrackPosition(true))
         let decl: XmlDeclaration = (doc.childNode(0) as XmlDeclaration).getOrThrow()
         @Assert("1,1:0-1,39:38", decl.sourceRange().toString())
         let doctype: DocumentType = (doc.childNode(2) as DocumentType).getOrThrow()
@@ -206,7 +206,7 @@ public class PositionTest {
     func tracksFromXmlFetch(): Unit {
         // 7
         let content: String = String.fromUtf8(File.readFrom("../../../../test/htmltests/test-rss.xml"))
-        let doc: Document = Soup4cj.parse(content, Parser.xmlParser().setTrackPosition(true))
+        let doc: Document = Html4cj.parse(content, Parser.xmlParser().setTrackPosition(true))
         let item: Element = doc.expectFirst("item + item")
         @Assert("13,5:496-13,11:502", item.sourceRange().toString())
         @Assert("17,5:779-17,12:786", item.endSourceRange().toString())

@@ -1,6 +1,6 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import unittest.*
 from std import unittest.testmacro.*
 
@@ -24,7 +24,7 @@ public class FormElementTest {
         var html: String =
             "<form id=1><button id=1><fieldset id=2 /><input id=3><keygen id=4><object id=5><output id=6>" +
             "<select id=7><option></select><textarea id=8><p id=9>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         var form: FormElement = (doc.select("form").first().getOrThrow() as FormElement).getOrThrow()
         @Assert(8, form.elements().size)
 
@@ -34,7 +34,7 @@ public class FormElementTest {
     @TestCase
     public func formsAddedAfterParseAreFormElements(): Unit {
         // 2
-        var doc: Document = Soup4cj.parse("<body />")
+        var doc: Document = Html4cj.parse("<body />")
         doc.body().html("<form action='http://example.com/search'><input name='q' value='search'>")
         var formEl: Element = doc.select("form").first().getOrThrow()
         @Assert((formEl is FormElement), true)
@@ -47,7 +47,7 @@ public class FormElementTest {
     @TestCase
     public func controlsAddedAfterParseAreLinkedWithForms(): Unit {
         // 3
-        var doc: Document = Soup4cj.parse("<body />")
+        var doc: Document = Html4cj.parse("<body />")
         doc.body().html("<form />")
         var formEl: Element = doc.select("form").first().getOrThrow()
         formEl.append("<input name=foo value=bar>")

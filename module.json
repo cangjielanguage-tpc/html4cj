@@ -1,7 +1,7 @@
 {
   "cjc_version": "0.39.4",
   "organization": "cangjie",
-  "name": "soup4cj",
+  "name": "html4cj",
   "description": "HTML Parser",
   "version": "0.0.1",
   "requires": {},

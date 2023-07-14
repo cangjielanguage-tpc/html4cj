@@ -1,7 +1,7 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
 //dependence:../util_test/createsourcedata.cj
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -16,7 +16,7 @@ public class ElementsTest {
     
     @TestCase
     func testElements_forms_01(): Unit {
-        let doc: Document = Soup4cj.parse(htmlStr)
+        let doc: Document = Html4cj.parse(htmlStr)
         let els_1: Elements = doc.select("form[method=\"post\"]")
         strRes = els_1.outerHtml()
         var ele_Res: ArrayList<FormElement> = els_1.forms()
@@ -40,14 +40,14 @@ public class ElementsTest {
 
     @TestCase
     func testElements_forms_02(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr)
+        var doc: Document = Html4cj.parse(htmlStr)
         var els_1: Elements = doc.select("form[method=\"get\"],form > textarea")
         strRes = els_1.outerHtml()
         var ele_Res: ArrayList<FormElement> = els_1.forms()
         @Assert(ele_Res.size,0)
 
         htmlStr = "<form> text:<input type=\"text\"> <textarea id=\"area\" cols=\"30\" rows=\"10\"></textarea> <form action=\"\" method=\"get\"> button:<input type=\"button\" value=\"val_button\"> </form> </form>"
-        doc = Soup4cj.parse(htmlStr)
+        doc = Html4cj.parse(htmlStr)
         els_1 = doc.select("form")
         ele_Res = els_1.forms()
         @Assert(ele_Res.size,1)

@@ -1,6 +1,6 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
-from soup4cj import soup4cj.*
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -9,7 +9,7 @@ public class ParserTest {
     @TestCase
     func testSelector_04_01(): Unit {
         let dic = "<One:Two>One</One:Two><three:four>Two</three:four>"
-        let sc = Soup4cj.parse(dic)
+        let sc = Html4cj.parse(dic)
         let src = sc.select("One|Two")
         @Assert(25,src.toString().size)
         @Assert(sc.toString().contains("</one:two><three:four>"),true)
@@ -18,7 +18,7 @@ public class ParserTest {
     @TestCase
     func testSelector_04_02(): Unit {
         let dic = "<One:Two>One</One:Two><three:four>Two</three:four>"
-        let sc = Soup4cj.parse(dic)
+        let sc = Html4cj.parse(dic)
         let src = sc.selectFirst("One|Two").getOrThrow()
         @Assert(25,src.toString().size)
         @Assert(sc.toString().contains("</one:two><three:four>"),true)
@@ -27,7 +27,7 @@ public class ParserTest {
     @TestCase
     func testSelector_04_03(): Unit {
         let dic = "<div><abc:def id=1>Hello</abc:def></div> <abc:def class=bold id=2>There</abc:def>"
-        let sc = Soup4cj.parse(dic)
+        let sc = Html4cj.parse(dic)
         let src = sc.select("abc|def")
         @Assert(82,src.toString().size)
         @Assert(sc.toString().contains("Hello"),true)
@@ -36,7 +36,7 @@ public class ParserTest {
     @TestCase
     func testSelector_04_04(): Unit {
         let dic = "<div><abc:def id=1>Hello</abc:def></div> <abc:def class=bold id=2>There</abc:def>"
-        let sc = Soup4cj.parse(dic)
+        let sc = Html4cj.parse(dic)
         let src = sc.selectFirst("abc|def").getOrThrow()
         @Assert(34,src.toString().size)
         @Assert(sc.toString().contains("</div><abc:def class=\"bold\" id=\"2\">"),true)

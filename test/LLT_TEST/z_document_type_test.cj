@@ -1,4 +1,4 @@
-package soup4cj
+package html4cj
 
 @Test
 public class DocumentTypeTest {
@@ -68,11 +68,11 @@ public class DocumentTypeTest {
     }
 
     private func htmlOutput(str: String): String {
-        return Soup4cj.parse(str).childNode(0).outerHtml()
+        return Html4cj.parse(str).childNode(0).outerHtml()
     }
 
     private func xmlOutput(str: String): String {
-        return Soup4cj.parse(str, "", Parser.xmlParser()).childNode(0).outerHtml()
+        return Html4cj.parse(str, "", Parser.xmlParser()).childNode(0).outerHtml()
     }
 
     @TestCase

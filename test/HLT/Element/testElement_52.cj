@@ -1,6 +1,6 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
-from soup4cj import soup4cj.*
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 from std import regex.*
@@ -10,7 +10,7 @@ public class NodeTest {
     @TestCase
     func testElement_52_01(): Unit {
         let cou = "<div><p class='mellow yellow'></p><p class='red green'></p>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("p").first().getOrThrow()
         var dara = HashSet<String>()
         let s3 = "\"Hello Cangjie Lang\""
@@ -25,7 +25,7 @@ public class NodeTest {
     @TestCase
     func testElement_52_02(): Unit {
         let cou = "<div><p class='mellow yellow'></p><p class='red green'></p>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("p").first().getOrThrow()
         var dara = HashSet<String>()
         let sc = str.classNames(dara)
@@ -36,7 +36,7 @@ public class NodeTest {
     @TestCase
     func testElement_52_03(): Unit {
         let cou = "<div><p class='mellow yellow'></p><p class='red green'></p>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("p").first().getOrThrow()
         var dara = HashSet<String>()
         let s3 = "你好仓颉！【】"
@@ -51,7 +51,7 @@ public class NodeTest {
     @TestCase
     func testElement_52_04(): Unit {
         let cou = "<div><p class='mellow yellow'></p><p class='red green'></p>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("p").first().getOrThrow()
         var dara = HashSet<String>()
         let s3 = "data-se"
@@ -66,7 +66,7 @@ public class NodeTest {
     @TestCase
     func testElement_52_05(): Unit {
         let cou = "<div><p class='mellow yellow'></p><p class='red green'></p>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("p").first().getOrThrow()
         var dara = HashSet<String>()
         let s3 = "/ttt"

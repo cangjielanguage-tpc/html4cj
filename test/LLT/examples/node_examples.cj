@@ -1,9 +1,9 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 
 main(): Int64 {
-    var doc: Document = Soup4cj.parse("<a href=/foo>Hello</a>", "https://jsoup.org/")
+    var doc: Document = Html4cj.parse("<a href=/foo>Hello</a>", "https://jsoup.org/")
     var a: Element = doc.select("a").first().getOrThrow()
     if (a.attr("href") == "/foo") {
         println("pass1")

@@ -1,4 +1,4 @@
-package soup4cj
+package html4cj
 
 @Test
 public class AttributeTest {
@@ -55,7 +55,7 @@ public class AttributeTest {
     @TestCase
     public func booleanAttributesAreEmptyStringValues(): Unit {
         // 5
-        var doc: Document = Soup4cj.parse("<div hidden>")
+        var doc: Document = Html4cj.parse("<div hidden>")
         var attributes: Attributes = doc.body().child(0).attributes()
         @Assert("", attributes.get("hidden"))
         var first: Attribute = attributes.iterator().next().getOrThrow()
@@ -118,9 +118,9 @@ public class AttributeTest {
         @Assert(Attribute.isBooleanAttribute("rEQUIREd"), true)
         @Assert(Attribute.isBooleanAttribute("random string"), false)
         var html: String = "<a href=autofocus REQUIRED>One</a>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         @Assert("<a href=\"autofocus\" required>One</a>", doc.selectFirst("a").getOrThrow().outerHtml())
-        var doc2: Document = Soup4cj.parse(html, Parser.htmlParser().settings(ParseSettings.preserveCase))
+        var doc2: Document = Html4cj.parse(html, Parser.htmlParser().settings(ParseSettings.preserveCase))
         @Assert("<a href=\"autofocus\" REQUIRED>One</a>", doc2.selectFirst("a").getOrThrow().outerHtml())
 
         println("Pass9")

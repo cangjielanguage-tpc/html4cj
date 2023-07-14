@@ -1,7 +1,7 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
 //dependence:../util_test/createsourcedata.cj
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -29,7 +29,7 @@ public class DocumentTest {
 
         var html: String =
             "<!DOCTYPE html> <html> <head> <title>文档标题</title> </head> <body> <h1>我的第一个HTML页面</h1> <p>我的第一个段落。</p> </body> </html>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         var title_3: String = doc.title()
         @Assert(title_3,"文档标题")
         doc.title("utf-16")
@@ -42,7 +42,7 @@ public class DocumentTest {
     @TestCase
     func testDocument_title_02(): Unit {
         var html_1: String = sourceDataIns.generateHTMLStr()[3] //  "<head> <meta charset=\"utf-16\"> <title>SoupTest</title> </head> </html>"
-        var doc_1: Document = Soup4cj.parse(html_1)
+        var doc_1: Document = Html4cj.parse(html_1)
         var title_1: String = doc_1.title()
         @Assert(title_1,"SoupTest")
         doc_1.title(sourceDataIns.arrLStr_Base[14]) //多行
@@ -50,7 +50,7 @@ public class DocumentTest {
         @Assert(title_1,"插值==>你好仓颉！【】:: Hello, Cangjie Lang")
 
         var html_2: String = sourceDataIns.generateHTMLStr()[5] // "  <head> <meta charset=\"ASCII\"> <title>SoupTest</title>"
-        var doc_2: Document = Soup4cj.parse(html_2)
+        var doc_2: Document = Html4cj.parse(html_2)
         var title_2: String = doc_2.title()
         @Assert(title_2,"SoupTest") 
         doc_2.title("^&%$%#(*&(*&(*&(*&))))")

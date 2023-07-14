@@ -1,7 +1,7 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
 //dependence:../util_test/createsourcedata.cj
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -17,7 +17,7 @@ public class ElementsTest {
     
     @TestCase
     func testElements_comments_01(): Unit {
-        let doc: Document = Soup4cj.parse(htmlStr)
+        let doc: Document = Html4cj.parse(htmlStr)
         let els_1: Elements = doc.select("div")
         strRes = els_1.outerHtml()
         var ele_Res: ArrayList<Comment> = els_1.comments()
@@ -39,7 +39,7 @@ public class ElementsTest {
 
     @TestCase
     func testElements_comments_02(): Unit {
-        let doc: Document = Soup4cj.parse(htmlStr)
+        let doc: Document = Html4cj.parse(htmlStr)
         let els_1: Elements = doc.select("p")
         var ele_Res: ArrayList<Comment> = els_1.comments()
         @Assert(ele_Res.size,1)

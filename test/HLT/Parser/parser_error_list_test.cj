@@ -1,6 +1,6 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
-from soup4cj import soup4cj.*
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -52,7 +52,7 @@ public class ParseErrorListTest {
     func parseErrorList01(): Unit {
         let html: String = "<p>One</p href='no'>\n<!DOCTYPE html>\n&arrgh;<font />&#33 &amp &#xD800;<br /></div><foo"
         let parser: Parser = Parser.htmlParser().setTrackErrors(500)
-        Soup4cj.parse(html, "http://example.com", parser)
+        Html4cj.parse(html, "http://example.com", parser)
         let errors: ParseErrorList = parser.getErrors()
         var iterator: Iterator<ParseError> = errors.iterator()
         @Assert(iterator.next().getOrThrow().getCursorPos(), errors[0].getCursorPos())

@@ -1,7 +1,7 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
 //dependence:../util_test/createsourcedata.cj
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -19,7 +19,7 @@ public class ElementsTest {
     
     @TestCase
     func testElements_check_01(): Unit {
-        let doc: Document = Soup4cj.parse(htmlStr)
+        let doc: Document = Html4cj.parse(htmlStr)
         let els_1: Elements = doc.select("div#pseudo").select("p")
         strRes = els_1.outerHtml()
         @Assert(sourceDataIns.parseString(strRes,false),"<p>test_1</p><p>test_2</p><p>test_3</p><p>test_4</p>") 
@@ -49,7 +49,7 @@ public class ElementsTest {
 
     @TestCase
     func testElements_check_02(): Unit {
-        let doc: Document = Soup4cj.parse(htmlStr)
+        let doc: Document = Html4cj.parse(htmlStr)
         let els_1: Elements = doc.select("div#type").select("p")
         try {
             boolRes = els_1.check(" ") // IndexOutOfBoundsException  ??
