@@ -1,4 +1,4 @@
-package soup4cj
+package html4cj
 
 @Test
 public class ParserTest {
@@ -23,8 +23,8 @@ public class ParserTest {
     @TestCase
     public func testUtf8(): Unit {
         // testcase for https://github.com/jhy/jsoup/issues/1557. no repro.
-        // let parsed:Document = Soup4cj.parse(new ByteArrayInputStream("<p>H\u00E9llo, w\u00F6rld!".getBytes(StandardCharsets.UTF_8)), null, "")
-        let parsed: Document = Soup4cj.parse("<p>H\u{00E9}llo, w\u{00F6}rld!", "")
+        // let parsed:Document = Html4cj.parse(new ByteArrayInputStream("<p>H\u00E9llo, w\u00F6rld!".getBytes(StandardCharsets.UTF_8)), null, "")
+        let parsed: Document = Html4cj.parse("<p>H\u{00E9}llo, w\u{00F6}rld!", "")
         let text: String = parsed.selectFirst("p").getOrThrow().wholeText()
         @Assert("H${'\u{00E9}'}llo, w${'\u{00F6}'}rld!", text)
     }

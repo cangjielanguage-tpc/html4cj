@@ -1,6 +1,6 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
-from soup4cj import soup4cj.*
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -8,7 +8,7 @@ from std import collection.*
 public class NodeTest {
     @TestCase
     func testNode_14_01(): Unit {
-        var doc = Soup4cj.parse("<p>One <em>four</em><b>two</b> three</p>")
+        var doc = Html4cj.parse("<p>One <em>four</em><b>two</b> three</p>")
         var str = doc.select("b").first().getOrThrow()
         var cou: ArrayList<Int64> = ArrayList<Int64>()
         let sc = str.traverse(TestNodeVisitor(cou))
@@ -18,7 +18,7 @@ public class NodeTest {
 
     @TestCase
     func testNode_14_02(): Unit {
-        var doc = Soup4cj.parse("<div><p>One <em>four</em><b>two</b> three</p>five")
+        var doc = Html4cj.parse("<div><p>One <em>four</em><b>two</b> three</p>five")
         var str = doc.select("div").first().getOrThrow()
         let sc = str.filter(Test2NodeVisitor())
         @Assert(refEq(str, sc),true)
@@ -26,7 +26,7 @@ public class NodeTest {
 
     @TestCase
     func testNode_14_03(): Unit {
-        var doc = Soup4cj.parse("<div><p>One <em>four</em><b>two</b> three</p>five")
+        var doc = Html4cj.parse("<div><p>One <em>four</em><b>two</b> three</p>five")
         var str = doc.select("div").first().getOrThrow()
         let sc = str.filter(Test2NodeVisitor())
         @Assert(refEq(str, sc),true)
@@ -34,7 +34,7 @@ public class NodeTest {
 
     @TestCase
     func testNode_14_04(): Unit {
-        var doc = Soup4cj.parse("<div><p>One <em>four</em><b>two</b> three</p>five")
+        var doc = Html4cj.parse("<div><p>One <em>four</em><b>two</b> three</p>five")
         var str = doc.select("div").first().getOrThrow()
         let sc = str.outerHtml()
         @Assert("<div>\n <p>One <em>four</em><b>two</b> three</p>five\n</div>",sc)
@@ -42,7 +42,7 @@ public class NodeTest {
 
     @TestCase
     func testNode_14_05(): Unit {
-        var doc = Soup4cj.parse("<div><!-- a simple comment -->")
+        var doc = Html4cj.parse("<div><!-- a simple comment -->")
         var str = doc.childNode(0)
         let sc = str.outerHtml()
         let sccc = ###"<html>

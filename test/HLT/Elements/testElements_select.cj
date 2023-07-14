@@ -1,7 +1,7 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
 //dependence:../util_test/createsourcedata.cj
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -55,7 +55,7 @@ public class ElementsTest {
         strRes = ""
         let html_1: String =
             "<div class=headline> <p class=\"p_1\"><b>Hello</b><b>你好</b></p> <p id=\"p_2\">There</p> </div>"
-        let doc: Document = Soup4cj.parse(html_1)
+        let doc: Document = Html4cj.parse(html_1)
         let els_1: Elements = doc.select(".headline")
         var ele_Res: Elements = els_1.select("b")
         strRes = ele_Res.outerHtml()

@@ -1,6 +1,6 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
-from soup4cj import soup4cj.*
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -1529,101 +1529,101 @@ let baseUrlStr02: String = """
 fasfasfasfasfasdasdsadas"""
 
 @Test
-public class Soup4cjParse03Test {
+public class Html4cjParse03Test {
     @TestCase
-    func soup4cjParse01(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr01, baseUrlStr02, Parser.htmlParser())
+    func html4cjParse01(): Unit {
+        var doc: Document = Html4cj.parse(htmlStr01, baseUrlStr02, Parser.htmlParser())
         @Assert(doc.outerHtml(), docStr01)
         @Assert(doc.nodeName(), "#document")
     }
 
     @TestCase
-    func soup4cjParse02(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr02, baseUrlStr02, Parser.htmlParser())
+    func html4cjParse02(): Unit {
+        var doc: Document = Html4cj.parse(htmlStr02, baseUrlStr02, Parser.htmlParser())
         @Assert(doc.outerHtml(), docStr02)
         @Assert(doc.nodeName(), "#document")
     }
 
     @TestCase
-    func soup4cjParse03(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr03, baseUrlStr02, Parser.htmlParser())
+    func html4cjParse03(): Unit {
+        var doc: Document = Html4cj.parse(htmlStr03, baseUrlStr02, Parser.htmlParser())
         @Assert(doc.outerHtml(), docStr03)
         @Assert(doc.nodeName(), "#document")
     }
 
     @TestCase
-    func soup4cjParse04(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr04, baseUrlStr02, Parser.htmlParser())
+    func html4cjParse04(): Unit {
+        var doc: Document = Html4cj.parse(htmlStr04, baseUrlStr02, Parser.htmlParser())
         @Assert(doc.outerHtml(), docStr04)
         @Assert(doc.nodeName(), "#document")
     }
 
     @TestCase
-    func soup4cjParse05(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr05, baseUrlStr02, Parser.htmlParser())
+    func html4cjParse05(): Unit {
+        var doc: Document = Html4cj.parse(htmlStr05, baseUrlStr02, Parser.htmlParser())
         @Assert(doc.outerHtml(), docStr05)
         @Assert(doc.nodeName(), "#document")
     }
 
     @TestCase
-    func soup4cjParse06(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr06, baseUrlStr02, Parser.htmlParser())
+    func html4cjParse06(): Unit {
+        var doc: Document = Html4cj.parse(htmlStr06, baseUrlStr02, Parser.htmlParser())
         @Assert(doc.outerHtml(), docStr06)
         @Assert(doc.nodeName(), "#document")
     }
 
     @TestCase
-    func soup4cjParse07(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr07, baseUrlStr02, Parser.htmlParser())
+    func html4cjParse07(): Unit {
+        var doc: Document = Html4cj.parse(htmlStr07, baseUrlStr02, Parser.htmlParser())
         @Assert(doc.outerHtml(), docStr07)
         @Assert(doc.nodeName(), "#document")
     }
 
     @TestCase
-    func soup4cjParse08(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr01, baseUrlStr02, Parser.htmlParser().newInstance())
+    func html4cjParse08(): Unit {
+        var doc: Document = Html4cj.parse(htmlStr01, baseUrlStr02, Parser.htmlParser().newInstance())
         @Assert(doc.outerHtml(), docStr01)
         @Assert(doc.nodeName(), "#document")
     }
 
     @TestCase
-    func soup4cjParse09(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr02, baseUrlStr02, Parser.htmlParser().newInstance())
+    func html4cjParse09(): Unit {
+        var doc: Document = Html4cj.parse(htmlStr02, baseUrlStr02, Parser.htmlParser().newInstance())
         @Assert(doc.outerHtml(), docStr02)
         @Assert(doc.nodeName(), "#document")
     }
 
     @TestCase
-    func soup4cjParse10(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr03, baseUrlStr02, Parser.htmlParser().newInstance())
+    func html4cjParse10(): Unit {
+        var doc: Document = Html4cj.parse(htmlStr03, baseUrlStr02, Parser.htmlParser().newInstance())
         @Assert(doc.outerHtml(), docStr03)
         @Assert(doc.nodeName(), "#document")
     }
 
     @TestCase
-    func soup4cjParse11(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr04, baseUrlStr02, Parser.htmlParser().newInstance())
+    func html4cjParse11(): Unit {
+        var doc: Document = Html4cj.parse(htmlStr04, baseUrlStr02, Parser.htmlParser().newInstance())
         @Assert(doc.outerHtml(), docStr04)
         @Assert(doc.nodeName(), "#document")
     }
 
     @TestCase
-    func soup4cjParse12(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr05, baseUrlStr02, Parser.htmlParser().newInstance())
+    func html4cjParse12(): Unit {
+        var doc: Document = Html4cj.parse(htmlStr05, baseUrlStr02, Parser.htmlParser().newInstance())
         @Assert(doc.outerHtml(), docStr05)
         @Assert(doc.nodeName(), "#document")
     }
 
     @TestCase
-    func soup4cjParse13(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr06, baseUrlStr02, Parser.htmlParser().newInstance())
+    func html4cjParse13(): Unit {
+        var doc: Document = Html4cj.parse(htmlStr06, baseUrlStr02, Parser.htmlParser().newInstance())
         @Assert(doc.outerHtml(), docStr06)
         @Assert(doc.nodeName(), "#document")
     }
 
     @TestCase
-    func soup4cjParse14(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr07, baseUrlStr02, Parser.htmlParser().newInstance())
+    func html4cjParse14(): Unit {
+        var doc: Document = Html4cj.parse(htmlStr07, baseUrlStr02, Parser.htmlParser().newInstance())
         @Assert(doc.outerHtml(), docStr07)
         @Assert(doc.nodeName(), "#document")
     }

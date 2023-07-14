@@ -1,7 +1,7 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
 //dependence:../util_test/createsourcedata.cj
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -17,14 +17,14 @@ public class ElementsTest {
     
     @TestCase
     func testElements_dataNodes_01(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr)
+        var doc: Document = Html4cj.parse(htmlStr)
         var els_1: Elements = doc.select("div")
         strRes = els_1.outerHtml()
         var ele_Res: ArrayList<DataNode> = els_1.dataNodes()
         @Assert(ele_Res.size,0) // 同java
 
         htmlStr = "<div id=1><p>One</p> Text 2 <script>script_data</script><noscript> data_noscript</noscript> <p type=\"text\" <span> span_text </span> testElements_dataNodes> <style><b>innerData 你礼貌吗？</b></style> outerData </div>"
-        doc = Soup4cj.parse(htmlStr)
+        doc = Html4cj.parse(htmlStr)
         els_1 = doc.select("div,p,script,noscript,span,style")
         ele_Res = els_1.dataNodes()
         @Assert(ele_Res.size,2)

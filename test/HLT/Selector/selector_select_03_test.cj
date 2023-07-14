@@ -1,6 +1,6 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
-from soup4cj import soup4cj.*
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -162,7 +162,7 @@ let elementStr2_1: String = """
 public class SelectorSelect03Test {
     @TestCase
     func selectorSelect01(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var elements: Elements = Selector.select(EvaluatorTagEndsWithTest("div"), document)
         @Assert(elements.size, 12)
         @Assert(elements[0].outerHtml(), elementStr1_1)
@@ -181,7 +181,7 @@ public class SelectorSelect03Test {
 
     @TestCase
     func selectorSelect02(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var elements: Elements = Selector.select(EvaluatorIdTest("backgroundImageAttribution"), document)
         @Assert(elements.size, 1)
         @Assert(elements[0].outerHtml(), elementStr2_1)

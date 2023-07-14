@@ -1,4 +1,4 @@
-package soup4cj
+package html4cj
 
 @Test
 public class ElementTest {
@@ -25,7 +25,7 @@ public class ElementTest {
     @TestCase
     public func testId(): Unit {
         // 1
-        var doc: Document = Soup4cj.parse("<div id=Foo>")
+        var doc: Document = Html4cj.parse("<div id=Foo>")
         var el: Element = doc.selectFirst("div").getOrThrow()
         @Assert("Foo", el.id())
 
@@ -35,7 +35,7 @@ public class ElementTest {
     @TestCase
     public func testSetId(): Unit {
         // 2
-        var doc: Document = Soup4cj.parse("<div id=Boo>")
+        var doc: Document = Html4cj.parse("<div id=Boo>")
         var el: Element = doc.selectFirst("div").getOrThrow()
         el.id("Foo")
         @Assert("Foo", el.id())
@@ -46,7 +46,7 @@ public class ElementTest {
     @TestCase
     public func getElementsByTagName(): Unit {
         // 3
-        var doc: Document = Soup4cj.parse(reference)
+        var doc: Document = Html4cj.parse(reference)
         var divs: ArrayList<Element> = doc.getElementsByTag("div").elementArr
         @Assert(2, divs.size)
         @Assert("div1", divs[0].id())
@@ -68,7 +68,7 @@ public class ElementTest {
     @TestCase
     public func getNamespacedElementsByTag(): Unit {
         // 4
-        var doc: Document = Soup4cj.parse("<div><abc:def id=1>Hello</abc:def></div>")
+        var doc: Document = Html4cj.parse("<div><abc:def id=1>Hello</abc:def></div>")
         var els: Elements = doc.getElementsByTag("abc:def")
         @Assert(1, els.size)
         @Assert("1", els.first().getOrThrow().id())
@@ -80,11 +80,11 @@ public class ElementTest {
     @TestCase
     public func testGetElementById(): Unit {
         // 5
-        var doc: Document = Soup4cj.parse(reference)
+        var doc: Document = Html4cj.parse(reference)
         var div: Element = doc.getElementById("div1").getOrThrow()
         @Assert("div1", div.id())
         @Assert(doc.getElementById("none") == None, true)
-        var doc2: Document = Soup4cj.parse("<div id=1><div id=2><p>Hello <span id=2>world!</span></p></div></div>")
+        var doc2: Document = Html4cj.parse("<div id=1><div id=2><p>Hello <span id=2>world!</span></p></div></div>")
         var div2: Element = doc2.getElementById("2").getOrThrow()
 
         // not the span
@@ -100,7 +100,7 @@ public class ElementTest {
     @TestCase
     public func testGetText(): Unit {
         // 6
-        var doc: Document = Soup4cj.parse(reference)
+        var doc: Document = Html4cj.parse(reference)
         @Assert("Hello Another element", doc.text())
         @Assert("Another element", doc.getElementsByTag("p")[1].text())
 
@@ -110,7 +110,7 @@ public class ElementTest {
     @TestCase
     public func testGetChildText(): Unit {
         // 7
-        var doc: Document = Soup4cj.parse("<p>Hello <b>there</b> now")
+        var doc: Document = Html4cj.parse("<p>Hello <b>there</b> now")
         var p: Element = doc.select("p").first().getOrThrow()
         @Assert("Hello there now", p.text())
         @Assert("Hello now", p.ownText())
@@ -122,7 +122,7 @@ public class ElementTest {
     public func testNormalisesText(): Unit {
         // 8
         var h: String = "<p>Hello<p>There.</p> \n <p>Here <b>is</b> \n s<b>om</b>e text."
-        var doc: Document = Soup4cj.parse(h)
+        var doc: Document = Html4cj.parse(h)
         var text: String = doc.text()
         @Assert("Hello There. Here is some text.", text)
 
@@ -133,7 +133,7 @@ public class ElementTest {
     public func testKeepsPreText(): Unit {
         // 9
         var h: String = "<p>Hello \n \n there.</p> <div><pre>  What's \n\n  that?</pre>"
-        var doc: Document = Soup4cj.parse(h)
+        var doc: Document = Html4cj.parse(h)
         @Assert("Hello there.   What's \n\n  that?", doc.text())
 
         println("Pass9")
@@ -143,7 +143,7 @@ public class ElementTest {
     public func testKeepsPreTextInCode(): Unit {
         // 10
         var h: String = "<pre><code>code\n\ncode</code></pre>"
-        var doc: Document = Soup4cj.parse(h)
+        var doc: Document = Html4cj.parse(h)
         @Assert("code\n\ncode", doc.text())
         @Assert("<pre><code>code\n\ncode</code></pre>", doc.body().html())
 
@@ -154,7 +154,7 @@ public class ElementTest {
     public func testKeepsPreTextAtDepth(): Unit {
         // 11
         var h: String = "<pre><code><span><b>code\n\ncode</b></span></code></pre>"
-        var doc: Document = Soup4cj.parse(h)
+        var doc: Document = Html4cj.parse(h)
         @Assert("code\n\ncode", doc.text())
         @Assert("<pre><code><span><b>code\n\ncode</b></span></code></pre>", doc.body().html())
 
@@ -164,10 +164,10 @@ public class ElementTest {
     @TestCase
     public func testBrHasSpace(): Unit {
         // 12
-        var doc: Document = Soup4cj.parse("<p>Hello<br>there</p>")
+        var doc: Document = Html4cj.parse("<p>Hello<br>there</p>")
         @Assert("Hello there", doc.text())
         @Assert("Hello there", doc.select("p").first().getOrThrow().ownText())
-        doc = Soup4cj.parse("<p>Hello <br> there</p>")
+        doc = Html4cj.parse("<p>Hello <br> there</p>")
         @Assert("Hello there", doc.text())
 
         println("Pass12")
@@ -176,13 +176,13 @@ public class ElementTest {
     @TestCase
     public func testBrHasSpaceCaseSensitive(): Unit {
         // 13
-        var doc: Document = Soup4cj.parse(
+        var doc: Document = Html4cj.parse(
             "<p>Hello<br>there<BR>now</p>",
             Parser.htmlParser().settings(ParseSettings.preserveCase)
         )
         @Assert("Hello there now", doc.text())
         @Assert("Hello there now", doc.select("p").first().getOrThrow().ownText())
-        doc = Soup4cj.parse("<p>Hello <br> there <BR> now</p>")
+        doc = Html4cj.parse("<p>Hello <br> there <BR> now</p>")
         @Assert("Hello there now", doc.text())
 
         println("Pass13")
@@ -191,12 +191,12 @@ public class ElementTest {
     @TestCase
     public func textHasSpacesAfterBlock(): Unit {
         // 14
-        var doc: Document = Soup4cj.parse("<div>One</div><div>Two</div><span>Three</span><p>Fou<i>r</i></p>")
+        var doc: Document = Html4cj.parse("<div>One</div><div>Two</div><span>Three</span><p>Fou<i>r</i></p>")
         var text: String = doc.text()
         var wholeText: String = doc.wholeText()
         @Assert("One Two Three Four", text)
         @Assert("OneTwoThreeFour",wholeText)
-        @Assert("OneTwo",Soup4cj.parse("<span>One</span><span>Two</span>").text())
+        @Assert("OneTwo",Html4cj.parse("<span>One</span><span>Two</span>").text())
 
         println("Pass14")
     }
@@ -204,11 +204,11 @@ public class ElementTest {
     @TestCase
     public func testWholeText(): Unit {
         // 15
-        var doc: Document = Soup4cj.parse("<p> Hello\nthere &nbsp;  </p>")
+        var doc: Document = Html4cj.parse("<p> Hello\nthere &nbsp;  </p>")
         @Assert(" Hello\nthere    ", doc.wholeText())
-        doc = Soup4cj.parse("<p>Hello  \n  there</p>")
+        doc = Html4cj.parse("<p>Hello  \n  there</p>")
         @Assert("Hello  \n  there", doc.wholeText())
-        doc = Soup4cj.parse("<p>Hello  <div>\n  there</div></p>")
+        doc = Html4cj.parse("<p>Hello  <div>\n  there</div></p>")
         @Assert("Hello  \n  there", doc.wholeText())
 
         println("Pass15")
@@ -217,7 +217,7 @@ public class ElementTest {
     @TestCase
     public func testGetSiblings(): Unit {
         // 16
-        var doc: Document = Soup4cj.parse("<div><p>Hello<p id=1>there<p>this<p>is<p>an<p id=last>element</div>")
+        var doc: Document = Html4cj.parse("<div><p>Hello<p id=1>there<p>this<p>is<p>an<p id=last>element</div>")
         var p: Element = doc.getElementById("1").getOrThrow()
         @Assert("there", p.text())
         @Assert("Hello", p.previousElementSibling().getOrThrow().text())
@@ -231,7 +231,7 @@ public class ElementTest {
     @TestCase
     public func testGetSiblingsWithDuplicateContent(): Unit {
         // 17
-        var doc: Document = Soup4cj.parse("<div><p>Hello<p id=1>there<p>this<p>this<p>is<p>an<p id=last>element</div>")
+        var doc: Document = Html4cj.parse("<div><p>Hello<p id=1>there<p>this<p>this<p>is<p>an<p id=last>element</div>")
         var p: Element = doc.getElementById("1").getOrThrow()
         @Assert("there", p.text())
         @Assert("Hello", p.previousElementSibling().getOrThrow().text())
@@ -257,7 +257,7 @@ public class ElementTest {
     @TestCase
     public func testFirstAndLastSiblings(): Unit {
         // 19       
-        var doc: Document = Soup4cj.parse("<div><p>One<p>Two<p>Three")
+        var doc: Document = Html4cj.parse("<div><p>One<p>Two<p>Three")
         var div: Element = doc.selectFirst("div").getOrThrow()
         var one: Element = div.child(0)
         var two: Element = div.child(1)
@@ -273,7 +273,7 @@ public class ElementTest {
     @TestCase
     public func testGetParents(): Unit {
         // 20
-        var doc: Document = Soup4cj.parse("<div><p>Hello <span>there</span></div>")
+        var doc: Document = Html4cj.parse("<div><p>Hello <span>there</span></div>")
         var span: Element = doc.select("span").first().getOrThrow()
         var parents: Elements = span.parents()
         @Assert(4, parents.size)
@@ -291,7 +291,7 @@ public class ElementTest {
     @TestCase
     public func testElementSiblingIndex(): Unit {
         // 21
-        var doc: Document = Soup4cj.parse("<div><p>One</p>...<p>Two</p>...<p>Three</p>")
+        var doc: Document = Html4cj.parse("<div><p>One</p>...<p>Two</p>...<p>Three</p>")
         var ps: Elements = doc.select("p")
         @Assert(0, ps[0].elementSiblingIndex())
         @Assert(1, ps[1].elementSiblingIndex())
@@ -303,7 +303,7 @@ public class ElementTest {
     @TestCase
     public func testElementSiblingIndexSameContent(): Unit {
         // 22       
-        var doc: Document = Soup4cj.parse("<div><p>One</p>...<p>One</p>...<p>One</p>")
+        var doc: Document = Html4cj.parse("<div><p>One</p>...<p>One</p>...<p>One</p>")
         var ps: Elements = doc.select("p")
         @Assert(0, ps[0].elementSiblingIndex())
         @Assert(1, ps[1].elementSiblingIndex())
@@ -315,7 +315,7 @@ public class ElementTest {
     @TestCase
     public func testGetElementsWithClass(): Unit {
         // 23
-        var doc: Document = Soup4cj.parse(
+        var doc: Document = Html4cj.parse(
             "<div class='mellow yellow'><span class=mellow>Hello <b class='yellow'>Yellow!</b></span><p>Empty</p></div>"
         )
         var els: ArrayList<Element> = doc.getElementsByClass("mellow").elementArr
@@ -335,7 +335,7 @@ public class ElementTest {
     @TestCase
     public func testGetElementsWithAttribute(): Unit {
         // 24
-        var doc: Document = Soup4cj.parse("<div style='bold'><p title=qux><p><b style></b></p></div>")
+        var doc: Document = Html4cj.parse("<div style='bold'><p title=qux><p><b style></b></p></div>")
         var els: ArrayList<Element> = doc.getElementsByAttribute("style").elementArr
         @Assert(2, els.size)
         @Assert("div", els[0].tagName())
@@ -349,7 +349,7 @@ public class ElementTest {
     @TestCase
     public func testGetElementsWithAttributeDash(): Unit {
         // 25
-        var doc: Document = Soup4cj.parse(
+        var doc: Document = Html4cj.parse(
             "<meta http-equiv=content-type value=utf8 id=1> <meta name=foo content=bar id=2> <div http-equiv=content-type value=utf8 id=3>"
         )
         var meta: Elements = doc.select("meta[http-equiv=content-type], meta[charset]")
@@ -362,7 +362,7 @@ public class ElementTest {
     @TestCase
     public func testGetElementsWithAttributeValue(): Unit {
         // 26
-        var doc: Document = Soup4cj.parse("<div style='bold'><p><p><b style></b></p></div>")
+        var doc: Document = Html4cj.parse("<div style='bold'><p><p><b style></b></p></div>")
         var els: ArrayList<Element> = doc.getElementsByAttributeValue("style", "bold").elementArr
         @Assert(1, els.size)
         @Assert("div", els[0].tagName())
@@ -375,7 +375,7 @@ public class ElementTest {
     @TestCase
     public func testClassDomMethods(): Unit {
         // 27
-        var doc: Document = Soup4cj.parse("<div><span class=' mellow yellow '>Hello <b>Yellow</b></span></div>")
+        var doc: Document = Html4cj.parse("<div><span class=' mellow yellow '>Hello <b>Yellow</b></span></div>")
         var els: ArrayList<Element> = doc.getElementsByAttribute("class").elementArr
         var span: Element = els[0]
         @Assert("mellow yellow", span.className())
@@ -442,7 +442,7 @@ public class ElementTest {
     @TestCase
     public func testClassUpdates(): Unit {
         // 29
-        var doc: Document = Soup4cj.parse("<div class='mellow yellow'></div>")
+        var doc: Document = Html4cj.parse("<div class='mellow yellow'></div>")
         var div: Element = doc.select("div").first().getOrThrow()
         div.addClass("green")
         @Assert("mellow yellow green", div.className())
@@ -460,7 +460,7 @@ public class ElementTest {
     @TestCase
     public func testOuterHtml(): Unit {
         // 30
-        var doc: Document = Soup4cj.parse("<div title='Tags &amp;c.'><img src=foo.png><p><!-- comment -->Hello<p>there")
+        var doc: Document = Html4cj.parse("<div title='Tags &amp;c.'><img src=foo.png><p><!-- comment -->Hello<p>there")
         @Assert(
                 "<html><head></head><body><div title=\"Tags &amp;c.\"><img src=\"foo.png\"><p><!-- comment -->Hello</p><p>there</p></div></body></html>",
                 TextUtil.stripNewlines(doc.outerHtml())
@@ -472,7 +472,7 @@ public class ElementTest {
     @TestCase
     public func testInnerHtml(): Unit {
         // 31
-        var doc: Document = Soup4cj.parse("<div>\n <p>Hello</p> </div>")
+        var doc: Document = Html4cj.parse("<div>\n <p>Hello</p> </div>")
         @Assert("<p>Hello</p>", doc.getElementsByTag("div")[0].html())
 
         println("Pass31")
@@ -481,9 +481,9 @@ public class ElementTest {
     @TestCase
     public func testFormatHtml(): Unit {
         // 32  
-        var doc: Document = Soup4cj.parse(
-            "<title>Format test</title><div><p>Hello <span>Soup4cj <span>users</span></span></p><p>Good.</p></div>")
-        @Assert("<html>\n <head>\n  <title>Format test</title>\n </head>\n <body>\n  <div>\n   <p>Hello <span>Soup4cj <span>users</span></span></p>\n   <p>Good.</p>\n  </div>\n </body>\n</html>", doc.html())
+        var doc: Document = Html4cj.parse(
+            "<title>Format test</title><div><p>Hello <span>Html4cj <span>users</span></span></p><p>Good.</p></div>")
+        @Assert("<html>\n <head>\n  <title>Format test</title>\n </head>\n <body>\n  <div>\n   <p>Hello <span>Html4cj <span>users</span></span></p>\n   <p>Good.</p>\n  </div>\n </body>\n</html>", doc.html())
 
         println("Pass32")
     }
@@ -491,11 +491,11 @@ public class ElementTest {
     @TestCase
     public func testFormatOutline(): Unit {
         // 33
-        var doc: Document = Soup4cj.parse(
-            "<title>Format test</title><div><p>Hello <span>Soup4cj <span>users</span></span></p><p>Good.</p></div>")
+        var doc: Document = Html4cj.parse(
+            "<title>Format test</title><div><p>Hello <span>Html4cj <span>users</span></span></p><p>Good.</p></div>")
         doc.outputSettings().outline(true)
         @Assert(
-                "<html>\n <head>\n  <title>Format test</title>\n </head>\n <body>\n  <div>\n   <p>\n    Hello \n    <span>\n     Soup4cj \n     <span>users</span>\n    </span>\n   </p>\n   <p>Good.</p>\n  </div>\n </body>\n</html>",
+                "<html>\n <head>\n  <title>Format test</title>\n </head>\n <body>\n  <div>\n   <p>\n    Hello \n    <span>\n     Html4cj \n     <span>users</span>\n    </span>\n   </p>\n   <p>Good.</p>\n  </div>\n </body>\n</html>",
                 doc.html()
             )
 
@@ -505,7 +505,7 @@ public class ElementTest {
     @TestCase
     public func testSetIndent(): Unit {
         // 34
-        var doc: Document = Soup4cj.parse("<div><p>Hello\nthere</p></div>")
+        var doc: Document = Html4cj.parse("<div><p>Hello\nthere</p></div>")
         doc.outputSettings().indentAmount(0)
         @Assert("<html>\n<head></head>\n<body>\n<div>\n<p>Hello there</p>\n</div>\n</body>\n</html>", doc.html())
 
@@ -522,7 +522,7 @@ public class ElementTest {
             divs.append("<div>")
         }
         divs.append("Foo")
-        var doc: Document = Soup4cj.parse(divs.toString())
+        var doc: Document = Html4cj.parse(divs.toString())
         var settings: DocumentOutputSettings = doc.outputSettings()
         var defaultMax: Int64 = 30
         @Assert(defaultMax, settings.maxPaddingWidth())
@@ -560,7 +560,7 @@ public class ElementTest {
     @TestCase
     public func testNotPretty(): Unit {
         // 36
-        var doc: Document = Soup4cj.parse("<div>   \n<p>Hello\n there\n</p></div>")
+        var doc: Document = Html4cj.parse("<div>   \n<p>Hello\n there\n</p></div>")
         doc.outputSettings().prettyPrint(false)
         @Assert("<html><head></head><body><div>   \n<p>Hello\n there\n</p></div></body></html>", doc.html())
         var div: Element = doc.select("div").first().getOrThrow()
@@ -573,7 +573,7 @@ public class ElementTest {
     public func testNotPrettyWithEnDashBody(): Unit {
         // 37
         var html: String = "<div><span>1:15</span>&ndash;<span>2:15</span>&nbsp;p.m.</div>"
-        var document: Document = Soup4cj.parse(html)
+        var document: Document = Html4cj.parse(html)
         document.outputSettings().prettyPrint(false)
         @Assert("<div><span>1:15</span>–<span>2:15</span>&nbsp;p.m.</div>", document.body().html())
 
@@ -584,7 +584,7 @@ public class ElementTest {
     public func testPrettyWithEnDashBody(): Unit {
         // 38
         var html: String = "<div><span>1:15</span>&ndash;<span>2:15</span>&nbsp;p.m.</div>"
-        var document: Document = Soup4cj.parse(html)
+        var document: Document = Html4cj.parse(html)
         @Assert("<div>\n <span>1:15</span>–<span>2:15</span>&nbsp;p.m.\n</div>", document.body().html())
 
         println("Pass38")
@@ -594,7 +594,7 @@ public class ElementTest {
     public func testPrettyAndOutlineWithEnDashBody(): Unit {
         // 39
         var html: String = "<div><span>1:15</span>&ndash;<span>2:15</span>&nbsp;p.m.</div>"
-        var document: Document = Soup4cj.parse(html)
+        var document: Document = Html4cj.parse(html)
         document.outputSettings().outline(true)
         @Assert("<div>\n <span>1:15</span>\n –\n <span>2:15</span>\n &nbsp;p.m.\n</div>", document.body().html())
 
@@ -606,7 +606,7 @@ public class ElementTest {
         // 40
         var html: String =
             "<span>0</span>.<div><span>1</span>-<span>2</span><p><span>3</span>-<span>4</span><div>5</div>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         @Assert(
                 "<span>0</span>.\n" +
                     "<div>\n" +
@@ -624,7 +624,7 @@ public class ElementTest {
     public func testEmptyElementFormatHtml(): Unit {
         // 41
         // don't put newlines into empty blocks
-        var doc: Document = Soup4cj.parse("<section><div></div></section>")
+        var doc: Document = Html4cj.parse("<section><div></div></section>")
         @Assert("<section>\n <div></div>\n</section>", doc.select("section").first().getOrThrow().outerHtml())
 
         println("Pass41")
@@ -634,7 +634,7 @@ public class ElementTest {
     public func testNoIndentOnScriptAndStyle(): Unit {
         // 42
         // don't newline+indent closing </script> and </style> tags
-        var doc: Document = Soup4cj.parse("<script>one\ntwo</script>\n<style>three\nfour</style>")
+        var doc: Document = Html4cj.parse("<script>one\ntwo</script>\n<style>three\nfour</style>")
         @Assert("<script>one\ntwo</script>\n<style>three\nfour</style>", doc.head().html())
 
         println("Pass42")
@@ -643,7 +643,7 @@ public class ElementTest {
     @TestCase
     public func testContainerOutput(): Unit {
         // 43
-        var doc: Document = Soup4cj.parse(
+        var doc: Document = Html4cj.parse(
             "<title>Hello there</title> <div><p>Hello</p><p>there</p></div> <div>Another</div>")
         @Assert("<title>Hello there</title>", doc.select("title").first().getOrThrow().outerHtml())
         @Assert("<div>\n <p>Hello</p>\n <p>there</p>\n</div>", doc.select("div").first().getOrThrow().outerHtml())
@@ -656,7 +656,7 @@ public class ElementTest {
     public func testSetText(): Unit {
         // 44
         var h: String = "<div id=1>Hello <p>there <b>now</b></p></div>"
-        var doc: Document = Soup4cj.parse(h)
+        var doc: Document = Html4cj.parse(h)
 
         // need to sort out node whitespace
         @Assert("Hello there now", doc.text())
@@ -671,7 +671,7 @@ public class ElementTest {
     @TestCase
     public func testAddNewElement(): Unit {
         // 45
-        var doc: Document = Soup4cj.parse("<div id=1><p>Hello</p></div>")
+        var doc: Document = Html4cj.parse("<div id=1><p>Hello</p></div>")
         var div: Element = doc.getElementById("1").getOrThrow()
         div.appendElement("p").text("there")
         div.appendElement("P").attr("CLASS", "second").text("now")
@@ -711,7 +711,7 @@ public class ElementTest {
     @TestCase
     public func testAppendRowToTable(): Unit {
         // 47
-        var doc: Document = Soup4cj.parse("<table><tr><td>1</td></tr></table>")
+        var doc: Document = Html4cj.parse("<table><tr><td>1</td></tr></table>")
         var table: Element = doc.select("tbody").first().getOrThrow()
         table.append("<tr><td>2</td></tr>")
         @Assert("<table><tbody><tr><td>1</td></tr><tr><td>2</td></tr></tbody></table>", TextUtil.stripNewlines(doc.body().html()))
@@ -722,7 +722,7 @@ public class ElementTest {
     @TestCase
     public func testPrependRowToTable(): Unit {
         // 48
-        var doc: Document = Soup4cj.parse("<table><tr><td>1</td></tr></table>")
+        var doc: Document = Html4cj.parse("<table><tr><td>1</td></tr></table>")
         var table: Element = doc.select("tbody").first().getOrThrow()
         table.prepend("<tr><td>2</td></tr>")
         @Assert("<table><tbody><tr><td>2</td></tr><tr><td>1</td></tr></tbody></table>", TextUtil.stripNewlines(doc.body().html()))
@@ -739,7 +739,7 @@ public class ElementTest {
     @TestCase
     public func testPrependElement(): Unit {
         // 49
-        var doc: Document = Soup4cj.parse("<div id=1><p>Hello</p></div>")
+        var doc: Document = Html4cj.parse("<div id=1><p>Hello</p></div>")
         var div: Element = doc.getElementById("1").getOrThrow()
         div.prependElement("p").text("Before")
         @Assert("Before", div.child(0).text())
@@ -751,7 +751,7 @@ public class ElementTest {
     @TestCase
     public func testAddNewText(): Unit {
         // 50
-        var doc: Document = Soup4cj.parse("<div id=1><p>Hello</p></div>")
+        var doc: Document = Html4cj.parse("<div id=1><p>Hello</p></div>")
         var div: Element = doc.getElementById("1").getOrThrow()
         div.appendText(" there & now >")
         @Assert("Hello there & now >", div.text())
@@ -763,7 +763,7 @@ public class ElementTest {
     @TestCase
     public func testPrependText(): Unit {
         // 51
-        var doc: Document = Soup4cj.parse("<div id=1><p>Hello</p></div>")
+        var doc: Document = Html4cj.parse("<div id=1><p>Hello</p></div>")
         var div: Element = doc.getElementById("1").getOrThrow()
         div.prependText("there & now > ")
         @Assert("there & now > Hello", div.text())
@@ -789,7 +789,7 @@ public class ElementTest {
     @TestCase
     public func testAddNewHtml(): Unit {
         // 54
-        var doc: Document = Soup4cj.parse("<div id=1><p>Hello</p></div>")
+        var doc: Document = Html4cj.parse("<div id=1><p>Hello</p></div>")
         var div: Element = doc.getElementById("1").getOrThrow()
         div.append("<p>there</p><p>now</p>")
         @Assert("<p>Hello</p><p>there</p><p>now</p>", TextUtil.stripNewlines(div.html()))
@@ -806,7 +806,7 @@ public class ElementTest {
     @TestCase
     public func testPrependNewHtml(): Unit {
         // 55
-        var doc: Document = Soup4cj.parse("<div id=1><p>Hello</p></div>")
+        var doc: Document = Html4cj.parse("<div id=1><p>Hello</p></div>")
         var div: Element = doc.getElementById("1").getOrThrow()
         div.prepend("<p>there</p><p>now</p>")
         @Assert("<p>there</p><p>now</p><p>Hello</p>", TextUtil.stripNewlines(div.html()))
@@ -823,7 +823,7 @@ public class ElementTest {
     @TestCase
     public func testSetHtml(): Unit {
         // 56
-        var doc: Document = Soup4cj.parse("<div id=1><p>Hello</p></div>")
+        var doc: Document = Html4cj.parse("<div id=1><p>Hello</p></div>")
         var div: Element = doc.getElementById("1").getOrThrow()
         div.html("<p>there</p><p>now</p>")
         @Assert("<p>there</p><p>now</p>", TextUtil.stripNewlines(div.html()))
@@ -834,7 +834,7 @@ public class ElementTest {
     @TestCase
     public func testSetHtmlTitle(): Unit {
         // 57
-        var doc: Document = Soup4cj.parse("<html><head id=2><title id=1></title></head></html>")
+        var doc: Document = Html4cj.parse("<html><head id=2><title id=1></title></head></html>")
         var title: Element = doc.getElementById("1").getOrThrow()
         title.html("good")
         @Assert("good", title.html())
@@ -850,7 +850,7 @@ public class ElementTest {
     @TestCase
     public func testWrap(): Unit {
         // 58
-        var doc: Document = Soup4cj.parse("<div><p>Hello</p><p>There</p></div>")
+        var doc: Document = Html4cj.parse("<div><p>Hello</p><p>There</p></div>")
         var p: Element = doc.select("p").first().getOrThrow()
         p.wrap("<div class='head'></div>")
         @Assert("<div><div class=\"head\"><p>Hello</p></div><p>There</p></div>", TextUtil.stripNewlines(doc.body().html()))
@@ -865,7 +865,7 @@ public class ElementTest {
     @TestCase
     public func testWrapNoop(): Unit {
         // 59
-        var doc: Document = Soup4cj.parse("<div><p>Hello</p></div>")
+        var doc: Document = Html4cj.parse("<div><p>Hello</p></div>")
         var p: Node = doc.select("p").first().getOrThrow()
         var wrapped: Node = p.wrap("Some junk")
         @Assert(p, wrapped)
@@ -896,7 +896,7 @@ public class ElementTest {
     public func testWrapArtificialStructure(): Unit {
         // 61
         // div normally couldn't get into a p, but explicitly want to wrap
-        var doc: Document = Soup4cj.parse("<p>Hello <i>there</i> now.")
+        var doc: Document = Html4cj.parse("<p>Hello <i>there</i> now.")
         var i: Element = doc.selectFirst("i").getOrThrow()
         i.wrap("<div id=id1></div> quite")
         @Assert("div", i.parentElement().getOrThrow().tagName())
@@ -907,7 +907,7 @@ public class ElementTest {
     @TestCase
     public func beforeTest(): Unit {
         // 62
-        var doc: Document = Soup4cj.parse("<div><p>Hello</p><p>There</p></div>")
+        var doc: Document = Html4cj.parse("<div><p>Hello</p><p>There</p></div>")
         var p1: Element = doc.select("p").first().getOrThrow()
         p1.before("<div>one</div><div>two</div>")
         @Assert("<div><div>one</div><div>two</div><p>Hello</p><p>There</p></div>", TextUtil.stripNewlines(doc.body().html()))
@@ -920,7 +920,7 @@ public class ElementTest {
     @TestCase
     public func afterTest(): Unit {
         // 63
-        var doc: Document = Soup4cj.parse("<div><p>Hello</p><p>There</p></div>")
+        var doc: Document = Html4cj.parse("<div><p>Hello</p><p>There</p></div>")
         var p1: Element = doc.select("p").first().getOrThrow()
         p1.after("<div>one</div><div>two</div>")
         @Assert("<div><p>Hello</p><div>one</div><div>two</div><p>There</p></div>", TextUtil.stripNewlines(doc.body().html()))
@@ -933,7 +933,7 @@ public class ElementTest {
     @TestCase
     public func testWrapWithRemainder(): Unit {
         //  64
-        var doc: Document = Soup4cj.parse("<div><p>Hello</p></div>")
+        var doc: Document = Html4cj.parse("<div><p>Hello</p></div>")
         var p: Element = doc.select("p").first().getOrThrow()
         p.wrap("<div class='head'></div><p>There!</p>")
         @Assert("<div><div class=\"head\"><p>Hello</p></div><p>There!</p></div>", TextUtil.stripNewlines(doc.body().html()))
@@ -944,7 +944,7 @@ public class ElementTest {
     @TestCase
     public func testWrapWithSimpleRemainder(): Unit {
         // 65
-        var doc: Document = Soup4cj.parse("<p>Hello")
+        var doc: Document = Html4cj.parse("<p>Hello")
         var p: Element = doc.selectFirst("p").getOrThrow()
         var body: ?Element = p.parentElement()
         @Assert(body != None, true)
@@ -963,7 +963,7 @@ public class ElementTest {
     @TestCase
     public func testHasText(): Unit {
         // 66
-        var doc: Document = Soup4cj.parse("<div><p>Hello</p><p></p></div>")
+        var doc: Document = Html4cj.parse("<div><p>Hello</p><p></p></div>")
         var div: Element = doc.select("div").first().getOrThrow()
         var ps: Elements = doc.select("p")
         @Assert(div.hasText(), true)
@@ -976,7 +976,7 @@ public class ElementTest {
     @TestCase
     public func datasetTest(): Unit {
         // 67
-        var doc: Document = Soup4cj.parse(
+        var doc: Document = Html4cj.parse(
             "<div id=1 data-name=jsoup class=new data-package=jar>Hello</div><p id=2>Hello</p>")
         var div: Element = doc.select("div").first().getOrThrow()
         var attributes: Attributes = div.attributes()
@@ -1010,7 +1010,7 @@ public class ElementTest {
     @TestCase
     public func parentlessToString(): Unit {
         // 68
-        var doc: Document = Soup4cj.parse("<img src='foo'>")
+        var doc: Document = Html4cj.parse("<img src='foo'>")
         var img: Element = doc.select("img").first().getOrThrow()
         @Assert("<img src=\"foo\">", img.toString())
 
@@ -1033,7 +1033,7 @@ public class ElementTest {
     @TestCase
     public func testClone(): Unit {
         // 70
-        var doc: Document = Soup4cj.parse("<div><p>One<p><span>Two</div>")
+        var doc: Document = Html4cj.parse("<div><p>One<p><span>Two</div>")
         var p: Element = doc.select("p")[1]
         var clone: Element = p.clone()
 
@@ -1061,7 +1061,7 @@ public class ElementTest {
     @TestCase
     public func testClonesClassnames(): Unit {
         // 71
-        var doc: Document = Soup4cj.parse("<div class='one two'></div>")
+        var doc: Document = Html4cj.parse("<div class='one two'></div>")
         var div: Element = doc.select("div").first().getOrThrow()
         var classes: Set<String> = div.classNames()
         @Assert(2, classes.size)
@@ -1088,7 +1088,7 @@ public class ElementTest {
     public func testShallowClone(): Unit {
         // 72
         var base: String = "http://example.com/"
-        var doc: Document = Soup4cj.parse("<div id=1 class=one><p id=2 class=two>One", base)
+        var doc: Document = Html4cj.parse("<div id=1 class=one><p id=2 class=two>One", base)
         var d: Element = doc.selectFirst("div").getOrThrow()
         var p: Element = doc.selectFirst("p").getOrThrow()
         var t: TextNode = p.textNodes()[0]
@@ -1116,7 +1116,7 @@ public class ElementTest {
     @TestCase
     public func testTagNameSet(): Unit {
         // 73
-        var doc: Document = Soup4cj.parse("<div><i>Hello</i>")
+        var doc: Document = Html4cj.parse("<div><i>Hello</i>")
         doc.select("i").first().getOrThrow().tagName("em")
         @Assert(0, doc.select("i").size)
         @Assert(1, doc.select("em").size)
@@ -1128,7 +1128,7 @@ public class ElementTest {
     @TestCase
     public func testHtmlContainsOuter(): Unit {
         // 74
-        var doc: Document = Soup4cj.parse("<title>Check</title> <div>Hello there</div>")
+        var doc: Document = Html4cj.parse("<title>Check</title> <div>Hello there</div>")
         doc.outputSettings().indentAmount(0)
         @Assert(doc.html().contains(doc.select("title").outerHtml()), true)
         @Assert(doc.html().contains(doc.select("div").outerHtml()), true)
@@ -1139,7 +1139,7 @@ public class ElementTest {
     @TestCase
     public func testGetTextNodes(): Unit {
         // 75
-        var doc: Document = Soup4cj.parse("<p>One <span>Two</span> Three <br> Four</p>")
+        var doc: Document = Html4cj.parse("<p>One <span>Two</span> Three <br> Four</p>")
         var textNodes: ArrayList<TextNode> = doc.select("p").first().getOrThrow().textNodes()
         @Assert(3, textNodes.size)
         @Assert("One ", textNodes[0].text())
@@ -1153,7 +1153,7 @@ public class ElementTest {
     @TestCase
     public func testManipulateTextNodes(): Unit {
         // 76
-        var doc: Document = Soup4cj.parse("<p>One <span>Two</span> Three <br> Four</p>")
+        var doc: Document = Html4cj.parse("<p>One <span>Two</span> Three <br> Four</p>")
         var p: Element = doc.select("p").first().getOrThrow()
         var textNodes: ArrayList<TextNode> = p.textNodes()
         textNodes[1].text(" three-more ")
@@ -1170,7 +1170,7 @@ public class ElementTest {
     @TestCase
     public func testGetDataNodes(): Unit {
         // 77
-        var doc: Document = Soup4cj.parse("<script>One Two</script> <style>Three Four</style> <p>Fix Six</p>")
+        var doc: Document = Html4cj.parse("<script>One Two</script> <style>Three Four</style> <p>Fix Six</p>")
         var script: Element = doc.select("script").first().getOrThrow()
         var style: Element = doc.select("style").first().getOrThrow()
         var p: Element = doc.select("p").first().getOrThrow()
@@ -1189,7 +1189,7 @@ public class ElementTest {
     @TestCase
     public func elementIsNotASiblingOfItself(): Unit {
         // 78
-        var doc: Document = Soup4cj.parse("<div><p>One<p>Two<p>Three</div>")
+        var doc: Document = Html4cj.parse("<div><p>One<p>Two<p>Three</div>")
         var p2: Element = doc.select("p")[1]
         @Assert("Two", p2.text())
         var els: Elements = p2.siblingElements()
@@ -1203,7 +1203,7 @@ public class ElementTest {
     @TestCase
     public func testChildThrowsIndexOutOfBoundsOnMissing(): Unit {
         // 79
-        var doc: Document = Soup4cj.parse("<div><p>One</p><p>Two</p></div>")
+        var doc: Document = Html4cj.parse("<div><p>One</p><p>Two</p></div>")
         var div: Element = doc.select("div").first().getOrThrow()
         @Assert(2, div.children().size)
         @Assert("One", div.child(0).text())
@@ -1219,7 +1219,7 @@ public class ElementTest {
         // 80
         // test for https://github.com/jhy/jsoup/issues/239
         // can empty an element and append its children to another element
-        var doc: Document = Soup4cj.parse("<div id=1>Text <p>One</p> Text <p>Two</p></div><div id=2></div>")
+        var doc: Document = Html4cj.parse("<div id=1>Text <p>One</p> Text <p>Two</p></div><div id=2></div>")
         var div1: Element = doc.select("div")[0]
         var div2: Element = doc.select("div")[1]
         @Assert(4, div1.childNodeSize())
@@ -1240,7 +1240,7 @@ public class ElementTest {
     @TestCase
     public func insertChildrenArgumentValidation(): Unit {
         // 81
-        var doc: Document = Soup4cj.parse("<div id=1>Text <p>One</p> Text <p>Two</p></div><div id=2></div>")
+        var doc: Document = Html4cj.parse("<div id=1>Text <p>One</p> Text <p>Two</p></div><div id=2></div>")
         var div1: Element = doc.select("div")[0]
         var div2: Element = doc.select("div")[1]
         var children: ArrayList<Node> = div1.childNodes()
@@ -1257,7 +1257,7 @@ public class ElementTest {
     @TestCase
     public func insertChildrenAtPosition(): Unit {
         // 82
-        var doc: Document = Soup4cj.parse(
+        var doc: Document = Html4cj.parse(
             "<div id=1>Text1 <p>One</p> Text2 <p>Two</p></div><div id=2>Text3 <p>Three</p></div>")
         var div1: Element = doc.select("div")[0]
         var p1s: Elements = div1.select("p")
@@ -1296,7 +1296,7 @@ public class ElementTest {
     @TestCase
     public func insertChildrenAsCopy(): Unit {
         // 83
-        var doc: Document = Soup4cj.parse("<div id=1>Text <p>One</p> Text <p>Two</p></div><div id=2></div>")
+        var doc: Document = Html4cj.parse("<div id=1>Text <p>One</p> Text <p>Two</p></div><div id=2></div>")
         var div1: Element = doc.select("div")[0]
         var div2: Element = doc.select("div")[1]
         var ps: Elements = doc.select("p").clone()
@@ -1319,7 +1319,7 @@ public class ElementTest {
     @TestCase
     public func testCssPath(): Unit {
         // 83
-        var doc: Document = Soup4cj.parse("<div id=\"id1\">A</div><div>B</div><div class=\"c1 c2\">C</div>")
+        var doc: Document = Html4cj.parse("<div id=\"id1\">A</div><div>B</div><div class=\"c1 c2\">C</div>")
         var divA: Element = doc.select("div")[0]
         var divB: Element = doc.select("div")[1]
         var divC: Element = doc.select("div")[2]
@@ -1337,7 +1337,7 @@ public class ElementTest {
     public func testCssPathDuplicateIds(): Unit {
         // 85
         // https://github.com/jhy/jsoup/issues/1147 - multiple elements with same ID, use the non-ID form
-        var doc: Document = Soup4cj.parse("<article><div id=dupe>A</div><div id=dupe>B</div><div id=dupe class=c1>")
+        var doc: Document = Html4cj.parse("<article><div id=dupe>A</div><div id=dupe>B</div><div id=dupe class=c1>")
         var divA: Element = doc.select("div")[0]
         var divB: Element = doc.select("div")[1]
         var divC: Element = doc.select("div")[2]
@@ -1355,7 +1355,7 @@ public class ElementTest {
     public func cssSelectorEscaped(): Unit {
         // 86
         // https://github.com/jhy/jsoup/issues/1742
-        var doc: Document = Soup4cj.parse(
+        var doc: Document = Html4cj.parse(
             "<p\\p>One</p\\p> <p id='one.two'>Two</p> <p class='one.two:three/four'>Three</p>")
         var one: Element = doc.expectFirst("p\\\\p")
         var ps: Elements = doc.select("p")
@@ -1377,7 +1377,7 @@ public class ElementTest {
     @TestCase
     public func cssEscapedAmp(): Unit {
         // 87
-        var doc: Document = Soup4cj.parse("<p class='\\&'>One</p>")
+        var doc: Document = Html4cj.parse("<p class='\\&'>One</p>")
 
         // tested matches js querySelector
         var one: Element = doc.expectFirst(".\\\\\\&")
@@ -1394,7 +1394,7 @@ public class ElementTest {
         // 88
         // example in https://github.com/jhy/jsoup/issues/838
         var html: String = "<div class='B\\&W\\?'><div class=test>Text</div></div>"
-        var parse: Document = Soup4cj.parse(html)
+        var parse: Document = Html4cj.parse(html)
         var el: Element = parse.expectFirst(".test")
         @Assert("Text", el.text())
         var q: String = el.cssSelector()
@@ -1408,7 +1408,7 @@ public class ElementTest {
     @TestCase
     public func testClassNames(): Unit {
         // 89
-        var doc: Document = Soup4cj.parse("<div class=\"c1 c2\">C</div>")
+        var doc: Document = Html4cj.parse("<div class=\"c1 c2\">C</div>")
         var div: Element = doc.select("div")[0]
         @Assert("c1 c2", div.className())
         var set1: Set<String> = div.classNames()
@@ -1445,7 +1445,7 @@ public class ElementTest {
         var doc1: String =
             "<div id=1><p class=one>One</p><p class=one>One</p><p class=one>Two</p><p class=two>One</p></div>" +
             "<div id=2><p class=one>One</p><p class=one>One</p><p class=one>Two</p><p class=two>One</p></div>"
-        var doc: Document = Soup4cj.parse(doc1)
+        var doc: Document = Html4cj.parse(doc1)
         var els: Elements = doc.select("p")
 
         /*
@@ -1493,7 +1493,7 @@ public class ElementTest {
         // 91
         var html: String =
             "<body><a href='./one.html'>One</a> <a href='two.html'>two</a> <a href='../three.html'>Three</a> <a href='//example2.com/four/'>Four</a> <a href='https://example2.com/five/'>Five</a> <a>Six</a> <a href=''>Seven</a>"
-        var doc: Document = Soup4cj.parse(html, "http://example.com/bar/")
+        var doc: Document = Html4cj.parse(html, "http://example.com/bar/")
         var els: Elements = doc.select("a")
         @Assert("http://example.com/bar/one.html", els[0].absUrl("href"))
         @Assert("http://example.com/bar/two.html", els[1].absUrl("href"))
@@ -1511,7 +1511,7 @@ public class ElementTest {
         // 92
         var idn: String = "https://www.测试.测试/"
         var idnFoo: String = idn + "foo.html?bar"
-        var doc: Document = Soup4cj.parse("<a href=''>One</a><a href='/bar.html?qux'>Two</a>", idnFoo)
+        var doc: Document = Html4cj.parse("<a href=''>One</a><a href='/bar.html?qux'>Two</a>", idnFoo)
         var els: Elements = doc.select("a")
         var one: Element = els[0]
         var two: Element = els[1]
@@ -1580,7 +1580,7 @@ public class ElementTest {
         // 95
         // Namespaces with ns:tag in HTML must be translated to ns|tag in CSS.
         var html: String = "<html><body><fb:comments /></body></html>"
-        var doc: Document = Soup4cj.parse(html, "http://example.com/bar/")
+        var doc: Document = Html4cj.parse(html, "http://example.com/bar/")
         var els: Elements = doc.select("fb|comments")
         @Assert(1, els.size)
         @Assert("html > body > fb|comments", els[0].cssSelector())
@@ -1592,7 +1592,7 @@ public class ElementTest {
     public func testChainedRemoveAttributes(): Unit {
         // 96
         var html: String = "<a one two three four>Text</a>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         var a: Element = doc.select("a").first().getOrThrow()
         a.removeAttr("zero").removeAttr("one").removeAttr("two").removeAttr("three").removeAttr("four").removeAttr(
             "five")
@@ -1605,7 +1605,7 @@ public class ElementTest {
     public func testLoopedRemoveAttributes(): Unit {
         // 97
         var html: String = "<a one two three four>Text</a><p foo>Two</p>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         for (el in doc.getAllElements().elementArr) {
             el.clearAttributes()
         }
@@ -1618,7 +1618,7 @@ public class ElementTest {
     public func testIs(): Unit {
         // 98
         var html: String = "<div><p>One <a class=big>Two</a> Three</p><p>Another</p>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         var p: Element = doc.select("p").first().getOrThrow()
         @Assert(p.check("p"), true)
         @Assert(false, p.check("div"))
@@ -1644,7 +1644,7 @@ public class ElementTest {
     @TestCase
     public func testEvalMethods(): Unit {
         // 99
-        var doc: Document = Soup4cj.parse("<div><p>One <a class=big>Two</a> Three</p><p>Another</p>")
+        var doc: Document = Html4cj.parse("<div><p>One <a class=big>Two</a> Three</p><p>Another</p>")
         var p: Element = doc.selectFirst(QueryParser.parse(("p"))).getOrThrow()
         @Assert("One Three", p.ownText())
         @Assert(p.check(QueryParser.parse("p")), true)
@@ -1664,7 +1664,7 @@ public class ElementTest {
         var html: String =
             "<article>\n" + "  <div id=div-01>Here is div-01\n" + "    <div id=div-02>Here is div-02\n" +
             "      <div id=div-03>Here is div-03</div>\n" + "    </div>\n" + "  </div>\n" + "</article>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         var el: Element = doc.selectFirst("#div-03").getOrThrow()
         @Assert("Here is div-03", el.text())
         @Assert("div-03", el.id())
@@ -1690,7 +1690,7 @@ public class ElementTest {
     public func testChildrenElements(): Unit {
         // 102
         var html: String = "<div><p><a>One</a></p><p><a>Two</a></p>Three</div><span>Four</span><foo></foo><img>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         var div: Element = doc.select("div").first().getOrThrow()
         var p: Element = doc.select("p").first().getOrThrow()
         var span: Element = doc.select("span").first().getOrThrow()
@@ -1719,7 +1719,7 @@ public class ElementTest {
     public func testShadowElementsAreUpdated(): Unit {
         // 103
         var html: String = "<div><p><a>One</a></p><p><a>Two</a></p>Three</div><span>Four</span><foo></foo><img>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         var div: Element = doc.select("div").first().getOrThrow()
         var els: Elements = div.children()
         var nodes: ArrayList<Node> = div.childNodes()
@@ -1761,7 +1761,7 @@ public class ElementTest {
     public func classNamesAndAttributeNameIsCaseInsensitive(): Unit {
         // 104
         var html: String = "<p Class='SomeText AnotherText'>One</p>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         var p: Element = doc.select("p").first().getOrThrow()
         @Assert("SomeText AnotherText", p.className())
         @Assert(p.classNames().contains("SomeText"), true)
@@ -1799,9 +1799,9 @@ public class ElementTest {
         // 105
         var parentHtml: String = "<div class='a'></div>"
         var childHtml: String = "<div class='b'></div><p>Two</p>"
-        var parentDoc: Document = Soup4cj.parse(parentHtml)
+        var parentDoc: Document = Html4cj.parse(parentHtml)
         var parent: Element = parentDoc.body()
-        var childDoc: Document = Soup4cj.parse(childHtml)
+        var childDoc: Document = Html4cj.parse(childHtml)
         var div: Element = childDoc.select("div").first().getOrThrow()
         var p: Element = childDoc.select("p").first().getOrThrow()
         var appendTo1: Element = div.appendTo(parent)
@@ -1828,7 +1828,7 @@ public class ElementTest {
 
         // there is an nbsp char in there
         var withNbsp: String = "You can't always get what you want."
-        var doc: Document = Soup4cj.parse("<p>" + escaped)
+        var doc: Document = Html4cj.parse("<p>" + escaped)
         var p: Element = doc.select("p").first().getOrThrow()
 
         // text is normalized
@@ -1851,7 +1851,7 @@ public class ElementTest {
 
         // browser would not display those soft hyphens / other chars, so we don't want them in the text
         var decoded: String = "This\u{00AD}is\u{200B}one\u{00AD}long\u{00AD}word"
-        var doc: Document = Soup4cj.parse("<p>" + escaped)
+        var doc: Document = Html4cj.parse("<p>" + escaped)
         var p: Element = doc.select("p").first().getOrThrow()
 
         // so that the outer html is easier to see with escaped invisibles
@@ -1875,7 +1875,7 @@ public class ElementTest {
     @TestCase
     public func testRemoveBeforeIndex(): Unit {
         // 108
-        var doc: Document = Soup4cj.parse(
+        var doc: Document = Html4cj.parse(
             "<html><body><div><p>before1</p><p>before2</p><p>XXX</p><p>after1</p><p>after2</p></div></body></html>",
             ""
         )
@@ -1895,7 +1895,7 @@ public class ElementTest {
     @TestCase
     public func testRemoveAfterIndex(): Unit {
         // 109
-        var doc2: Document = Soup4cj.parse(
+        var doc2: Document = Html4cj.parse(
             "<html><body><div><p>before1</p><p>before2</p><p>XXX</p><p>after1</p><p>after2</p></div></body></html>",
             ""
         )
@@ -1932,7 +1932,7 @@ public class ElementTest {
         var html: String = "<!DOCTYPE html><html lang=\"en\"><head></head><body><div>Initial element</div></body></html>"
         var expectedText: String = "New element"
         var cloneExpect: String = "New element in clone"
-        var original: Document = Soup4cj.parse(html)
+        var original: Document = Html4cj.parse(html)
         var clone: Document = original.clone()
         var originalElement: Element = original.body().child(0)
         originalElement.after("<div>" + expectedText + "</div>")
@@ -1954,7 +1954,7 @@ public class ElementTest {
     public func testRemovingEmptyClassAttributeWhenLastClassRemoved(): Unit {
         // 112
         // https://github.com/jhy/jsoup/issues/947
-        var doc: Document = Soup4cj.parse("<img class=\"one two\" />")
+        var doc: Document = Html4cj.parse("<img class=\"one two\" />")
         var img: Element = doc.select("img").first().getOrThrow()
         img.removeClass("one")
         img.removeClass("two")
@@ -1966,7 +1966,7 @@ public class ElementTest {
     @TestCase
     public func boolAttributeOutput(): Unit {
         // 113
-        var doc: Document = Soup4cj.parse("<img src=foo noshade='' nohref async=async autofocus=false>")
+        var doc: Document = Html4cj.parse("<img src=foo noshade='' nohref async=async autofocus=false>")
         var img: Element = doc.selectFirst("img").getOrThrow()
         @Assert("<img src=\"foo\" noshade nohref async autofocus=\"false\">", img.outerHtml())
 
@@ -1976,7 +1976,7 @@ public class ElementTest {
     @TestCase
     public func textHasSpaceAfterBlockTags(): Unit {
         // 114
-        var doc: Document = Soup4cj.parse("<div>One</div>Two")
+        var doc: Document = Html4cj.parse("<div>One</div>Two")
         @Assert("One Two", doc.text())
 
         println("Pass114")
@@ -1985,7 +1985,7 @@ public class ElementTest {
     @TestCase
     public func textHasSpaceBetweenDivAndCenterTags(): Unit {
         // 115
-        var doc: Document = Soup4cj.parse("<div>One</div><div>Two</div><center>Three</center><center>Four</center>")
+        var doc: Document = Html4cj.parse("<div>One</div><div>Two</div><center>Three</center><center>Four</center>")
         @Assert("One Two Three Four", doc.text())
 
         println("Pass115")
@@ -1994,7 +1994,7 @@ public class ElementTest {
     @TestCase
     public func testNextElementSiblings(): Unit {
         // 116
-        var doc: Document = Soup4cj.parse(
+        var doc: Document = Html4cj.parse(
             "<ul id='ul'>" + "<li id='a'>a</li>" + "<li id='b'>b</li>" + "<li id='c'>c</li>" +
                 "</ul> Not An Element but a node" + "<div id='div'>" + "<li id='d'>d</li>" + "</div>"
         )
@@ -2024,7 +2024,7 @@ public class ElementTest {
     @TestCase
     public func testPreviousElementSiblings(): Unit {
         // 117
-        var doc: Document = Soup4cj.parse(
+        var doc: Document = Html4cj.parse(
             "<ul id='ul'>" + "<li id='a'>a</li>" + "<li id='b'>b</li>" + "<li id='c'>c</li>" + "</ul>" + "<div id='div'>"+
                 "<li id='d'>d</li>" + "</div>"
         )
@@ -2084,7 +2084,7 @@ public class ElementTest {
         var span: Element = el.selectFirst("span").getOrThrow()
         var el2: Element = span.root()
         @Assert(refEq(el, el2))
-        var doc: Document = Soup4cj.parse("<div><p>One<p>Two<p>Three")
+        var doc: Document = Html4cj.parse("<div><p>One<p>Two<p>Three")
         var div: Element = doc.selectFirst("div").getOrThrow()
         @Assert(refEq(doc, div.root()))
         @Assert(refEq(doc, div.ownerDocument().getOrThrow()))
@@ -2095,7 +2095,7 @@ public class ElementTest {
     @TestCase
     public func testTraverse(): Unit {
         // 121
-        var doc: Document = Soup4cj.parse("<div><p>One<p>Two<p>Three")
+        var doc: Document = Html4cj.parse("<div><p>One<p>Two<p>Three")
         var div: Element = doc.selectFirst("div").getOrThrow()
         var counter: ArrayList<Int64> = ArrayList<Int64>()
         var div2: Element = div.traverse(TestNodeVisitor(counter))
@@ -2108,7 +2108,7 @@ public class ElementTest {
     @TestCase
     public func testTraverseLambda(): Unit {
         // 122
-        var doc: Document = Soup4cj.parse("<div><p>One<p>Two<p>Three")
+        var doc: Document = Html4cj.parse("<div><p>One<p>Two<p>Three")
         var div: Element = doc.selectFirst("div").getOrThrow()
         var counter: ArrayList<Int64> = ArrayList<Int64>()
         var div2: Element = div.traverse(TestNodeVisitor(counter))
@@ -2122,7 +2122,7 @@ public class ElementTest {
     public func testFilterCallReturnsElement(): Unit {
         // 123
         // doesn't actually test the filter so much as the return type for Element. See node.nodeFilter for an actual test
-        var doc: Document = Soup4cj.parse("<div><p>One<p>Two<p>Three")
+        var doc: Document = Html4cj.parse("<div><p>One<p>Two<p>Three")
         var div: Element = doc.selectFirst("div").getOrThrow()
         var div2: Element = div.filter(Test2NodeVisitor())
         @Assert(refEq(div, div2), true)
@@ -2133,7 +2133,7 @@ public class ElementTest {
     @TestCase
     public func testFilterAsLambda(): Unit {
         // 124
-        var doc: Document = Soup4cj.parse("<div><p>One<p id=2>Two<p>Three")
+        var doc: Document = Html4cj.parse("<div><p>One<p id=2>Two<p>Three")
         doc.filter(Test3NodeVisitor())
         @Assert("<div><p>One</p><p>Three</p></div>", TextUtil.stripNewlines(doc.body().html()))
 
@@ -2153,7 +2153,7 @@ public class ElementTest {
         // TODO
         var text: String =
             "${'\u{1f469}'}${'\u{200D}'}${'\u{1f4bb}'}${'\u{1f926}'}${'\u{1f3fb}'}${'\u{200D}'}${'\u{2642}'}${'\u{FE0F}'}"
-        var doc: Document = Soup4cj.parse("<p>" + text + "</p><div>One&zwj;Two</div>")
+        var doc: Document = Html4cj.parse("<p>" + text + "</p><div>One&zwj;Two</div>")
         var p: Element = doc.selectFirst("p").getOrThrow()
         var d: Element = doc.selectFirst("div").getOrThrow()
         @Assert(text.size, p.text().size)
@@ -2170,7 +2170,7 @@ public class ElementTest {
     public func testReparentSeperateNodes(): Unit {
         // 127
         var html: String = "<div><p>One<p>Two"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         var new1: Element = Element("p").text("Three")
         var new2: Element = Element("p").text("Four")
         doc.body().insertChildren(-1, new1, new2)
@@ -2194,7 +2194,7 @@ public class ElementTest {
         // 128
         // prep
         var html: String = "<div>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         var div: Element = doc.selectFirst("div").getOrThrow()
         var new1: Element = Element("p").text("One")
         var new2: Element = Element("p").text("Two")
@@ -2218,7 +2218,7 @@ public class ElementTest {
     @TestCase
     public func testChildSizeWithMixedContent(): Unit {
         // 129
-        var doc: Document = Soup4cj.parse(
+        var doc: Document = Html4cj.parse(
             "<table><tbody>\n<tr>\n<td>15:00</td>\n<td>sport</td>\n</tr>\n</tbody></table>")
         var row: Element = doc.selectFirst("table tbody tr").getOrThrow()
         @Assert(2, row.childrenSize())
@@ -2231,7 +2231,7 @@ public class ElementTest {
     public func isBlock(): Unit {
         // 130
         var html: String = "<div><p><span>Hello</span>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         @Assert(doc.selectFirst("div").getOrThrow().isBlock(), true)
         @Assert(doc.selectFirst("p").getOrThrow().isBlock(), true)
         @Assert(false, doc.selectFirst("span").getOrThrow().isBlock())
@@ -2244,7 +2244,7 @@ public class ElementTest {
         // 131
         var src: String = "var foo = 5 < 2;\nvar bar = 1 && 2;"
         var html: String = "<script>" + src + "</script>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         var el: Element = doc.selectFirst("script").getOrThrow()
         validateScriptContents(src, el)
         src = "var foo = 4 < 2;\nvar bar > 1 && 2;"
@@ -2277,7 +2277,7 @@ public class ElementTest {
     public func testShallowCloneToString(): Unit {
         // 132
         // https://github.com/jhy/jsoup/issues/1410
-        var doc: Document = Soup4cj.parse("<p><i>Hello</i></p>")
+        var doc: Document = Html4cj.parse("<p><i>Hello</i></p>")
         var p: Element = doc.selectFirst("p").getOrThrow()
         var i: Element = doc.selectFirst("i").getOrThrow()
         var pH: String = p.shallowClone().toString()
@@ -2297,7 +2297,7 @@ public class ElementTest {
         // 133
         var styleContents: String = "foo < bar > qux {color:white;}"
         var html: String = "<head><style>" + styleContents + "</style></head>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         var head: Element = doc.head()
         var style: Element = head.selectFirst("style").getOrThrow()
         @Assert(styleContents, style.html())
@@ -2316,7 +2316,7 @@ public class ElementTest {
     @TestCase
     public func moveChildren(): Unit {
         // 134
-        var doc: Document = Soup4cj.parse("<div><p>One<p>Two<p>Three</div><div></div>")
+        var doc: Document = Html4cj.parse("<div><p>One<p>Two<p>Three</div><div></div>")
         var divs: Elements = doc.select("div")
         var a: Element = divs[0]
         var b: Element = divs[1]
@@ -2330,7 +2330,7 @@ public class ElementTest {
     @TestCase
     public func moveChildrenToOuter(): Unit {
         // 135
-        var doc: Document = Soup4cj.parse("<div><p>One<p>Two<p>Three</div><div></div>")
+        var doc: Document = Html4cj.parse("<div><p>One<p>Two<p>Three</div><div></div>")
         var divs: Elements = doc.select("div")
         var a: Element = divs[0]
         var b: Element = doc.body()
@@ -2344,7 +2344,7 @@ public class ElementTest {
     @TestCase
     public func appendChildren(): Unit {
         // 136
-        var doc: Document = Soup4cj.parse("<div><p>One<p>Two<p>Three</div><div><p>Four</div>")
+        var doc: Document = Html4cj.parse("<div><p>One<p>Two<p>Three</div><div><p>Four</div>")
         var divs: Elements = doc.select("div")
         var a: Element = divs[0]
         var b: Element = divs[1]
@@ -2358,7 +2358,7 @@ public class ElementTest {
     @TestCase
     public func prependChildren(): Unit {
         // 137
-        var doc: Document = Soup4cj.parse("<div><p>One<p>Two<p>Three</div><div><p>Four</div>")
+        var doc: Document = Html4cj.parse("<div><p>One<p>Two<p>Three</div><div><p>Four</div>")
         var divs: Elements = doc.select("div")
         var a: Element = divs[0]
         var b: Element = divs[1]
@@ -2372,7 +2372,7 @@ public class ElementTest {
     @TestCase
     public func loopMoveChildren(): Unit {
         // 138
-        var doc: Document = Soup4cj.parse("<div><p>One<p>Two<p>Three</div><div><p>Four</div>")
+        var doc: Document = Html4cj.parse("<div><p>One<p>Two<p>Three</div><div><p>Four</div>")
         var divs: Elements = doc.select("div")
         var a: Element = divs[0]
         var b: Element = divs[1]
@@ -2390,7 +2390,7 @@ public class ElementTest {
     public func accessorsDoNotVivifyAttributes(): Unit {
         // 139
         // internally, we don't want to create empty Attribute objects unless actually used for something
-        var doc: Document = Soup4cj.parse("<div><p><a href=foo>One</a>")
+        var doc: Document = Html4cj.parse("<div><p><a href=foo>One</a>")
         var div: Element = doc.selectFirst("div").getOrThrow()
         var p: Element = doc.selectFirst("p").getOrThrow()
         var a: Element = doc.selectFirst("a").getOrThrow()
@@ -2410,7 +2410,7 @@ public class ElementTest {
     @TestCase
     public func childNodesAccessorDoesNotVivify(): Unit {
         // 140
-        var doc: Document = Soup4cj.parse("<p></p>")
+        var doc: Document = Html4cj.parse("<p></p>")
         var p: Element = doc.selectFirst("p").getOrThrow()
         @Assert(false, p.hasChildNodes())
         @Assert(0, p.childNodeSize())
@@ -2440,7 +2440,7 @@ public class ElementTest {
     @TestCase
     public func attributeSizeDoesNotAutoVivify(): Unit {
         // 142
-        var doc: Document = Soup4cj.parse("<p></p>")
+        var doc: Document = Html4cj.parse("<p></p>")
         var p: Element = doc.selectFirst("p").getOrThrow()
         @Assert(false, p.hasAttributes())
         @Assert(0, p.attributesSize())
@@ -2458,7 +2458,7 @@ public class ElementTest {
     public func clonedElementsHaveOwnerDocsAndIndependentSettings(): Unit {
         // 143
         // https://github.com/jhy/jsoup/issues/763
-        var doc: Document = Soup4cj.parse("<div>Text</div><div>Two</div>")
+        var doc: Document = Html4cj.parse("<div>Text</div><div>Two</div>")
         doc.outputSettings().prettyPrint(false)
         var div: Element = doc.selectFirst("div").getOrThrow()
         div.childNode(0)
@@ -2501,10 +2501,10 @@ public class ElementTest {
     private func prettySerializationRoundTrips(settings: DocumentOutputSettings): Unit {
         // https://github.com/jhy/jsoup/issues/1688
         // tests that repeated html() and parse() does not accumulate errant spaces / newlines
-        var doc: Document = Soup4cj.parse("<div>\nFoo\n<p>\nBar\nqux</p></div>\n<script>\n alert('Hello!');\n</script>")
+        var doc: Document = Html4cj.parse("<div>\nFoo\n<p>\nBar\nqux</p></div>\n<script>\n alert('Hello!');\n</script>")
         doc.outputSettings(settings)
         var html: String = doc.html()
-        var doc2: Document = Soup4cj.parse(html)
+        var doc2: Document = Html4cj.parse(html)
         doc2.outputSettings(settings)
         var html2: String = doc2.html()
         @Assert(html, html2)
@@ -2513,11 +2513,11 @@ public class ElementTest {
     @TestCase
     public func prettyPrintScriptsDoesNotGrowOnRepeat(): Unit {
         // 145
-        var doc: Document = Soup4cj.parse("<div>\nFoo\n<p>\nBar\nqux</p></div>\n<script>\n alert('Hello!');\n</script>")
+        var doc: Document = Html4cj.parse("<div>\nFoo\n<p>\nBar\nqux</p></div>\n<script>\n alert('Hello!');\n</script>")
         var settings: DocumentOutputSettings = doc.outputSettings()
         settings.prettyPrint(true).outline(true).indentAmount(4)
         var html: String = doc.html()
-        var doc2: Document = Soup4cj.parse(html)
+        var doc2: Document = Html4cj.parse(html)
         doc2.outputSettings(settings)
         var html2: String = doc2.html()
         @Assert(html, html2)
@@ -2530,7 +2530,7 @@ public class ElementTest {
         // 146
         // testcase for https://github.com/jhy/jsoup/issues/1437
         var html: String = "<p>Hello<br>World</p>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
 
         // otherwise html serializes as Hello<br>\n World.
         doc.outputSettings().prettyPrint(false)
@@ -2547,7 +2547,7 @@ public class ElementTest {
         // 147
         // https://github.com/jhy/jsoup/issues/1858
         var html: String = "<p>Hello<br>there<br>now.</p>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         @Assert("<p>Hello<br>\n there<br>\n now.</p>", doc.body().html())
 
         println("Pass147")
@@ -2557,7 +2557,7 @@ public class ElementTest {
     public func prettyprintBrInBlock(): Unit {
         // 148
         var html: String = "<div><br> </div>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
 
         // not div\n br\n \n/div
         @Assert("<div>\n <br>\n</div>", doc.body().html())
@@ -2571,7 +2571,7 @@ public class ElementTest {
         // https://github.com/jhy/jsoup/issues/1776
         var html: String =
             "<div><pre>One\n<span>\nTwo</span>\n <span>  \nThree</span>\n <span>Four <span>Five</span>\n  Six\n</pre>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         doc.outputSettings().indentAmount(2).prettyPrint(true)
         var div: Element = doc.selectFirst("div").getOrThrow()
         var actual: String = div.outerHtml()
@@ -2590,7 +2590,7 @@ public class ElementTest {
     @TestCase
     public func testExpectFirst(): Unit {
         // 150
-        var doc: Document = Soup4cj.parse("<p>One</p><p>Two <span>Three</span> <span>Four</span>")
+        var doc: Document = Html4cj.parse("<p>One</p><p>Two <span>Three</span> <span>Four</span>")
         var span: Element = doc.expectFirst("span")
         @Assert("Three", span.text())
         @Assert(doc.selectFirst("div") == None, true)
@@ -2608,7 +2608,7 @@ public class ElementTest {
     @TestCase
     public func testExpectFirstMessage(): Unit {
         // 151
-        var doc: Document = Soup4cj.parse("<p>One</p><p>Two <span>Three</span> <span>Four</span>")
+        var doc: Document = Html4cj.parse("<p>One</p><p>Two <span>Three</span> <span>Four</span>")
         var threw: Bool = false
         var p: Element = doc.expectFirst("P")
         try {
@@ -2625,7 +2625,7 @@ public class ElementTest {
     @TestCase
     public func testExpectFirstMessageDoc(): Unit {
         // 152
-        var doc: Document = Soup4cj.parse("<p>One</p><p>Two <span>Three</span> <span>Four</span>")
+        var doc: Document = Html4cj.parse("<p>One</p><p>Two <span>Three</span> <span>Four</span>")
         var threw: Bool = false
         doc.expectFirst("P")
         try {
@@ -2643,7 +2643,7 @@ public class ElementTest {
     public func spanRunsMaintainSpace(): Unit {
         // 153
         // https://github.com/jhy/jsoup/issues/1787
-        var doc: Document = Soup4cj.parse("<p><span>One</span>\n<span>Two</span>\n<span>Three</span></p>")
+        var doc: Document = Html4cj.parse("<p><span>One</span>\n<span>Two</span>\n<span>Three</span></p>")
         var text: String = "One Two Three"
         var body: Element = doc.body()
         @Assert(text, body.text())
@@ -2660,12 +2660,12 @@ public class ElementTest {
     public func doctypeIsPrettyPrinted(): Unit {
         // 154
         // resolves underlying issue raised in https://github.com/jhy/jsoup/pull/1664
-        var doc1: Document = Soup4cj.parse("<!--\nlicense\n-->\n \n<!doctype html>\n<html>")
-        var doc2: Document = Soup4cj.parse("\n  <!doctype html><html>")
-        var doc3: Document = Soup4cj.parse("<!doctype html>\n<html>")
-        var doc4: Document = Soup4cj.parse("\n<!doctype html>\n<html>")
-        var doc5: Document = Soup4cj.parse("\n<!--\n comment \n -->  <!doctype html>\n<html>")
-        var doc6: Document = Soup4cj.parse("<!--\n comment \n -->  <!doctype html>\n<html>")
+        var doc1: Document = Html4cj.parse("<!--\nlicense\n-->\n \n<!doctype html>\n<html>")
+        var doc2: Document = Html4cj.parse("\n  <!doctype html><html>")
+        var doc3: Document = Html4cj.parse("<!doctype html>\n<html>")
+        var doc4: Document = Html4cj.parse("\n<!doctype html>\n<html>")
+        var doc5: Document = Html4cj.parse("\n<!--\n comment \n -->  <!doctype html>\n<html>")
+        var doc6: Document = Html4cj.parse("<!--\n comment \n -->  <!doctype html>\n<html>")
         @Assert("<!--\nlicense\n-->\n<!doctype html>\n<html>\n <head></head>\n <body></body>\n</html>", doc1.html())
         doc1.outputSettings().prettyPrint(false)
         @Assert("<!--\nlicense\n--><!doctype html>\n<html><head></head><body></body></html>", doc1.html())
@@ -2684,7 +2684,7 @@ public class ElementTest {
     public func textnodeInBlockIndent(): Unit {
         // 155
         var html: String = "<div>\n{{ msg }} \n </div>\n<div>\n{{ msg }} \n </div>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         @Assert("<div>\n {{ msg }}\n</div>\n<div>\n {{ msg }}\n</div>", doc.body().html())
 
         println("Pass155")
@@ -2694,7 +2694,7 @@ public class ElementTest {
     public func stripTrailing(): Unit {
         // 156
         var html: String = "<p> This <span>is </span>fine. </p>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         @Assert("<p>This <span>is </span>fine.</p>", doc.body().html())
 
         println("Pass156")
@@ -2704,7 +2704,7 @@ public class ElementTest {
     public func elementIndentAndSpaceTrims(): Unit {
         // 157
         var html: String = "<body><div> <p> One Two </p> <a>  Hello </a><p>\nSome text \n</p>\n </div>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         @Assert("<div>\n" +
                 " <p>One Two</p><a> Hello </a>\n" +
                 " <p>Some text</p>\n" +
@@ -2717,7 +2717,7 @@ public class ElementTest {
     public func divAInlineable(): Unit {
         // 158
         var html: String = "<body><div> <a>Text</a>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         @Assert("<div><a>Text</a>\n</div>", doc.body().html())
 
         println("Pass158")
@@ -2728,10 +2728,10 @@ public class ElementTest {
         // 159
         // https://github.com/jhy/jsoup/issues/1852
         var html: String = "<bar><p/>\n</bar>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         @Assert("<bar>\n <p></p>\n</bar>", doc.body().html())
         html = "<foo>\n  <bar />\n</foo>"
-        doc = Soup4cj.parse(html)
+        doc = Html4cj.parse(html)
         @Assert("<foo>\n <bar />\n</foo>", doc.body().html())
 
         println("Pass159")
@@ -2741,7 +2741,7 @@ public class ElementTest {
     public func spanInBlockTrims(): Unit {
         // 160
         var html: String = "<p>Lorem ipsum</p>\n<span>Thanks</span>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         var outHtml: String = doc.body().html()
         @Assert("<p>Lorem ipsum</p><span>Thanks</span>", outHtml)
 
@@ -2752,7 +2752,7 @@ public class ElementTest {
     public func replaceWithSelf(): Unit {
         // 161
         // https://github.com/jhy/jsoup/issues/1843
-        var doc: Document = Soup4cj.parse("<p>One<p>Two")
+        var doc: Document = Html4cj.parse("<p>One<p>Two")
         var ps: Elements = doc.select("p")
         var first: Element = ps.first().getOrThrow()
         first.replaceWith(first)
@@ -2766,7 +2766,7 @@ public class ElementTest {
     public func select(): Unit {
         // 162
         var eval: Evaluator = QueryParser.parse("div")
-        var doc: Document = Soup4cj.parse(reference)
+        var doc: Document = Html4cj.parse(reference)
         var els: Elements = doc.select("div")
         var els2: Elements = doc.select(eval)
         @Assert(els, els2)
@@ -2777,7 +2777,7 @@ public class ElementTest {
     @TestCase
     public func insertChildrenValidation(): Unit {
         // 163
-        var doc: Document = Soup4cj.parse(reference)
+        var doc: Document = Html4cj.parse(reference)
         var div: Element = doc.expectFirst("div")
         var threw: Bool = false
         try {
@@ -2826,7 +2826,7 @@ public class ElementTest {
     @TestCase
     public func getElementsByAttributeStarting(): Unit {
         // 167
-        var doc: Document = Soup4cj.parse("<div data-one=1 data-two=2 id=1><p data-one=3 id=2>Text</div><div>")
+        var doc: Document = Html4cj.parse("<div data-one=1 data-two=2 id=1><p data-one=3 id=2>Text</div><div>")
         var els: Elements = doc.getElementsByAttributeStarting(" data- ")
         @Assert(2, els.size)
         @Assert("1", els[0].id())
@@ -2839,7 +2839,7 @@ public class ElementTest {
     @TestCase
     public func getElementsByAttributeValueNot(): Unit {
         // 168
-        var doc: Document = Soup4cj.parse("<div data-one=1 data-two=2 id=1><p data-one=3 id=2>Text</div><div id=3>")
+        var doc: Document = Html4cj.parse("<div data-one=1 data-two=2 id=1><p data-one=3 id=2>Text</div><div id=3>")
         var els: Elements = doc.body().getElementsByAttributeValueNot("data-one", "1")
 
         // the body, p, and last div
@@ -2854,7 +2854,7 @@ public class ElementTest {
     @TestCase
     public func getElementsByAttributeValueStarting(): Unit {
         // 169
-        var doc: Document = Soup4cj.parse("<a href=one1></a><a href=one2></a><a href=else</a>")
+        var doc: Document = Html4cj.parse("<a href=one1></a><a href=one2></a><a href=else</a>")
         var els: Elements = doc.getElementsByAttributeValueStarting("href", "one")
         @Assert(2, els.size)
         @Assert("one1", els[0].attr("href"))
@@ -2866,7 +2866,7 @@ public class ElementTest {
     @TestCase
     public func getElementsByAttributeValueEnding(): Unit {
         // 170
-        var doc: Document = Soup4cj.parse("<a href=1one></a><a href=2one></a><a href=else</a>")
+        var doc: Document = Html4cj.parse("<a href=1one></a><a href=2one></a><a href=else</a>")
         var els: Elements = doc.getElementsByAttributeValueEnding("href", "one")
         @Assert(2, els.size)
         @Assert("1one", els[0].attr("href"))
@@ -2878,7 +2878,7 @@ public class ElementTest {
     @TestCase
     public func getElementsByAttributeValueContaining(): Unit {
         // 171
-        var doc: Document = Soup4cj.parse("<a href=1one></a><a href=2one></a><a href=else</a>")
+        var doc: Document = Html4cj.parse("<a href=1one></a><a href=2one></a><a href=else</a>")
         var els: Elements = doc.getElementsByAttributeValueContaining("href", "on")
         @Assert(2, els.size)
         @Assert("1one", els[0].attr("href"))
@@ -2890,7 +2890,7 @@ public class ElementTest {
     @TestCase
     public func getElementsByAttributeValueMatchingPattern(): Unit {
         // 172
-        var doc: Document = Soup4cj.parse("<a href=1one></a><a href=2one></a><a href=else</a>")
+        var doc: Document = Html4cj.parse("<a href=1one></a><a href=2one></a><a href=else</a>")
         var els: Elements = doc.getElementsByAttributeValueMatching("href", Regex("^\\d\\w+"))
         @Assert(2, els.size)
         @Assert("1one", els[0].attr("href"))
@@ -2902,7 +2902,7 @@ public class ElementTest {
     @TestCase
     public func getElementsByAttributeValueMatching(): Unit {
         // 173
-        var doc: Document = Soup4cj.parse("<a href=1one></a><a href=2one></a><a href=else</a>")
+        var doc: Document = Html4cj.parse("<a href=1one></a><a href=2one></a><a href=else</a>")
         var els: Elements = doc.getElementsByAttributeValueMatching("href", "^\\d\\w+")
         @Assert(2, els.size)
         @Assert("1one", els[0].attr("href"))
@@ -2914,7 +2914,7 @@ public class ElementTest {
     @TestCase
     public func getElementsByAttributeValueMatchingValidation(): Unit {
         // 174
-        var doc: Document = Soup4cj.parse(reference)
+        var doc: Document = Html4cj.parse(reference)
         var threw: Bool = false
         try {
             doc.getElementsByAttributeValueMatching("key", "")
@@ -2930,7 +2930,7 @@ public class ElementTest {
     @TestCase
     public func getElementsByIndexEquals(): Unit {
         // 175
-        var doc: Document = Soup4cj.parse("<a href=1one></a><a href=2one></a><a href=else</a>")
+        var doc: Document = Html4cj.parse("<a href=1one></a><a href=2one></a><a href=else</a>")
         var els: Elements = doc.body().getElementsByIndexEquals(1)
         @Assert(2, els.size)
         @Assert("body", els[0].normalName())
@@ -2942,7 +2942,7 @@ public class ElementTest {
     @TestCase
     public func getElementsContainingText(): Unit {
         // 176
-        var doc: Document = Soup4cj.parse("<div id=1>One</div><div>Two</div>")
+        var doc: Document = Html4cj.parse("<div id=1>One</div><div>Two</div>")
         var els: Elements = doc.body().getElementsContainingText("one")
         @Assert(2, els.size)
         @Assert("body", els[0].normalName())
@@ -2954,7 +2954,7 @@ public class ElementTest {
     @TestCase
     public func getElementsContainingOwnText(): Unit {
         // 177
-        var doc: Document = Soup4cj.parse("<div id=1>One</div><div>Two</div>")
+        var doc: Document = Html4cj.parse("<div id=1>One</div><div>Two</div>")
         var els: Elements = doc.body().getElementsContainingOwnText("one")
         @Assert(1, els.size)
         @Assert("1", els[0].id())
@@ -2965,7 +2965,7 @@ public class ElementTest {
     @TestCase
     public func getElementsMatchingTextValidation(): Unit {
         // 178
-        var doc: Document = Soup4cj.parse(reference)
+        var doc: Document = Html4cj.parse(reference)
         var threw: Bool = false
         try {
             doc.getElementsMatchingText("")
@@ -2981,7 +2981,7 @@ public class ElementTest {
     @TestCase
     public func getElementsMatchingText(): Unit {
         // 179
-        var doc: Document = Soup4cj.parse("<div id=1>One</div><div>Two</div>")
+        var doc: Document = Html4cj.parse("<div id=1>One</div><div>Two</div>")
         var els: Elements = doc.body().getElementsMatchingText("O\\w+")
         @Assert(2, els.size)
         @Assert("body", els[0].normalName())
@@ -2993,7 +2993,7 @@ public class ElementTest {
     @TestCase
     public func getElementsMatchingOwnText(): Unit {
         // 180
-        var doc: Document = Soup4cj.parse("<div id=1>One</div><div>Two</div>")
+        var doc: Document = Html4cj.parse("<div id=1>One</div><div>Two</div>")
         var els: Elements = doc.body().getElementsMatchingOwnText("O\\w+")
         @Assert(1, els.size)
         @Assert("1", els[0].id())
@@ -3004,7 +3004,7 @@ public class ElementTest {
     @TestCase
     public func getElementsMatchingOwnTextValidation(): Unit {
         // 181
-        var doc: Document = Soup4cj.parse(reference)
+        var doc: Document = Html4cj.parse(reference)
         var threw: Bool = false
         try {
             doc.getElementsMatchingOwnText("")
@@ -3020,7 +3020,7 @@ public class ElementTest {
     @TestCase
     public func hasText(): Unit {
         // 182
-        var doc: Document = Soup4cj.parse(
+        var doc: Document = Html4cj.parse(
             "<div id=1><p><i>One</i></p></div><div id=2>Two</div><div id=3><script>data</script> </div>")
         @Assert(doc.getElementById("1").getOrThrow().hasText(), true)
         @Assert(doc.getElementById("2").getOrThrow().hasText(), true)
@@ -3036,7 +3036,7 @@ public class ElementTest {
         var cdata: CDataNode = CDataNode("Some CData")
         el.appendChild(cdata)
         @Assert("Some CData", el.data())
-        var parse: Document = Soup4cj.parse("One <![CDATA[Hello]]>")
+        var parse: Document = Html4cj.parse("One <![CDATA[Hello]]>")
         @Assert("Hello", parse.data())
 
         println("Pass183")
@@ -3046,7 +3046,7 @@ public class ElementTest {
     public func outerHtmlAppendable(): Unit {
         // 184
         // tests not string builder flow
-        var doc: Document = Soup4cj.parse("<div>One</div>")
+        var doc: Document = Html4cj.parse("<div>One</div>")
         var builder: StringBuilder = StringBuilder()
         doc.body().outerHtml(builder)
         @Assert("<body>\n <div>\n  One\n </div>\n</body>", builder.toString())

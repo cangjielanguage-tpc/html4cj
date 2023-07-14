@@ -1,7 +1,7 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
 //dependence:../util_test/createsourcedata.cj
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -36,7 +36,7 @@ public class SelectorTest {
         @Assert(strRes, "")
 
         var html_1 = "<form> text:<input type=\"text\"> <textarea id=\"area\" cols=\"30\" rows=\"10\"></textarea> <form action=\"\" method=\"get\"> button:<input type=\"button\" value=\"val_button\"> </form> </form>"
-        var doc: Document = Soup4cj.parse(html_1)
+        var doc: Document = Html4cj.parse(html_1)
         var els_1: Elements = doc.select("form")
         var ele_Res: ArrayList<FormElement> = els_1.forms()
         let ele_1 = ele_Res[0].elements()[0]  
@@ -59,7 +59,7 @@ public class SelectorTest {
         strRes = eles.toString()
         @Assert(sourceDataIns.parseString(ele_1.toString(),false),"<span id=\"hello\" class=\"html\"></span>") 
 
-        var doc: Document = Soup4cj.parse(formHtml_1)
+        var doc: Document = Html4cj.parse(formHtml_1)
         var els_1: Elements = doc.select("form") 
         var ele_Res: ArrayList<FormElement> = els_1.forms()
         var formElement:FormElement = ele_Res[0]   
@@ -71,14 +71,14 @@ public class SelectorTest {
 
     @TestCase
     func testSelector_selectByQueryAndElement_03(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr)
+        var doc: Document = Html4cj.parse(htmlStr)
         var eles:Elements = Selector.select("div#type",doc) // root:Document
         strRes = eles.toString()
         @Assert(sourceDataIns.parseString(strRes,false),"<div id=\"type\"><span>1</span></div>") 
         strRes = eles.last().getOrThrow().toString()
         @Assert(sourceDataIns.parseString(strRes,false),"<div id=\"type\"><span>1</span></div>") 
 
-        doc = Soup4cj.parse(htmlStr2)
+        doc = Html4cj.parse(htmlStr2)
         eles = Selector.select("div#pseudo p:lt(2)",doc)
         @Assert(eles.size,2) 
         strRes = eles.toString()
@@ -112,7 +112,7 @@ public class SelectorTest {
 
     @TestCase
     func testSelector_selectByQueryAndElement_04(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr2)
+        var doc: Document = Html4cj.parse(htmlStr2)
         var eles:Elements = Selector.select("div#type:has(span) em:eq(2)",doc) 
         @Assert(eles.size,1) 
         strRes = eles.toString()
@@ -125,7 +125,7 @@ public class SelectorTest {
 
     @TestCase
     func testSelector_selectByQueryAndElement_05(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr2)
+        var doc: Document = Html4cj.parse(htmlStr2)
         var eles:Elements = Selector.select("div#type:not(li) em:eq(2)",doc) 
         @Assert(eles.size,1) 
         strRes = eles.toString()
@@ -141,7 +141,7 @@ public class SelectorTest {
 
     @TestCase
     func testSelector_selectByQueryAndElement_06(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr2)
+        var doc: Document = Html4cj.parse(htmlStr2)
         var eles:Elements = Selector.select("div#type:contains(2) em:eq(2)",doc) 
         @Assert(eles.size,1) 
         strRes = eles.toString()
@@ -160,7 +160,7 @@ public class SelectorTest {
 
     @TestCase
     func testSelector_selectByQueryAndElement_07(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr2)
+        var doc: Document = Html4cj.parse(htmlStr2)
         var eles:Elements = Selector.select("div#type:containsOwn(2) em:eq(2)",doc) 
         @Assert(eles.size,0) 
         strRes = eles.toString()
@@ -179,7 +179,7 @@ public class SelectorTest {
 
     @TestCase
     func testSelector_selectByQueryAndElement_08(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr2)
+        var doc: Document = Html4cj.parse(htmlStr2)
         var eles:Elements = Selector.select("div#type:containsData(2) em:eq(2)",doc) 
         @Assert(eles.size,0) 
         strRes = eles.toString()
@@ -198,7 +198,7 @@ public class SelectorTest {
 
     @TestCase
     func testSelector_selectByQueryAndElement_09(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr2)
+        var doc: Document = Html4cj.parse(htmlStr2)
         var eles:Elements = Selector.select("div#type:containsWholeText(2) em:eq(2)",doc) 
         @Assert(eles.size,1) 
         strRes = eles.toString()
@@ -217,7 +217,7 @@ public class SelectorTest {
 
     @TestCase
     func testSelector_selectByQueryAndElement_10(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr2)
+        var doc: Document = Html4cj.parse(htmlStr2)
         var eles:Elements = Selector.select("div#type:containsWholeOwnText(2) em:eq(2)",doc) 
         @Assert(eles.size,0) 
         strRes = eles.toString()
@@ -236,7 +236,7 @@ public class SelectorTest {
 
     @TestCase
     func testSelector_selectByQueryAndElement_11(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr2)
+        var doc: Document = Html4cj.parse(htmlStr2)
         var eles:Elements = Selector.select("div#type:matches(2) em:eq(2)",doc) 
         @Assert(eles.size,1) 
         strRes = eles.toString()
@@ -255,7 +255,7 @@ public class SelectorTest {
 
     @TestCase
     func testSelector_selectByQueryAndElement_12(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr2)
+        var doc: Document = Html4cj.parse(htmlStr2)
         var eles:Elements = Selector.select("div#type:matchesWholeText(2) em:eq(2)",doc) 
         @Assert(eles.size,1) 
         strRes = eles.toString()
@@ -278,7 +278,7 @@ public class SelectorTest {
     
     @TestCase
     func testSelector_selectByQueryAndElement_13(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr2)
+        var doc: Document = Html4cj.parse(htmlStr2)
         try {
             var eles:Elements = Selector.select(" ",doc) 
             @Assert(eles.elementArr.size,0)

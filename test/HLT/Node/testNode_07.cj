@@ -1,6 +1,6 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
-from soup4cj import soup4cj.*
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -9,7 +9,7 @@ public class NodeTest {
     @TestCase
     func testNode_07_01(): Unit {
         var returntag = -1
-        var doc = Soup4cj.parse("<a id=1 href='/foo'>One</a> <a id=2 href='https://jsoup.org/'>Two</a>")
+        var doc = Html4cj.parse("<a id=1 href='/foo'>One</a> <a id=2 href='https://jsoup.org/'>Two</a>")
         var str = doc.select("#2").first().getOrThrow()
         let sc = str.childNodes()
         @Assert(1,sc.size)
@@ -81,7 +81,7 @@ public class NodeTest {
 
     @TestCase
     func testNode_07_04(): Unit {
-        var doc = Soup4cj.parse("<a id=1 href='/foo'>One</a> <a id=2 href='https://jsoup.org/'>Two</a>")
+        var doc = Html4cj.parse("<a id=1 href='/foo'>One</a> <a id=2 href='https://jsoup.org/'>Two</a>")
         var str = doc.select("#2").first().getOrThrow()
         let str2 = str.parent().getOrThrow()
         @Assert(3,str2.childNodeSize())
@@ -92,7 +92,7 @@ public class NodeTest {
 
     @TestCase
     func testNode_07_05(): Unit {
-        var doc = Soup4cj.parse("<a id=1 href='/foo'>One</a> <a id=2 href='https://jsoup.org/'>Two</a>")
+        var doc = Html4cj.parse("<a id=1 href='/foo'>One</a> <a id=2 href='https://jsoup.org/'>Two</a>")
         var str = doc.select("#2").first().getOrThrow()
         let str2 = str.root()
         @Assert(1,str2.childNodeSize())

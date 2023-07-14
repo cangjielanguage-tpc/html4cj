@@ -1,6 +1,6 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
-from soup4cj import soup4cj.*
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -8,7 +8,7 @@ from std import collection.*
 public class NodeTest {
     @TestCase
     func testNode_11_01(): Unit {
-        var doc = Soup4cj.parse("<p>One <em>four</em><b>two</b> three</p>")
+        var doc = Html4cj.parse("<p>One <em>four</em><b>two</b> three</p>")
         var str = doc.select("b").first().getOrThrow()
         var str1 = doc.select("em").first().getOrThrow()
         str.replaceWith(str1)
@@ -17,8 +17,8 @@ public class NodeTest {
 
     @TestCase
     func testNode_11_02(): Unit {
-        var doc = Soup4cj.parse("<p>One <em>four</em><b>two</b> three</p>")
-        var doc1 = Soup4cj.parse("<div><p>Hello</p></div><div>There Now<p>Another</p></div>")
+        var doc = Html4cj.parse("<p>One <em>four</em><b>two</b> three</p>")
+        var doc1 = Html4cj.parse("<div><p>Hello</p></div><div>There Now<p>Another</p></div>")
         var str = doc.select("b").first().getOrThrow()
         var str1 = doc1.select("p").first().getOrThrow()
         str.replaceWith(str1)
@@ -27,7 +27,7 @@ public class NodeTest {
 
     @TestCase
     func testNode_11_03(): Unit {
-        var doc = Soup4cj.parse("<div><p>Hello</p></div><div>There Now<p>Another</p></div>")
+        var doc = Html4cj.parse("<div><p>Hello</p></div><div>There Now<p>Another</p></div>")
         var str = doc.select("p").first().getOrThrow()
         let sc = str.siblingNodes()
         @Assert(0,sc.size)
@@ -35,7 +35,7 @@ public class NodeTest {
 
     @TestCase
     func testNode_11_04(): Unit {
-        var doc = Soup4cj.parse("<div><p>Hello</p></div><div>There Now<p>Another</p></div>")
+        var doc = Html4cj.parse("<div><p>Hello</p></div><div>There Now<p>Another</p></div>")
         var str = doc.select("div").first().getOrThrow()
         let sc = str.siblingNodes()
         @Assert(1,sc.size)
@@ -43,7 +43,7 @@ public class NodeTest {
 
     @TestCase
     func testNode_11_05(): Unit {
-        var doc = Soup4cj.parse("<div><p>Hello</p></div><div>There Now<p>Another</p></div>")
+        var doc = Html4cj.parse("<div><p>Hello</p></div><div>There Now<p>Another</p></div>")
         var str = doc.select("div").first().getOrThrow()
         let sc = str.nextSibling().getOrThrow()
         @Assert("<div>\n There Now\n <p>Another</p>\n</div>",sc.toString())
@@ -51,7 +51,7 @@ public class NodeTest {
 
     @TestCase
     func testNode_11_06(): Unit {
-        var doc = Soup4cj.parse("<div><p>Hello</p></div><div>There Now<p>Another</p></div>")
+        var doc = Html4cj.parse("<div><p>Hello</p></div><div>There Now<p>Another</p></div>")
         var str = doc.select("p").first().getOrThrow()
         var returntag = -1
         try {

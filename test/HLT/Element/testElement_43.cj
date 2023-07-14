@@ -1,6 +1,6 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
-from soup4cj import soup4cj.*
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -9,7 +9,7 @@ public class NodeTest {
     @TestCase
     func testElement_43_01(): Unit {
         let cou = "<html><span><body><div><!-- a simple comment --></div><b>two</b></body></span></html>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.getElementsByIndexEquals(-6)
         @Assert(0,sc.toString().size)
@@ -18,7 +18,7 @@ public class NodeTest {
     @TestCase
     func testElement_43_02(): Unit {
         let cou = "<html><span><body><div><!-- a simple comment --></div><b>two</b></body></span></html>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.getElementsByIndexEquals(-1)
         @Assert(0,sc.toString().size)
@@ -27,7 +27,7 @@ public class NodeTest {
     @TestCase
     func testElement_43_03(): Unit {
         let cou = "<html><span><body><div><!-- a simple comment --></div><b>two</b></body></span></html>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.getElementsByIndexEquals(0)
         @Assert(242,sc.toString().size)
@@ -37,7 +37,7 @@ public class NodeTest {
     @TestCase
     func testElement_43_04(): Unit {
         let cou = "<html><span><body><div><!-- a simple comment --></div><b>two</b></body></span></html>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.getElementsByIndexEquals(1)
         @Assert(96,sc.toString().size)
@@ -47,7 +47,7 @@ public class NodeTest {
     @TestCase
     func testElement_43_05(): Unit {
         let cou = "<html><span><body><div><!-- a simple comment --></div><b>two</b></body></span></html>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.getElementsByIndexEquals(1000)
         @Assert(0,sc.toString().size)

@@ -1,4 +1,4 @@
-package soup4cj
+package html4cj
 
 /*
  * Tests for the Selector Query Parser.
@@ -7,7 +7,7 @@ package soup4cj
 public class QueryParserTest {
     @TestCase
     public func testConsumeSubQuery(): Unit {
-        let doc: Document = Soup4cj.parse(
+        let doc: Document = Html4cj.parse(
             "<html><head>h</head><body>" + "<li><strong>l1</strong></li>" + "<a><li><strong>l2</strong></li></a>" +
                 "<p><strong>yes</strong></p>" + "</body></html>"
         )

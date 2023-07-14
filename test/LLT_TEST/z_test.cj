@@ -1,4 +1,4 @@
-package soup4cj
+package html4cj
 
 // from std import regex.*
 from std import io.ByteArrayStream
@@ -37,8 +37,8 @@ public class TextUtil {
 class Test1 {
     @TestCase
     func case1(): Unit {
-        let doc: Document = Soup4cj.parseBodyFragment("<head><script>aaaa</script></head><tag2/>")
-        let doc1: Document = Soup4cj.parse("<script>aaaa</script><tag1/><body><tag2/></body>")
+        let doc: Document = Html4cj.parseBodyFragment("<head><script>aaaa</script></head><tag2/>")
+        let doc1: Document = Html4cj.parse("<script>aaaa</script><tag1/><body><tag2/></body>")
 
         println(doc)
         println(doc1)

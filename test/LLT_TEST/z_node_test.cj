@@ -1,4 +1,4 @@
-package soup4cj
+package html4cj
 
 @Test
 public class NodeTest {
@@ -37,7 +37,7 @@ public class NodeTest {
     @TestCase
     public func setBaseUriIsRecursive(): Unit {
         // 2 
-        var doc: Document = Soup4cj.parse("<div><p></p></div>")
+        var doc: Document = Html4cj.parse("<div><p></p></div>")
         var baseUri: String = "https://jsoup.org"
         doc.setBaseUri(baseUri)
         @Assert(baseUri, doc.baseUri())
@@ -50,7 +50,7 @@ public class NodeTest {
     @TestCase
     public func handlesAbsPrefix(): Unit {
         // 3 
-        var doc: Document = Soup4cj.parse("<a href=/foo>Hello</a>", "https://jsoup.org/")
+        var doc: Document = Html4cj.parse("<a href=/foo>Hello</a>", "https://jsoup.org/")
         var a: Element = doc.select("a").first().getOrThrow()
         @Assert("/foo", a.attr("href"))
         @Assert("https://jsoup.org/foo", a.attr("abs:href"))
@@ -62,7 +62,7 @@ public class NodeTest {
     @TestCase
     public func handlesAbsOnImage(): Unit {
         // 4 
-        var doc: Document = Soup4cj.parse("<p><img src=\"/rez/osi_logo.png\" /></p>", "https://jsoup.org/")
+        var doc: Document = Html4cj.parse("<p><img src=\"/rez/osi_logo.png\" /></p>", "https://jsoup.org/")
         var img: Element = doc.select("img").first().getOrThrow()
         @Assert("https://jsoup.org/rez/osi_logo.png", img.attr("abs:src"))
         @Assert(img.absUrl("src"), img.attr("abs:src"))
@@ -74,7 +74,7 @@ public class NodeTest {
     public func handlesAbsPrefixOnHasAttr(): Unit {
         // 5 
         // 1: no abs url; 2: has abs url
-        var doc: Document = Soup4cj.parse("<a id=1 href='/foo'>One</a> <a id=2 href='https://jsoup.org/'>Two</a>")
+        var doc: Document = Html4cj.parse("<a id=1 href='/foo'>One</a> <a id=2 href='https://jsoup.org/'>Two</a>")
         var one: Element = doc.select("#1").first().getOrThrow()
         var two: Element = doc.select("#2").first().getOrThrow()
 
@@ -93,7 +93,7 @@ public class NodeTest {
     public func literalAbsPrefix(): Unit {
         // 6 
         // if there is a literal attribute "abs:xxx", don't try and make absolute.
-        var doc: Document = Soup4cj.parse("<a abs:href='odd'>One</a>")
+        var doc: Document = Html4cj.parse("<a abs:href='odd'>One</a>")
         var el: Element = doc.select("a").first().getOrThrow()
         @Assert(el.hasAttr("abs:href"),true)
         @Assert("odd", el.attr("abs:href"))
@@ -104,7 +104,7 @@ public class NodeTest {
     @TestCase
     public func handleAbsOnFileUris(): Unit {
         // 7
-        var doc: Document = Soup4cj.parse("<a href='password'>One/a><a href='/var/log/messages'>Two</a>", "file:/etc/")
+        var doc: Document = Html4cj.parse("<a href='password'>One/a><a href='/var/log/messages'>Two</a>", "file:/etc/")
         doc.select("a").first().getOrThrow()
 
         // @Assert("file:/etc/password", one.absUrl("href"))
@@ -117,7 +117,7 @@ public class NodeTest {
     @TestCase
     public func handleAbsOnLocalhostFileUris(): Unit {
         // 8
-        var doc: Document = Soup4cj.parse(
+        var doc: Document = Html4cj.parse(
             "<a href='password'>One/a><a href='/var/log/messages'>Two</a>",
             "file://localhost/etc/"
         )
@@ -130,13 +130,13 @@ public class NodeTest {
     @TestCase
     public func handlesAbsOnProtocolessAbsoluteUris(): Unit {
         // 9 
-        var doc1: Document = Soup4cj.parse("<a href='//example.net/foo'>One</a>", "http://example.com/")
-        var doc2: Document = Soup4cj.parse("<a href='//example.net/foo'>One</a>", "https://example.com/")
+        var doc1: Document = Html4cj.parse("<a href='//example.net/foo'>One</a>", "http://example.com/")
+        var doc2: Document = Html4cj.parse("<a href='//example.net/foo'>One</a>", "https://example.com/")
         var one: Element = doc1.select("a").first().getOrThrow()
         var two: Element = doc2.select("a").first().getOrThrow()
         @Assert("http://example.net/foo", one.absUrl("href"))
         @Assert("https://example.net/foo", two.absUrl("href"))
-        var doc3: Document = Soup4cj.parse(
+        var doc3: Document = Html4cj.parse(
             "<img src=//www.google.com/images/errors/logo_sm.gif alt=Google>",
             "https://google.com"
         )
@@ -148,7 +148,7 @@ public class NodeTest {
     @TestCase
     public func absHandlesRelativeQuery(): Unit {
         // 10 
-        var doc: Document = Soup4cj.parse(
+        var doc: Document = Html4cj.parse(
             "<a href='?foo'>One</a> <a href='bar.html?foo'>Two</a>",
             "https://jsoup.org/path/file?bar"
         )
@@ -163,7 +163,7 @@ public class NodeTest {
     @TestCase
     public func absHandlesDotFromIndex(): Unit {
         // 11
-        var doc: Document = Soup4cj.parse("<a href='./one/two.html'>One</a>", "http://example.com")
+        var doc: Document = Html4cj.parse("<a href='./one/two.html'>One</a>", "http://example.com")
         var a1: Element = doc.select("a").first().getOrThrow()
         @Assert("http://example.com/one/two.html", a1.absUrl("href"))
 
@@ -191,7 +191,7 @@ public class NodeTest {
     @TestCase
     public func testRemove(): Unit {
         // 13
-        var doc: Document = Soup4cj.parse("<p>One <span>two</span> three</p>")
+        var doc: Document = Html4cj.parse("<p>One <span>two</span> three</p>")
         var p: Element = doc.select("p").first().getOrThrow()
         p.childNode(0).remove()
         @Assert("two three", p.text())
@@ -203,7 +203,7 @@ public class NodeTest {
     @TestCase
     public func testReplace(): Unit {
         // 14 
-        var doc: Document = Soup4cj.parse("<p>One <span>two</span> three</p>")
+        var doc: Document = Html4cj.parse("<p>One <span>two</span> three</p>")
         var p: Element = doc.select("p").first().getOrThrow()
         var insert: Element = doc.createElement("em").text("foo")
         p.childNode(1).replaceWith(insert)
@@ -215,7 +215,7 @@ public class NodeTest {
     @TestCase
     public func ownerDocument(): Unit {
         // 15 
-        var doc: Document = Soup4cj.parse("<p>Hello")
+        var doc: Document = Html4cj.parse("<p>Hello")
         var p: Element = doc.select("p").first().getOrThrow()
         @Assert(refEq(p.ownerDocument().getOrThrow(), doc), true)
         @Assert(refEq(doc.ownerDocument().getOrThrow(), doc), true)
@@ -227,7 +227,7 @@ public class NodeTest {
     @TestCase
     public func rootTest(): Unit {
         // 16 
-        var doc: Document = Soup4cj.parse("<div><p>Hello")
+        var doc: Document = Html4cj.parse("<div><p>Hello")
         var p: Element = doc.select("p").first().getOrThrow()
         var root: Node = p.root()
         @Assert(refEq(doc, root), true)
@@ -245,7 +245,7 @@ public class NodeTest {
     @TestCase
     public func beforeTest(): Unit {
         // 17 
-        var doc: Document = Soup4cj.parse("<p>One <b>two</b> three</p>")
+        var doc: Document = Html4cj.parse("<p>One <b>two</b> three</p>")
         var newNode: Element = Element(Tag.valueOf("em"), "")
         newNode.appendText("four")
         doc.select("b").first().getOrThrow().before(newNode)
@@ -259,7 +259,7 @@ public class NodeTest {
     @TestCase
     public func afterTest(): Unit {
         // 18 
-        var doc: Document = Soup4cj.parse("<p>One <b>two</b> three</p>")
+        var doc: Document = Html4cj.parse("<p>One <b>two</b> three</p>")
         var newNode: Element = Element(Tag.valueOf("em"), "")
         newNode.appendText("four")
         doc.select("b").first().getOrThrow().after(newNode)
@@ -273,7 +273,7 @@ public class NodeTest {
     @TestCase
     public func unwrap(): Unit {
         // 19 
-        var doc: Document = Soup4cj.parse("<div>One <span>Two <b>Three</b></span> Four</div>")
+        var doc: Document = Html4cj.parse("<div>One <span>Two <b>Three</b></span> Four</div>")
         var span: Element = doc.select("span").first().getOrThrow()
         var twoText: Node = span.childNode(0)
         var node: Node = span.unwrap().getOrThrow()
@@ -289,7 +289,7 @@ public class NodeTest {
     @TestCase
     public func unwrapNoChildren(): Unit {
         // 20 
-        var doc: Document = Soup4cj.parse("<div>One <span></span> Two</div>")
+        var doc: Document = Html4cj.parse("<div>One <span></span> Two</div>")
         var span: Element = doc.select("span").first().getOrThrow()
         var node: ?Node = span.unwrap()
         @Assert("<div>One  Two</div>", TextUtil.stripNewlines(doc.body().html()))
@@ -301,7 +301,7 @@ public class NodeTest {
     @TestCase
     public func traverse(): Unit {
         // 21 
-        var doc: Document = Soup4cj.parse("<div><p>Hello</p></div><div>There</div>")
+        var doc: Document = Html4cj.parse("<div><p>Hello</p></div><div>There</div>")
         var accum: StringBuilder = StringBuilder()
         doc.select("div").first().getOrThrow().traverse(TrestNodeVisitor(accum))
         @Assert("<div><p><#text></#text></p></div>", accum.toString())
@@ -335,7 +335,7 @@ public class NodeTest {
     @TestCase
     public func nodeIsNotASiblingOfItself(): Unit {
         // 24        
-        var doc: Document = Soup4cj.parse("<div><p>One<p>Two<p>Three</div>")
+        var doc: Document = Html4cj.parse("<div><p>One<p>Two<p>Three</div>")
         var p2: Element = doc.select("p").elementArr[1]
         @Assert("Two", p2.text())
         var nodes: ArrayList<Node> = p2.siblingNodes()
@@ -349,7 +349,7 @@ public class NodeTest {
     @TestCase
     public func childNodesCopy(): Unit {
         // 25 
-        var doc: Document = Soup4cj.parse("<div id=1>Text 1 <p>One</p> Text 2 <p>Two<p>Three</div><div id=2>")
+        var doc: Document = Html4cj.parse("<div id=1>Text 1 <p>One</p> Text 2 <p>Two<p>Three</div><div id=2>")
         var div1: Element = doc.select("#1").first().getOrThrow()
         var div2: Element = doc.select("#2").first().getOrThrow()
         var divChildren: ArrayList<Node> = div1.childNodesCopy()
@@ -369,7 +369,7 @@ public class NodeTest {
     @TestCase
     public func supportsClone(): Unit {
         // 26
-        var doc: Document = Soup4cj.parse("<div class=foo>Text</div>")
+        var doc: Document = Html4cj.parse("<div class=foo>Text</div>")
         var elements: Elements = doc.select("div")
         var el: Element = elements.first().getOrThrow()
         @Assert(el.hasClass("foo"), true)
@@ -391,7 +391,7 @@ public class NodeTest {
     @TestCase
     public func changingAttributeValueShouldReplaceExistingAttributeCaseInsensitive(): Unit {
         // 27 
-        var document: Document = Soup4cj.parse("<INPUT id=\"foo\" NAME=\"foo\" VALUE=\"\">")
+        var document: Document = Html4cj.parse("<INPUT id=\"foo\" NAME=\"foo\" VALUE=\"\">")
         var inputElement: Element = document.select("#foo").first().getOrThrow()
         inputElement.attr("value", "bar")
         @Assert(singletonAttributes(), getAttributesCaseInsensitive(inputElement))
@@ -419,7 +419,7 @@ public class NodeTest {
     public func clonedNodesHaveOwnerDocsAndIndependentSettings(): Unit {
         // 28 
         // https://github.com/jhy/jsoup/issues/763
-        var doc: Document = Soup4cj.parse("<div>Text</div><div>Two</div>")
+        var doc: Document = Html4cj.parse("<div>Text</div><div>Two</div>")
         doc.outputSettings().prettyPrint(false)
         var div: ?Element = doc.selectFirst("div")
         @Assert(div != None, true)
@@ -450,7 +450,7 @@ public class NodeTest {
     public func firstAndLastChild(): Unit {
         // 29
         var html: String = "<div>One <span>Two</span> <a href></a> Three</div>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         var div: ?Element = doc.selectFirst("div")
         var a: ?Element = doc.selectFirst("a")
         @Assert(div != None, true)

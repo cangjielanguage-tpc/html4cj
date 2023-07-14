@@ -1,4 +1,4 @@
-package soup4cj
+package html4cj
 
 @Test
 public class TokeniserStateTest {
@@ -19,7 +19,7 @@ public class TokeniserStateTest {
     @TestCase
     public func testCharacterReferenceInRcdata(): Unit {
         let body: String = "<textarea>You&I</textarea>"
-        let doc: Document = Soup4cj.parse(body)
+        let doc: Document = Html4cj.parse(body)
 
         // println(doc.html())
         println("---")
@@ -36,7 +36,7 @@ public class TokeniserStateTest {
     public func testBeforeTagName(): Unit {
         for (c in whiteSpace) {
             let body: String = "<div${c}>test</div>"
-            let doc: Document = Soup4cj.parse(body)
+            let doc: Document = Html4cj.parse(body)
             let els: Elements = doc.select("div")
             @Assert("test", els.text())
         }
@@ -49,22 +49,22 @@ public class TokeniserStateTest {
         var els: Elements
 
         body = "<div>hello world</"
-        doc = Soup4cj.parse(body)
+        doc = Html4cj.parse(body)
 
         els = doc.select("div")
         @Assert("hello world</", els.text())
         body = "<div>hello world</div>"
-        doc = Soup4cj.parse(body)
+        doc = Html4cj.parse(body)
 
         els = doc.select("div")
         @Assert("hello world", els.text())
         body = "<div>fake</></div>"
-        doc = Soup4cj.parse(body)
+        doc = Html4cj.parse(body)
 
         els = doc.select("div")
         @Assert("fake", els.text())
         body = "<div>fake</?</div>"
-        doc = Soup4cj.parse(body)
+        doc = Html4cj.parse(body)
         els = doc.select("div")
         @Assert("fake", els.text())
     }
@@ -76,17 +76,17 @@ public class TokeniserStateTest {
         var els: Elements
 
         body = "<textarea><fake></textarea>"
-        doc = Soup4cj.parse(body)
+        doc = Html4cj.parse(body)
 
         els = doc.select("textarea")
         @Assert("<fake>", els.text())
         body = "<textarea><open"
-        doc = Soup4cj.parse(body)
+        doc = Html4cj.parse(body)
 
         els = doc.select("textarea")
         @Assert("", els.text())
         body = "<textarea>hello world</?fake</textarea>"
-        doc = Soup4cj.parse(body)
+        doc = Html4cj.parse(body)
         els = doc.select("textarea")
         @Assert("hello world</?fake", els.text())
     }
@@ -95,7 +95,7 @@ public class TokeniserStateTest {
     public func testRCDATAEndTagName(): Unit {
         for (c in whiteSpace) {
             let body: String = "<textarea>data</textarea${c}>"
-            let doc: Document = Soup4cj.parse(body)
+            let doc: Document = Html4cj.parse(body)
             let els: Elements = doc.select("textarea")
             @Assert("data", els.text())
         }
@@ -105,7 +105,7 @@ public class TokeniserStateTest {
     public func testCommentEndCoverage(): Unit {
         let html: String =
             "<html><head></head><body><img src=foo><!-- <table><tr><td></table> --! --- --><p>Hello</p></body></html>"
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
 
         let body: Element = doc.body()
         let comment: Comment = (body.childNode(1) as Comment).getOrThrow()
@@ -119,7 +119,7 @@ public class TokeniserStateTest {
     public func testCommentEndBangCoverage(): Unit {
         let html: String =
             "<html><head></head><body><img src=foo><!-- <table><tr><td></table> --!---!>--><p>Hello</p></body></html>"
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
 
         let body: Element = doc.body()
         let comment: Comment = (body.childNode(1) as Comment).getOrThrow()
@@ -143,7 +143,7 @@ public class TokeniserStateTest {
                     "<!DOCTYPE html PUBLIC${q}-//W3C//DTD HTML 4.0//EN${q}${ws}>"
                 ]
                 for (html in htmls) {
-                    let doc: Document = Soup4cj.parse(html)
+                    let doc: Document = Html4cj.parse(html)
                     @Assert(expectedOutput, doc.childNode(0).outerHtml())
                 }
             }
@@ -164,7 +164,7 @@ public class TokeniserStateTest {
                     "<!DOCTYPE html SYSTEM${q}http://www.w3.org/TR/REC-html40/strict.dtd${q}${ws}>"
                 ]
                 for (html in htmls) {
-                    let doc: Document = Soup4cj.parse(html)
+                    let doc: Document = Html4cj.parse(html)
                     @Assert(expectedOutput, doc.childNode(0).outerHtml())
                 }
             }
@@ -182,7 +182,7 @@ public class TokeniserStateTest {
                     "<!DOCTYPE html PUBLIC ${q}-//W3C//DTD HTML 4.0//EN${q}${q}http://www.w3.org/TR/REC-html40/strict.dtd${q}>"
                 ]
                 for (html in htmls) {
-                    let doc: Document = Soup4cj.parse(html)
+                    let doc: Document = Html4cj.parse(html)
                     @Assert(expectedOutput, doc.childNode(0).outerHtml())
                 }
             }
@@ -193,7 +193,7 @@ public class TokeniserStateTest {
     public func handlesLessInTagThanAsNewTag(): Unit {
         // out of spec, but clear author intent
         let html: String = "<p\n<p<div id=one <span>Two"
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
         let a = doc.body()
         let b = a.html()
         let c = TextUtil.stripNewlines(b)
@@ -261,14 +261,14 @@ public class TokeniserStateTest {
 
     @TestCase
     public func rcData(): Unit {
-        let doc: Document = Soup4cj.parse("<title>One \0Two</title>")
+        let doc: Document = Html4cj.parse("<title>One \0Two</title>")
         println(doc.title())
         @Assert("One ${'\u{FFFD}'}Two", doc.title())
     }
 
     @TestCase
     public func plaintext(): Unit {
-        let doc: Document = Soup4cj.parse("<div>One<plaintext><div>Two</plaintext>\0no < Return")
+        let doc: Document = Html4cj.parse("<div>One<plaintext><div>Two</plaintext>\0no < Return")
         println(TextUtil.stripNewlines(doc.html()))
         println(
             "<html><head></head><body><div>One<plaintext>&lt;div&gt;Two&lt;/plaintext&gt;${'\u{FFFD}'}no &lt; Return</plaintext></div></body></html>"
@@ -279,20 +279,20 @@ public class TokeniserStateTest {
 
     @TestCase
     public func nullInTag(): Unit {
-        let doc: Document = Soup4cj.parse("<di\0v>One</di\0v>Two")
+        let doc: Document = Html4cj.parse("<di\0v>One</di\0v>Two")
         println(doc.body().html())
         @Assert("<di${'\u{FFFD}'}v>\n One\n</di${'\u{FFFD}'}v>Two", doc.body().html())
     }
 
     @TestCase
     public func attributeValUnquoted(): Unit {
-        var doc: Document = Soup4cj.parse("<p name=foo&lt;bar>")
+        var doc: Document = Html4cj.parse("<p name=foo&lt;bar>")
 
         let p: Element = doc.selectFirst("p").getOrThrow()
         println(p.attr("name"))
         println(doc.body().html())
         @Assert("foo<bar", p.attr("name"))
-        doc = Soup4cj.parse("<p foo=")
+        doc = Html4cj.parse("<p foo=")
         @Assert("<p foo></p>", doc.body().html())
     }
 }

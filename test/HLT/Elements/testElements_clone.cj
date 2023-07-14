@@ -1,7 +1,7 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
 //dependence:../util_test/createsourcedata.cj
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -20,7 +20,7 @@ public class ElementsTest {
     
     @TestCase
     func testElements_clone_01(): Unit {
-        let doc: Document = Soup4cj.parse(htmlStr)
+        let doc: Document = Html4cj.parse(htmlStr)
         let els_1: Elements = doc.select("div#pseudo")
         var ele_Res: Elements = els_1.clone()
         @Assert(ele_Res == els_1,false) // false
@@ -31,7 +31,7 @@ public class ElementsTest {
         @Assert(sourceDataIns.parseString(strRes,false),"<p>test_1</p>") 
 
         htmlStr = "<div id='pseudo'> <p>test_1</p> </div> <div id='type'> <span>1</span> </div>"
-        let doc2: Document = Soup4cj.parse(htmlStr)
+        let doc2: Document = Html4cj.parse(htmlStr)
         let els_2: Elements = doc2.select("div#pseudo")
         var ele_Res2: Elements = els_2.clone()
         strRes = ele_Res2.toString()

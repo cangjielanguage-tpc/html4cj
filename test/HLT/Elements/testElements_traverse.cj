@@ -1,7 +1,7 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
 //dependence:../util_test/createsourcedata.cj
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -20,7 +20,7 @@ public class ElementsTest {
     func testElements_traverse_01(): Unit {
         var sb: StringBuilder = StringBuilder() 
         let ins_1:MyVisitor = (MyVisitor(sb,3))
-        var doc: Document = Soup4cj.parse(htmlStr)
+        var doc: Document = Html4cj.parse(htmlStr)
         var els_1: Elements = doc.select("form > input:first-child") 
         var els_Res_1: Elements = els_1.traverse(ins_1)
         strRes = els_Res_1.toString()

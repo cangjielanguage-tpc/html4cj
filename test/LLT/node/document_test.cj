@@ -1,7 +1,7 @@
 // DEPENDENCE: text_util_test.cj
 // EXEC: cjc %import-path %L %l %f text_util_test.cj -g
 // EXEC: ./main
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import collection.ArrayList
 from std import collection.StringBuilder
 from std import fs.File
@@ -80,7 +80,7 @@ public class DocumentTest {
     @TestCase
     public func setTextPreservesDocumentStructure(): Unit {
         // 1 
-        var doc: Document = Soup4cj.parse("<p>Hello</p>")
+        var doc: Document = Html4cj.parse("<p>Hello</p>")
         doc.text("Replaced")
         @Assert("Replaced", doc.text())
         @Assert("Replaced", doc.body().text())
@@ -92,8 +92,8 @@ public class DocumentTest {
     @TestCase
     public func testTitles(): Unit {
         // 2
-        var noTitle: Document = Soup4cj.parse("<p>Hello</p>")
-        var withTitle: Document = Soup4cj.parse("<title>First</title><title>Ignore</title><p>Hello</p>")
+        var noTitle: Document = Html4cj.parse("<p>Hello</p>")
+        var withTitle: Document = Html4cj.parse("<title>First</title><title>Ignore</title><p>Hello</p>")
         @Assert("", noTitle.title())
         noTitle.title("Hello")
         @Assert("Hello", noTitle.title())
@@ -102,7 +102,7 @@ public class DocumentTest {
         withTitle.title("Hello")
         @Assert("Hello", withTitle.title())
         @Assert("Hello", withTitle.select("title").first().getOrThrow().text())
-        var normaliseTitle: Document = Soup4cj.parse("<title>   Hello\nthere   \n   now   \n")
+        var normaliseTitle: Document = Html4cj.parse("<title>   Hello\nthere   \n   now   \n")
         @Assert("Hello there now", normaliseTitle.title())
 
         println("Pass2")
@@ -111,7 +111,7 @@ public class DocumentTest {
     @TestCase
     public func testOutputEncoding(): Unit {
         // 3
-        var doc: Document = Soup4cj.parse("<p title=π>π & < > </p>")
+        var doc: Document = Html4cj.parse("<p title=π>π & < > </p>")
 
         // default is utf-8
         @Assert("<p title=\"π\">π &amp; &lt; &gt;</p>", doc.body().html())
@@ -130,7 +130,7 @@ public class DocumentTest {
     @TestCase
     public func testXhtmlReferences(): Unit {
         // 4
-        var doc: Document = Soup4cj.parse("&lt; &gt; &amp; &quot; &apos; &times;")
+        var doc: Document = Html4cj.parse("&lt; &gt; &amp; &quot; &apos; &times;")
         doc.outputSettings().escapeMode(EscapeMode.xhtml)
         @Assert("&lt; &gt; &amp; \" ' ×", doc.body().html())
 
@@ -140,7 +140,7 @@ public class DocumentTest {
     @TestCase
     public func testNormalisesStructure(): Unit {
         // 5
-        var doc: Document = Soup4cj.parse(
+        var doc: Document = Html4cj.parse(
             "<html><head><script>one</script><noscript><p>two</p></noscript></head><body><p>three</p></body><p>four</p></html>"
         )
         @Assert("<html><head><script>one</script><noscript>&lt;p&gt;two</noscript></head><body><p>three</p><p>four</p></body></html>", TextUtil.stripNewlines(doc.html()))
@@ -185,7 +185,7 @@ public class DocumentTest {
     @TestCase
     public func testClone(): Unit {
         // 8
-        var doc: Document = Soup4cj.parse("<title>Hello</title> <p>One<p>Two")
+        var doc: Document = Html4cj.parse("<title>Hello</title> <p>One<p>Two")
         var clone: Document = doc.clone()
         @Assert("<html><head><title>Hello</title></head><body><p>One</p><p>Two</p></body></html>", TextUtil.stripNewlines(clone.html()))
         clone.title("Hello there")
@@ -199,7 +199,7 @@ public class DocumentTest {
     @TestCase
     func testBasicIndent(): Unit {
         // 9
-        var doc: Document = Soup4cj.parse("<title>Hello</title> <p>One<p>Two")
+        var doc: Document = Html4cj.parse("<title>Hello</title> <p>One<p>Two")
         var expect: String =
             "<html>\n <head>\n  <title>Hello</title>\n </head>\n <body>\n  <p>One</p>\n  <p>Two</p>\n </body>\n</html>"
         @Assert(expect, doc.html())
@@ -210,7 +210,7 @@ public class DocumentTest {
     @TestCase
     public func testClonesDeclarations(): Unit {
         // 10
-        var doc: Document = Soup4cj.parse("<!DOCTYPE html><html><head><title>Doctype test")
+        var doc: Document = Html4cj.parse("<!DOCTYPE html><html><head><title>Doctype test")
         var clone: Document = doc.clone()
         @Assert(doc.html(), clone.html())
         @Assert("<!doctype html><html><head><title>Doctype test</title></head><body></body></html>",
@@ -224,7 +224,7 @@ public class DocumentTest {
         // 11
         // tests location vs base href
         let str: String = String.fromUtf8(File.readFrom("../../../../test/htmltests/basehref.html"))
-        var doc: Document = Soup4cj.parse(str, "http://example.com/")
+        var doc: Document = Html4cj.parse(str, "http://example.com/")
         let location: String = doc.location()
         let baseUri: String = doc.baseUri()
         @Assert("http://example.com/", location)
@@ -238,7 +238,7 @@ public class DocumentTest {
     @TestCase
     public func testLocationFromString(): Unit {
         // 12
-        var doc: Document = Soup4cj.parse("<p>Hello")
+        var doc: Document = Html4cj.parse("<p>Hello")
         @Assert("", doc.location())
 
         println("Pass12")
@@ -248,7 +248,7 @@ public class DocumentTest {
     public func testHtmlAndXmlSyntax(): Unit {
         // 13
         var h: String = "<!DOCTYPE html><body><img async checked='checked' src='&<>\"'>&lt;&gt;&amp;&quot;<foo />bar"
-        var doc: Document = Soup4cj.parse(h)
+        var doc: Document = Html4cj.parse(h)
         doc.outputSettings().syntax(Syntax.htmlSyntax)
         @Assert("<!doctype html>\n" +
                 "<html>\n" +
@@ -272,7 +272,7 @@ public class DocumentTest {
     @TestCase
     public func htmlParseDefaultsToHtmlOutputSyntax(): Unit {
         // 14
-        var doc: Document = Soup4cj.parse("x")
+        var doc: Document = Html4cj.parse("x")
         @Assert(Syntax.htmlSyntax, doc.outputSettings().syntax())
 
         println("Pass14")
@@ -282,7 +282,7 @@ public class DocumentTest {
     public func testHtmlAppendable(): Unit {
         // 15
         var htmlContent: String = "<html><head><title>Hello</title></head><body><p>One</p><p>Two</p></body></html>"
-        var document: Document = Soup4cj.parse(htmlContent)
+        var document: Document = Html4cj.parse(htmlContent)
         var outputSettings: DocumentOutputSettings = DocumentOutputSettings()
         outputSettings.prettyPrint(false)
         document.outputSettings(outputSettings)
@@ -295,14 +295,14 @@ public class DocumentTest {
     public func testOverflowClone(): Unit {
         // 16
         var sb: StringBuilder = StringBuilder()
-        sb.append("<head><base href='https://Soup4cj.org/'>")
+        sb.append("<head><base href='https://Html4cj.org/'>")
         for (i in 0..100) {
             i
             sb.append("<div>")
         }
         sb.append("<p>Hello <a href='/example.html'>there</a>")
-        var doc: Document = Soup4cj.parse(sb.toString())
-        var expectedLink: String = "https://Soup4cj.org/example.html"
+        var doc: Document = Html4cj.parse(sb.toString())
+        var expectedLink: String = "https://Html4cj.org/example.html"
         @Assert(expectedLink, doc.selectFirst("a").getOrThrow().attr("abs:href"))
         var clone: Document = doc.clone()
         doc.hasSameValue(clone)
@@ -314,9 +314,9 @@ public class DocumentTest {
     @TestCase
     public func DocumentsWithSameContentAreEqual(): Unit {
         // 17
-        var docA: Document = Soup4cj.parse("<div/>One")
-        var docB: Document = Soup4cj.parse("<div/>One")
-        Soup4cj.parse("<div/>Two")
+        var docA: Document = Html4cj.parse("<div/>One")
+        var docB: Document = Html4cj.parse("<div/>One")
+        Html4cj.parse("<div/>Two")
         @Assert(refEq(docA, docB), false)
         @Assert(docA, docA)
         @Assert(docA.hashCode(), docA.hashCode())
@@ -327,9 +327,9 @@ public class DocumentTest {
     @TestCase
     public func DocumentsWithSameContentAreVerifiable(): Unit {
         // 18
-        var docA: Document = Soup4cj.parse("<div/>One")
-        var docB: Document = Soup4cj.parse("<div/>One")
-        var docC: Document = Soup4cj.parse("<div/>Two")
+        var docA: Document = Html4cj.parse("<div/>One")
+        var docB: Document = Html4cj.parse("<div/>One")
+        var docC: Document = Html4cj.parse("<div/>Two")
         @Assert(docA.hasSameValue(docB), true)
         @Assert(false, docA.hasSameValue(docC))
 
@@ -536,7 +536,7 @@ public class DocumentTest {
         // 32
         var input: String =
             "<html><head><meta http-equiv=\"content-type\" content=\"text/html; charset=Shift_JIS\" /></head><body>before&nbsp;after</body></html>"
-        var doc: Document = Soup4cj.parse(input, "http://example.com")
+        var doc: Document = Html4cj.parse(input, "http://example.com")
         doc.outputSettings().escapeMode(EscapeMode.xhtml)
         @Assert(doc.html().contains("?"), false)
         @Assert(doc.html().contains("&#xa0;") || doc.html().contains("&nbsp;"), true)
@@ -549,7 +549,7 @@ public class DocumentTest {
         // 33
         var html: String = "<p>Alrighty then it's not \u{1f4a9}. <span>Next</span></p>" // 💩
         var asci: String = "<p>Alrighty then it's not &#x1f4a9;. <span>Next</span></p>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         var out: Array<String> = Array<String>(1, item: "")
         var p: Elements = doc.select("p")
         @Assert(html, p.outerHtml())
@@ -566,7 +566,7 @@ public class DocumentTest {
     public func testDocumentTypeGet(): Unit {
         // 34
         var html: String = "\n\n<!-- comment -->  <!doctype html><p>One</p>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         var documentType: DocumentType = doc.documentType().getOrThrow()
         @Assert("html", documentType.name())
 
@@ -577,7 +577,7 @@ public class DocumentTest {
     public func framesetSupportsBodyMethod(): Unit {
         // 35
         var html: String = "<html><head><title>Frame Test</title></head><frameset id=id><frame src=foo.html></frameset>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         doc.head()
         @Assert("Frame Test", doc.title())
 
@@ -605,14 +605,14 @@ public class DocumentTest {
     public func forms(): Unit {
         // 36
         var html: String = "<body><form id=1><input name=foo></form><form id=2><input name=bar>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         var forms: ArrayList<FormElement> = doc.forms()
         @Assert(2, forms.size)
         var form: FormElement = forms[1]
         @Assert(1, form.elements().size)
         @Assert("bar", form.elements().first().getOrThrow().attr("name"))
         var emptyHtml: String = "<body>"
-        var emptyDoc: Document = Soup4cj.parse(emptyHtml)
+        var emptyDoc: Document = Html4cj.parse(emptyHtml)
         @Assert(0, emptyDoc.forms().size)
 
         println("Pass36")
@@ -623,7 +623,7 @@ public class DocumentTest {
         // 37
         var html: String =
             "<body><div name=form></div><form id=1 name=form><input name=foo></form><form id=2><input name=bar>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
 
         // test finds first <form>
         var formEl1: FormElement = doc.expectForm("[name=form]").getOrThrow()

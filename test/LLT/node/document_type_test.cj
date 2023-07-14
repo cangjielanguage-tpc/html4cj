@@ -1,6 +1,6 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import unittest.*
 from std import unittest.testmacro.*
 
@@ -78,11 +78,11 @@ public class DocumentTypeTest {
     }
 
     private func htmlOutput(str: String): String {
-        return Soup4cj.parse(str).childNode(0).outerHtml()
+        return Html4cj.parse(str).childNode(0).outerHtml()
     }
 
     private func xmlOutput(str: String): String {
-        return Soup4cj.parse(str, "", Parser.xmlParser()).childNode(0).outerHtml()
+        return Html4cj.parse(str, "", Parser.xmlParser()).childNode(0).outerHtml()
     }
 
     @TestCase

@@ -1,6 +1,6 @@
 // EXEC: cjc %import-path %L %l %f -g
 // EXEC: ./main
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import collection.*
 from std import unittest.*
 from std import unittest.testmacro.*
@@ -99,20 +99,20 @@ public class SelectorTest {
     @TestCase
     public func testByTag(): Unit {
         // should be case insensitive
-        let els: Elements = Soup4cj.parse("<div id=1><div id=2><p>Hello</p></div></div><DIV id=3>").select("DIV")
+        let els: Elements = Html4cj.parse("<div id=1><div id=2><p>Hello</p></div></div><DIV id=3>").select("DIV")
         @Assert(3, els.size)
         @Assert("1", els[0].id())
         @Assert("2", els[1].id())
         @Assert("3", els[2].id())
 
-        let none: Elements = Soup4cj.parse("<div id=1><div id=2><p>Hello</p></div></div><div id=3>").select("span")
+        let none: Elements = Html4cj.parse("<div id=1><div id=2><p>Hello</p></div></div><div id=3>").select("span")
         @Assert(0, none.size)
     }
 
     @TestCase
     public func byEscapedTag(): Unit {
         // tested same result as js document.querySelector
-        let doc: Document = Soup4cj.parse("<p.p>One</p.p> <p\\p>Two</p\\p>")
+        let doc: Document = Html4cj.parse("<p.p>One</p.p> <p\\p>Two</p\\p>")
 
         let one: Element = doc.expectFirst("p\\.p")
         @Assert("One", one.text())
@@ -123,18 +123,18 @@ public class SelectorTest {
 
     @TestCase
     public func testById(): Unit {
-        let els: Elements = Soup4cj.parse("<div><p id=foo>Hello</p><p id=foo>Foo two!</p></div>").select("#foo")
+        let els: Elements = Html4cj.parse("<div><p id=foo>Hello</p><p id=foo>Foo two!</p></div>").select("#foo")
         @Assert(2, els.size)
         @Assert("Hello", els[0].text())
         @Assert("Foo two!", els[1].text())
 
-        let none: Elements = Soup4cj.parse("<div id=1></div>").select("#foo")
+        let none: Elements = Html4cj.parse("<div id=1></div>").select("#foo")
         @Assert(0, none.size)
     }
 
     @TestCase
     public func byEscapedId(): Unit {
-        let doc: Document = Soup4cj.parse("<p id='i.d'>One</p> <p id='i\\d'>Two</p> <p id='one-two/three'>Three</p>")
+        let doc: Document = Html4cj.parse("<p id='i.d'>One</p> <p id='i\\d'>Two</p> <p id='one-two/three'>Three</p>")
 
         let one: Element = doc.expectFirst("#i\\.d")
         @Assert("One", one.text())
@@ -148,22 +148,22 @@ public class SelectorTest {
 
     @TestCase
     public func testByClass(): Unit {
-        let els: Elements = Soup4cj.parse("<p id=0 class='ONE two'><p id=1 class='one'><p id=2 class='two'>").select(
+        let els: Elements = Html4cj.parse("<p id=0 class='ONE two'><p id=1 class='one'><p id=2 class='two'>").select(
             "P.One")
         @Assert(2, els.size)
         @Assert("0", els[0].id())
         @Assert("1", els[1].id())
 
-        let none: Elements = Soup4cj.parse("<div class='one'></div>").select(".foo")
+        let none: Elements = Html4cj.parse("<div class='one'></div>").select(".foo")
         @Assert(0, none.size)
 
-        let els2: Elements = Soup4cj.parse("<div class='One-Two'></div>").select(".one-two")
+        let els2: Elements = Html4cj.parse("<div class='One-Two'></div>").select(".one-two")
         @Assert(1, els2.size)
     }
 
     @TestCase
     public func byEscapedClass(): Unit {
-        let els: Element = Soup4cj.parse("<p class='one.two#three'>One</p>")
+        let els: Element = Html4cj.parse("<p class='one.two#three'>One</p>")
 
         let one: Element = els.expectFirst("p.one\\.two\\#three")
         @Assert("One", one.text())
@@ -172,8 +172,8 @@ public class SelectorTest {
     @TestCase
     public func testByClassCaseInsensitive(): Unit {
         let html: String = "<p Class=foo>One <p Class=Foo>Two <p class=FOO>Three <p class=farp>Four"
-        let elsFromClass: Elements = Soup4cj.parse(html).select("P.Foo")
-        let elsFromAttr: Elements = Soup4cj.parse(html).select("p[class=foo]")
+        let elsFromClass: Elements = Html4cj.parse(html).select("P.Foo")
+        let elsFromAttr: Elements = Html4cj.parse(html).select("p[class=foo]")
 
         @Assert(elsFromAttr.size, elsFromClass.size)
         @Assert(3, elsFromClass.size)
@@ -185,7 +185,7 @@ public class SelectorTest {
         // Locale.setDefault(locale)
         let h: String = "<div Title=Foo /><div Title=Bar /><div Style=Qux /><div title=Balim /><div title=SLIM />" +
             "<div data-name='with spaces'/>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
 
         let withTitle: Elements = doc.select("[title]")
         @Assert(4, withTitle.size)
@@ -225,7 +225,7 @@ public class SelectorTest {
 
     @TestCase
     public func testNamespacedTag(): Unit {
-        let doc: Document = Soup4cj.parse(
+        let doc: Document = Html4cj.parse(
             "<div><abc:def id=1>Hello</abc:def></div> <abc:def class=bold id=2>There</abc:def>")
         let byTag: Elements = doc.select("abc|def")
         @Assert(2, byTag.size)
@@ -248,7 +248,7 @@ public class SelectorTest {
 
     @TestCase
     public func testWildcardNamespacedTag(): Unit {
-        let doc: Document = Soup4cj.parse(
+        let doc: Document = Html4cj.parse(
             "<div><abc:def id=1>Hello</abc:def></div> <abc:def class=bold id=2>There</abc:def>")
         let byTag: Elements = doc.select("*|def")
         @Assert(2, byTag.size)
@@ -272,7 +272,7 @@ public class SelectorTest {
     @Skip
     @TestCase
     public func testWildcardNamespacedXmlTag(): Unit {
-        let doc: Document = Soup4cj.parse(
+        let doc: Document = Html4cj.parse(
             "<div><Abc:Def id=1>Hello</Abc:Def></div> <Abc:Def class=bold id=2>There</abc:def>",
             "",
             Parser.xmlParser()
@@ -300,7 +300,7 @@ public class SelectorTest {
     @Skip
     @TestCase
     public func testWildCardNamespacedCaseVariations(): Unit {
-        let doc: Document = Soup4cj.parse("<One:Two>One</One:Two><three:four>Two</three:four>", "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse("<One:Two>One</One:Two><three:four>Two</three:four>", "", Parser.xmlParser())
         let els1: Elements = doc.select("One|Two")
         let els2: Elements = doc.select("one|two")
         let els3: Elements = doc.select("Three|Four")
@@ -317,7 +317,7 @@ public class SelectorTest {
     @TestCase
     public func testByAttributeStarting(): Unit {
         // Locale.setDefault(locale)
-        let doc: Document = Soup4cj.parse(
+        let doc: Document = Html4cj.parse(
             "<div id=1 ATTRIBUTE data-name=jsoup>Hello</div><p data-val=5 id=2>There</p><p id=3>No</p>")
         var withData: Elements = doc.select("[^data-]")
         @Assert(2, withData.size)
@@ -333,7 +333,7 @@ public class SelectorTest {
 
     @TestCase
     public func testByAttributeRegex(): Unit {
-        let doc: Document = Soup4cj.parse(
+        let doc: Document = Html4cj.parse(
             "<p><img src=foo.png id=1><img src=bar.jpg id=2><img src=qux.JPEG id=3><img src=old.gif><img></p>")
         let imgs: Elements = doc.select("img[src~=(?i)\\.(png|jpe?g)]")
         @Assert(3, imgs.size)
@@ -344,7 +344,7 @@ public class SelectorTest {
 
     @TestCase
     public func testByAttributeRegexCharacterClass(): Unit {
-        let doc: Document = Soup4cj.parse(
+        let doc: Document = Html4cj.parse(
             "<p><img src=foo.png id=1><img src=bar.jpg id=2><img src=qux.JPEG id=3><img src=old.gif id=4></p>")
         let imgs: Elements = doc.select("img[src~=[o]]")
         @Assert(2, imgs.size)
@@ -354,7 +354,7 @@ public class SelectorTest {
 
     @TestCase
     public func testByAttributeRegexCombined(): Unit {
-        let doc: Document = Soup4cj.parse("<div><table class=x><td>Hello</td></table></div>")
+        let doc: Document = Html4cj.parse("<div><table class=x><td>Hello</td></table></div>")
         let els: Elements = doc.select("div table[class~=x|y]")
         @Assert(1, els.size)
         @Assert("Hello", els.text())
@@ -362,7 +362,7 @@ public class SelectorTest {
 
     @TestCase
     public func testCombinedWithContains(): Unit {
-        let doc: Document = Soup4cj.parse("<p id=1>One</p><p>Two +</p><p>Three +</p>")
+        let doc: Document = Html4cj.parse("<p id=1>One</p><p>Two +</p><p>Three +</p>")
         let els: Elements = doc.select("p#1 + :contains(+)")
         @Assert(1, els.size)
         @Assert("Two +", els.text())
@@ -372,7 +372,7 @@ public class SelectorTest {
     @TestCase
     public func testAllElements(): Unit {
         let h: String = "<div><p>Hello</p><p><b>there</b></p></div>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         let allDoc: Elements = doc.select("*")
         let allUnderDiv: Elements = doc.select("div *")
         @Assert(8, allDoc.size)
@@ -383,7 +383,7 @@ public class SelectorTest {
     @TestCase
     public func testAllWithClass(): Unit {
         let h: String = "<p class=first>One<p class=first>Two<p>Three"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         let ps: Elements = doc.select("*.first")
         @Assert(2, ps.size)
     }
@@ -391,7 +391,7 @@ public class SelectorTest {
     @TestCase
     public func testGroupOr(): Unit {
         let h: String = "<div title=foo /><div title=bar /><div /><p></p><img /><span title=qux>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         let els: Elements = doc.select("p,div,[title]")
 
         @Assert(5, els.size)
@@ -409,7 +409,7 @@ public class SelectorTest {
     @TestCase
     public func testGroupOrAttribute(): Unit {
         let h: String = "<div id=1 /><div id=2 /><div title=foo /><div title=bar />"
-        let els: Elements = Soup4cj.parse(h).select("[id],[title=foo]")
+        let els: Elements = Html4cj.parse(h).select("[id],[title=foo]")
 
         @Assert(3, els.size)
         @Assert("1", els[0].id())
@@ -420,7 +420,7 @@ public class SelectorTest {
     @TestCase
     public func descendant(): Unit {
         let h: String = "<div class=head><p class=first>Hello</p><p>There</p></div><p>None</p>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         let root: Element = doc.getElementsByClass("HEAD").first().getOrThrow()
 
         let els: Elements = root.select(".head p")
@@ -442,7 +442,7 @@ public class SelectorTest {
     @TestCase
     public func and(): Unit {
         let h: String = "<div id=1 class='foo bar' title=bar name=qux><p class=foo title=bar>Hello</p></div"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
 
         let div: Elements = doc.select("div.foo")
         @Assert(1, div.size)
@@ -465,7 +465,7 @@ public class SelectorTest {
     public func deeperDescendant(): Unit {
         let h: String =
             "<div class=head><p><span class=first>Hello</div><div class=head><p class=first><span>Another</span><p>Again</div>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         let root: Element = doc.getElementsByClass("head").first().getOrThrow()
 
         let els: Elements = root.select("div p .first")
@@ -480,7 +480,7 @@ public class SelectorTest {
     @TestCase
     public func parentChildElement(): Unit {
         let h: String = "<div id=1><div id=2><div id = 3></div></div></div><div id=4></div>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
 
         let divs: Elements = doc.select("div > div")
         @Assert(2, divs.size)
@@ -495,7 +495,7 @@ public class SelectorTest {
     @TestCase
     public func parentWithClassChild(): Unit {
         let h: String = "<h1 class=foo><a href=1 /></h1><h1 class=foo><a href=2 class=bar /></h1><h1><a href=3 /></h1>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
 
         let allAs: Elements = doc.select("h1 > a")
         @Assert(3, allAs.size)
@@ -512,7 +512,7 @@ public class SelectorTest {
     @TestCase
     public func parentChildStar(): Unit {
         let h: String = "<div id=1><p>Hello<p><b>there</b></p></div><div id=2><span>Hi</span></div>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         let divChilds: Elements = doc.select("div > *")
         @Assert(3, divChilds.size)
         @Assert("p", divChilds[0].tagName())
@@ -523,7 +523,7 @@ public class SelectorTest {
     @TestCase
     public func multiChildDescent(): Unit {
         let h: String = "<div id=foo><h1 class=bar><a href=http://example.com/>One</a></h1></div>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         let els: Elements = doc.select("div#foo > h1.bar > a[href*=example]")
         @Assert(1, els.size)
         @Assert("a", els.first().getOrThrow().tagName())
@@ -532,7 +532,7 @@ public class SelectorTest {
     @TestCase
     public func caseInsensitive(): Unit {
         let h: String = "<dIv tItle=bAr><div>" // mixed case so a simple toLowerCase() on value doesn't catch
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
 
         @Assert(2, doc.select("DiV").size)
         @Assert(1, doc.select("DiV[TiTLE]").size)
@@ -543,7 +543,7 @@ public class SelectorTest {
     @TestCase
     public func adjacentSiblings(): Unit {
         let h: String = "<ol><li>One<li>Two<li>Three</ol>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         let sibs: Elements = doc.select("li + li")
         @Assert(2, sibs.size)
         @Assert("Two", sibs[0].text())
@@ -553,7 +553,7 @@ public class SelectorTest {
     @TestCase
     public func adjacentSiblingsWithId(): Unit {
         let h: String = "<ol><li id=1>One<li id=2>Two<li id=3>Three</ol>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         let sibs: Elements = doc.select("li#1 + li#2")
         @Assert(1, sibs.size)
         @Assert("Two", sibs[0].text())
@@ -562,7 +562,7 @@ public class SelectorTest {
     @TestCase
     public func notAdjacent(): Unit {
         let h: String = "<ol><li id=1>One<li id=2>Two<li id=3>Three</ol>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         let sibs: Elements = doc.select("li#1 + li#3")
         @Assert(0, sibs.size)
     }
@@ -570,7 +570,7 @@ public class SelectorTest {
     @TestCase
     public func mixCombinator(): Unit {
         let h: String = "<div class=foo><ol><li>One<li>Two<li>Three</ol></div>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         let sibs: Elements = doc.select("body > div.foo li + li")
 
         @Assert(2, sibs.size)
@@ -581,7 +581,7 @@ public class SelectorTest {
     @TestCase
     public func mixCombinatorGroup(): Unit {
         let h: String = "<div class=foo><ol><li>One<li>Two<li>Three</ol></div>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         let els: Elements = doc.select(".foo > ol, ol > li + li")
 
         @Assert(3, els.size)
@@ -593,7 +593,7 @@ public class SelectorTest {
     @TestCase
     public func generalSiblings(): Unit {
         let h: String = "<ol><li id=1>One<li id=2>Two<li id=3>Three</ol>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         let els: Elements = doc.select("#1 ~ #3")
         @Assert(1, els.size)
         @Assert("Three", els.first().getOrThrow().text())
@@ -604,7 +604,7 @@ public class SelectorTest {
     public func testCharactersInIdAndClass(): Unit {
         // using CSS spec for identifiers (id and class): a-z0-9, -, _. NOT . (which is OK in html spec, but not css)
         let h: String = "<div><p id='a1-foo_bar'>One</p><p class='b2-qux_bif'>Two</p></div>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
 
         let el1: Element = doc.getElementById("a1-foo_bar").getOrThrow()
         @Assert("One", el1.text())
@@ -621,7 +621,7 @@ public class SelectorTest {
     @TestCase
     public func testSupportsLeadingCombinator(): Unit {
         var h: String = "<div><p><span>One</span><span>Two</span></p></div>"
-        var doc: Document = Soup4cj.parse(h)
+        var doc: Document = Html4cj.parse(h)
 
         let p: Element = doc.select("div > p").first().getOrThrow()
         let spans: Elements = p.select("> span")
@@ -630,14 +630,14 @@ public class SelectorTest {
 
         // make sure doesn't get nested
         h = "<div id=1><div id=2><div id=3></div></div></div>"
-        doc = Soup4cj.parse(h)
+        doc = Html4cj.parse(h)
         let div: Element = doc.select("div").select(" > div").first().getOrThrow()
         @Assert("2", div.id())
     }
 
     @TestCase
     public func testPseudoLessThan(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p>One</p><p>Two</p><p>Three</>p></div><div><p>Four</p>")
+        let doc: Document = Html4cj.parse("<div><p>One</p><p>Two</p><p>Three</>p></div><div><p>Four</p>")
         let ps: Elements = doc.select("div p:lt(2)")
         @Assert(3, ps.size)
         @Assert("One", ps[0].text())
@@ -647,7 +647,7 @@ public class SelectorTest {
 
     @TestCase
     public func testPseudoGreaterThan(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p>One</p><p>Two</p><p>Three</p></div><div><p>Four</p>")
+        let doc: Document = Html4cj.parse("<div><p>One</p><p>Two</p><p>Three</p></div><div><p>Four</p>")
         let ps: Elements = doc.select("div p:gt(0)")
         @Assert(2, ps.size)
         @Assert("Two", ps[0].text())
@@ -656,7 +656,7 @@ public class SelectorTest {
 
     @TestCase
     public func testPseudoEquals(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p>One</p><p>Two</p><p>Three</>p></div><div><p>Four</p>")
+        let doc: Document = Html4cj.parse("<div><p>One</p><p>Two</p><p>Three</>p></div><div><p>Four</p>")
         let ps: Elements = doc.select("div p:eq(0)")
         @Assert(2, ps.size)
         @Assert("One", ps[0].text())
@@ -670,7 +670,7 @@ public class SelectorTest {
 
     @TestCase
     public func testPseudoBetween(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p>One</p><p>Two</p><p>Three</>p></div><div><p>Four</p>")
+        let doc: Document = Html4cj.parse("<div><p>One</p><p>Two</p><p>Three</>p></div><div><p>Four</p>")
         let ps: Elements = doc.select("div p:gt(0):lt(2)")
         @Assert(1, ps.size)
         @Assert("Two", ps[0].text())
@@ -678,7 +678,7 @@ public class SelectorTest {
 
     @TestCase
     public func testPseudoCombined(): Unit {
-        let doc: Document = Soup4cj.parse(
+        let doc: Document = Html4cj.parse(
             "<div class='foo'><p>One</p><p>Two</p></div><div><p>Three</p><p>Four</p></div>")
         let ps: Elements = doc.select("div.foo p:gt(0)")
         @Assert(1, ps.size)
@@ -687,7 +687,7 @@ public class SelectorTest {
 
     @TestCase
     public func testPseudoHas(): Unit {
-        let doc: Document = Soup4cj.parse(
+        let doc: Document = Html4cj.parse(
             "<div id=0><p><span>Hello</span></p></div> <div id=1><span class=foo>There</span></div> <div id=2><p>Not</p></div>"
         )
 
@@ -720,7 +720,7 @@ public class SelectorTest {
 
     @TestCase
     public func testNestedHas(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p><span>One</span></p></div> <div><p>Two</p></div>")
+        let doc: Document = Html4cj.parse("<div><p><span>One</span></p></div> <div><p>Two</p></div>")
         var divs: Elements = doc.select("div:has(p:has(span))")
         @Assert(1, divs.size)
         @Assert("One", divs.first().getOrThrow().text())
@@ -741,7 +741,7 @@ public class SelectorTest {
     @TestCase
     public func testPseudoContains(): Unit {
         // Locale.setDefault(locale)
-        let doc: Document = Soup4cj.parse(
+        let doc: Document = Html4cj.parse(
             "<div><p>The Rain.</p> <p class=light>The <i>RAIN</i>.</p> <p>Rain, the.</p></div>")
 
         let ps1: Elements = doc.select("p:contains(Rain)")
@@ -769,7 +769,7 @@ public class SelectorTest {
 
     @TestCase
     public func testPsuedoContainsWithParentheses(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p id=1>This (is good)</p><p id=2>This is bad)</p>")
+        let doc: Document = Html4cj.parse("<div><p id=1>This (is good)</p><p id=2>This is bad)</p>")
 
         let ps1: Elements = doc.select("p:contains(this (is good))")
         @Assert(1, ps1.size)
@@ -782,7 +782,7 @@ public class SelectorTest {
 
     @TestCase
     func containsWholeText(): Unit {
-        var doc: Document = Soup4cj.parse("<div><p> jsoup\n The <i>HTML</i> Parser</p><p>jsoup The HTML Parser</div>")
+        var doc: Document = Html4cj.parse("<div><p> jsoup\n The <i>HTML</i> Parser</p><p>jsoup The HTML Parser</div>")
         let ps: Elements = doc.select("p")
 
         let es1: Elements = doc.select("p:containsWholeText( jsoup\n The HTML Parser)")
@@ -795,7 +795,7 @@ public class SelectorTest {
         @Assert(0, doc.select("div:containsWholeText(jsoup the html parser)").size)
         @Assert(0, doc.select("div:containsWholeText(jsoup\n the html parser)").size)
 
-        doc = Soup4cj.parse("<div><p></p><p> </p><p>.  </p>")
+        doc = Html4cj.parse("<div><p></p><p> </p><p>.  </p>")
         let blanks: Elements = doc.select("p:containsWholeText(  )")
         @Assert(1, blanks.size)
         @Assert(".  ", blanks.first().getOrThrow().wholeText())
@@ -803,7 +803,7 @@ public class SelectorTest {
 
     @TestCase
     func containsWholeOwnText(): Unit {
-        var doc: Document = Soup4cj.parse(
+        var doc: Document = Html4cj.parse(
             "<div><p> jsoup\n The <i>HTML</i> Parser</p><p>jsoup The HTML Parser<br></div>")
         let ps: Elements = doc.select("p")
 
@@ -817,7 +817,7 @@ public class SelectorTest {
         @Assert(0, doc.select("div:containsWholeOwnText(jsoup the html parser)").size)
         @Assert(0, doc.select("div:containsWholeOwnText(jsoup\n the  parser)").size)
 
-        doc = Soup4cj.parse("<div><p></p><p> </p><p>.  </p>")
+        doc = Html4cj.parse("<div><p></p><p> </p><p>.  </p>")
         let blanks: Elements = doc.select("p:containsWholeOwnText(  )")
         @Assert(1, blanks.size)
         @Assert(".  ", blanks.first().getOrThrow().wholeText())
@@ -826,20 +826,20 @@ public class SelectorTest {
     @TestCase
     public func containsOwn(): Unit {
         // Locale.setDefault(locale)
-        let doc: Document = Soup4cj.parse("<p id=1>Hello <b>there</b> igor</p>")
+        let doc: Document = Html4cj.parse("<p id=1>Hello <b>there</b> igor</p>")
         let ps: Elements = doc.select("p:containsOwn(Hello IGOR)")
         @Assert(1, ps.size)
         @Assert("1", ps.first().getOrThrow().id())
 
         @Assert(0, doc.select("p:containsOwn(there)").size)
 
-        let doc2: Document = Soup4cj.parse("<p>Hello <b>there</b> IGOR</p>")
+        let doc2: Document = Html4cj.parse("<p>Hello <b>there</b> IGOR</p>")
         @Assert(1, doc2.select("p:containsOwn(igor)").size)
     }
 
     @TestCase
     public func testMatches(): Unit {
-        let doc: Document = Soup4cj.parse(
+        let doc: Document = Html4cj.parse(
             "<p id=1>The <i>Rain</i></p> <p id=2>There are 99 bottles.</p> <p id=3>Harder (this)</p> <p id=4>Rain</p>")
 
         let p1: Elements = doc.select("p:matches(The rain)") // no match, case sensitive
@@ -868,7 +868,7 @@ public class SelectorTest {
 
     @TestCase
     public func matchesOwn(): Unit {
-        let doc: Document = Soup4cj.parse("<p id=1>Hello <b>there</b> now</p>")
+        let doc: Document = Html4cj.parse("<p id=1>Hello <b>there</b> now</p>")
 
         let p1: Elements = doc.select("p:matchesOwn((?i)hello now)")
         @Assert(1, p1.size)
@@ -879,7 +879,7 @@ public class SelectorTest {
 
     @TestCase
     public func matchesWholeText(): Unit {
-        let doc: Document = Soup4cj.parse("<p id=1>Hello <b>there</b>\n now</p><p id=2> </p><p id=3></p>")
+        let doc: Document = Html4cj.parse("<p id=1>Hello <b>there</b>\n now</p><p id=2> </p><p id=3></p>")
 
         let p1: Elements = doc.select("p:matchesWholeText((?i)hello there\n now)")
         @Assert(1, p1.size)
@@ -899,7 +899,7 @@ public class SelectorTest {
 
     @TestCase
     public func matchesWholeOwnText(): Unit {
-        let doc: Document = Soup4cj.parse("<p id=1>Hello <b>there</b>\n now</p><p id=2> </p><p id=3><i>Text</i></p>")
+        let doc: Document = Html4cj.parse("<p id=1>Hello <b>there</b>\n now</p><p id=2> </p><p id=3><i>Text</i></p>")
 
         let p1: Elements = doc.select("p:matchesWholeOwnText((?i)hello \n now)")
         @Assert(1, p1.size)
@@ -918,7 +918,7 @@ public class SelectorTest {
 
     @TestCase
     public func testRelaxedTags(): Unit {
-        let doc: Document = Soup4cj.parse("<abc_def id=1>Hello</abc_def> <abc-def id=2>There</abc-def>")
+        let doc: Document = Html4cj.parse("<abc_def id=1>Hello</abc_def> <abc-def id=2>There</abc-def>")
 
         let el1: Elements = doc.select("abc_def")
         @Assert(1, el1.size)
@@ -931,7 +931,7 @@ public class SelectorTest {
 
     @TestCase
     public func notParas(): Unit {
-        let doc: Document = Soup4cj.parse("<p id=1>One</p> <p>Two</p> <p><span>Three</span></p>")
+        let doc: Document = Html4cj.parse("<p id=1>One</p> <p>Two</p> <p><span>Three</span></p>")
 
         let el1: Elements = doc.select("p:not([id=1])")
         @Assert(2, el1.size)
@@ -946,7 +946,7 @@ public class SelectorTest {
 
     @TestCase
     public func notAll(): Unit {
-        let doc: Document = Soup4cj.parse("<p>Two</p> <p><span>Three</span></p>")
+        let doc: Document = Html4cj.parse("<p>Two</p> <p><span>Three</span></p>")
 
         let el1: Elements = doc.body().select(":not(p)") // should just be the span
         @Assert(2, el1.size)
@@ -956,7 +956,7 @@ public class SelectorTest {
 
     @TestCase
     public func notClass(): Unit {
-        let doc: Document = Soup4cj.parse("<div class=left>One</div><div class=right id=1><p>Two</p></div>")
+        let doc: Document = Html4cj.parse("<div class=left>One</div><div class=right id=1><p>Two</p></div>")
 
         let el1: Elements = doc.select("div:not(.left)")
         @Assert(1, el1.size)
@@ -965,7 +965,7 @@ public class SelectorTest {
 
     @TestCase
     public func handlesCommasInSelector(): Unit {
-        let doc: Document = Soup4cj.parse("<p name='1,2'>One</p><div>Two</div><ol><li>123</li><li>Text</li></ol>")
+        let doc: Document = Html4cj.parse("<p name='1,2'>One</p><div>Two</div><ol><li>123</li><li>Text</li></ol>")
 
         let ps: Elements = doc.select("[name=1,2]")
         @Assert(1, ps.size)
@@ -980,7 +980,7 @@ public class SelectorTest {
     @TestCase
     public func selectSupplementaryCharacter(): Unit {
         let s: String = "\u{210C1}"
-        let doc: Document = Soup4cj.parse("<div k" + s + "='" + s + "'>^" + s + "$/div>")
+        let doc: Document = Html4cj.parse("<div k" + s + "='" + s + "'>^" + s + "$/div>")
         @Assert("div", doc.select("div[k" + s + "]").first().getOrThrow().tagName())
         @Assert("div", doc.select("div:containsOwn(" + s + ")").first().getOrThrow().tagName())
     }
@@ -989,7 +989,7 @@ public class SelectorTest {
     public func selectClassWithSpace(): Unit {
         let html: String = "<div class=\"value\">class without space</div>\n<div class=\"value \">class with space</div>"
 
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
 
         var found: Elements = doc.select("div[class=value ]")
         @Assert(2, found.size)
@@ -1009,7 +1009,7 @@ public class SelectorTest {
     public func selectSameElements(): Unit {
         let html: String = "<div>one</div><div>one</div>"
 
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
         let els: Elements = doc.select("div")
         @Assert(2, els.size)
 
@@ -1020,7 +1020,7 @@ public class SelectorTest {
     @TestCase
     public func attributeWithBrackets(): Unit {
         let html: String = "<div data='End]'>One</div> <div data='[Another)]]'>Two</div>"
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
         @Assert("One", doc.select("div[data='End]']").first().getOrThrow().text())
         @Assert("Two", doc.select("div[data='[Another)]]']").first().getOrThrow().text())
         @Assert("One", doc.select("div[data=\"End]\"]").first().getOrThrow().text())
@@ -1031,7 +1031,7 @@ public class SelectorTest {
     public func containsData(): Unit {
         // Locale.setDefault(locale)
         let html: String = "<p>function</p><script>FUNCTION</script><style>item</style><span><!-- comments --></span>"
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
         let body: Element = doc.body()
 
         let dataEls1: Elements = body.select(":containsData(function)")
@@ -1056,7 +1056,7 @@ public class SelectorTest {
     @TestCase
     public func containsWithQuote(): Unit {
         let html: String = "<p>One'One</p><p>One'Two</p>"
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
         let els: Elements = doc.select("p:contains(One\\'One)")
         @Assert(1, els.size)
         @Assert("One'One", els.text())
@@ -1065,28 +1065,28 @@ public class SelectorTest {
     @TestCase
     public func selectFirst(): Unit {
         let html: String = "<p>One<p>Two<p>Three"
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
         @Assert("One", doc.selectFirst("p").getOrThrow().text())
     }
 
     @TestCase
     public func selectFirstWithAnd(): Unit {
         let html: String = "<p>One<p class=foo>Two<p>Three"
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
         @Assert("Two", doc.selectFirst("p.foo").getOrThrow().text())
     }
 
     @TestCase
     public func selectFirstWithOr(): Unit {
         let html: String = "<p>One<p>Two<p>Three<div>Four"
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
         @Assert("One", doc.selectFirst("p, div").getOrThrow().text())
     }
 
     @TestCase
     public func matchText(): Unit {
         let html: String = "<p>One<br>Two</p>"
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
         doc.outputSettings().prettyPrint(false)
         let origHtml: String = doc.html()
 
@@ -1111,7 +1111,7 @@ public class SelectorTest {
     @TestCase
     public func splitOnBr(): Unit {
         let html: String = "<div><p>One<br>Two<br>Three</p></div>"
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
 
         let els: Elements = doc.select("p:matchText")
         @Assert(3, els.size)
@@ -1122,7 +1122,7 @@ public class SelectorTest {
 
     @TestCase
     public func matchTextAttributes(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p class=one>One<br>Two<p class=two>Three<br>Four")
+        let doc: Document = Html4cj.parse("<div><p class=one>One<br>Two<p class=two>Three<br>Four")
         let els: Elements = doc.select("p.two:matchText:last-child")
 
         @Assert(1, els.size)
@@ -1131,7 +1131,7 @@ public class SelectorTest {
 
     @TestCase
     public func findBetweenSpan(): Unit {
-        let doc: Document = Soup4cj.parse("<p><span>One</span> Two <span>Three</span>")
+        let doc: Document = Html4cj.parse("<p><span>One</span> Two <span>Three</span>")
         let els: Elements = doc.select("span ~ p:matchText") // the Two becomes its own p, sibling of the span
 
         // todo - think this should really be 'p:matchText span ~ p'. The :matchText should behave as a modifier to expand the nodes.
@@ -1141,7 +1141,7 @@ public class SelectorTest {
 
     @TestCase
     public func startsWithBeginsWithSpace(): Unit {
-        let doc: Document = Soup4cj.parse("<small><a href=\" mailto:abc@def.net\">(abc@def.net)</a></small>")
+        let doc: Document = Html4cj.parse("<small><a href=\" mailto:abc@def.net\">(abc@def.net)</a></small>")
         let els: Elements = doc.select("a[href^=' mailto']")
 
         @Assert(1, els.size)
@@ -1149,7 +1149,7 @@ public class SelectorTest {
 
     @TestCase
     public func endsWithEndsWithSpaces(): Unit {
-        let doc: Document = Soup4cj.parse("<small><a href=\" mailto:abc@def.net \">(abc@def.net)</a></small>")
+        let doc: Document = Html4cj.parse("<small><a href=\" mailto:abc@def.net \">(abc@def.net)</a></small>")
         let els: Elements = doc.select("a[href$='.net ']")
 
         @Assert(1, els.size)
@@ -1161,60 +1161,60 @@ public class SelectorTest {
 
     @TestCase
     public func html_mixed_case_simple_name(): Unit {
-        let doc: Document = Soup4cj.parse(mixedCase, "", Parser.htmlParser())
+        let doc: Document = Html4cj.parse(mixedCase, "", Parser.htmlParser())
         @Assert(0, doc.select("mixedCase").size)
     }
 
     @TestCase
     public func html_mixed_case_wildcard_name(): Unit {
-        let doc: Document = Soup4cj.parse(mixedCase, "", Parser.htmlParser())
+        let doc: Document = Html4cj.parse(mixedCase, "", Parser.htmlParser())
         @Assert(1, doc.select("*|mixedCase").size)
     }
 
     @TestCase
     public func html_lowercase_simple_name(): Unit {
-        let doc: Document = Soup4cj.parse(lowercase, "", Parser.htmlParser())
+        let doc: Document = Html4cj.parse(lowercase, "", Parser.htmlParser())
         @Assert(0, doc.select("lowercase").size)
     }
 
     @TestCase
     public func html_lowercase_wildcard_name(): Unit {
-        let doc: Document = Soup4cj.parse(lowercase, "", Parser.htmlParser())
+        let doc: Document = Html4cj.parse(lowercase, "", Parser.htmlParser())
         @Assert(1, doc.select("*|lowercase").size)
     }
 
     @Skip
     @TestCase
     public func xml_mixed_case_simple_name(): Unit {
-        let doc: Document = Soup4cj.parse(mixedCase, "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse(mixedCase, "", Parser.xmlParser())
         @Assert(0, doc.select("mixedCase").size)
     }
 
     @Skip
     @TestCase
     public func xml_mixed_case_wildcard_name(): Unit {
-        let doc: Document = Soup4cj.parse(mixedCase, "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse(mixedCase, "", Parser.xmlParser())
         @Assert(1, doc.select("*|mixedCase").size)
     }
 
     @Skip
     @TestCase
     public func xml_lowercase_simple_name(): Unit {
-        let doc: Document = Soup4cj.parse(lowercase, "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse(lowercase, "", Parser.xmlParser())
         @Assert(0, doc.select("lowercase").size)
     }
 
     @Skip
     @TestCase
     public func xml_lowercase_wildcard_name(): Unit {
-        let doc: Document = Soup4cj.parse(lowercase, "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse(lowercase, "", Parser.xmlParser())
         @Assert(1, doc.select("*|lowercase").size)
     }
 
     @TestCase
     public func trimSelector(): Unit {
         // https://github.com/jhy/jsoup/issues/1274
-        let doc: Document = Soup4cj.parse("<p><span>Hello")
+        let doc: Document = Html4cj.parse("<p><span>Hello")
         let els: Elements = doc.select(" p span ")
         @Assert(1, els.size)
         @Assert("Hello", els.first().getOrThrow().text())
@@ -1224,7 +1224,7 @@ public class SelectorTest {
     @TestCase
     public func xmlWildcardNamespaceTest(): Unit {
         // https://github.com/jhy/jsoup/issues/1208
-        let doc: Document = Soup4cj.parse(
+        let doc: Document = Html4cj.parse(
             "<ns1:MyXmlTag>1111</ns1:MyXmlTag><ns2:MyXmlTag>2222</ns2:MyXmlTag>",
             "",
             Parser.xmlParser()
@@ -1239,7 +1239,7 @@ public class SelectorTest {
     public func childElements(): Unit {
         // https://github.com/jhy/jsoup/issues/1292
         let html: String = "<body><span id=1>One <span id=2>Two</span></span></body>"
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
 
         let outer: Element = doc.selectFirst("span").getOrThrow()
         let span: Element = outer.selectFirst("span").getOrThrow()
@@ -1256,7 +1256,7 @@ public class SelectorTest {
     public func selectFirstLevelChildrenOnly(): Unit {
         // testcase for https://github.com/jhy/jsoup/issues/984
         let html: String = "<div><span>One <span>Two</span></span> <span>Three <span>Four</span></span>"
-        let doc: Document = Soup4cj.parse(html)
+        let doc: Document = Html4cj.parse(html)
 
         let div: Element = doc.selectFirst("div").getOrThrow()
 
@@ -1274,7 +1274,7 @@ public class SelectorTest {
     public func wildcardNamespaceMatchesNoNamespace(): Unit {
         // https://github.com/jhy/jsoup/issues/1565
         let xml: String = "<package><meta>One</meta><opf:meta>Two</opf:meta></package>"
-        let doc: Document = Soup4cj.parse(xml, "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse(xml, "", Parser.xmlParser())
 
         let metaEls: Elements = doc.select("meta")
         @Assert(1, metaEls.size)
@@ -1288,7 +1288,7 @@ public class SelectorTest {
 
     @TestCase
     func containsTextQueryIsNormalized(): Unit {
-        let doc: Document = Soup4cj.parse("<p><p id=1>Hello  there now<em>!</em>")
+        let doc: Document = Html4cj.parse("<p><p id=1>Hello  there now<em>!</em>")
         let a: Elements = doc.select("p:contains(Hello   there  now!)")
         let b: Elements = doc.select(":containsOwn(hello   there  now)")
         let c: Elements = doc.select("p:contains(Hello there now)")

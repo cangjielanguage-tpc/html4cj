@@ -1,6 +1,6 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import collection.ArrayList
 from std import collection.StringBuilder
 from std import unittest.*
@@ -32,7 +32,7 @@ public class ElementITTest {
             htmlBuf.append("<p>El-").append(i).append("</p>")
         }
         var html: String = htmlBuf.toString()
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         var wrapper: Element = Element("div")
         var childNodes: ArrayList<Node> = doc.body().childNodes()
         wrapper.insertChildren(0, childNodes)
@@ -62,7 +62,7 @@ public class ElementITTest {
             htmlBuf.append("<p>El-").append(i).append("</p>")
         }
         var html: String = htmlBuf.toString()
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         var wrapper: Element = Element("div")
 
         wrapper.append("<p>Prior Content</p>")

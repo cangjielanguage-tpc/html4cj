@@ -1,6 +1,6 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
-from soup4cj import soup4cj.*
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -43,7 +43,7 @@ public class NodeTest {
 
     @TestCase
     func testNode_05_04(): Unit {
-        var doc = Soup4cj.parse("<div id=1 class=one><p id=2 class=two>One", "http://example.com/")
+        var doc = Html4cj.parse("<div id=1 class=one><p id=2 class=two>One", "http://example.com/")
         var d = doc.selectFirst("div").getOrThrow()
         let src = d.baseUri()
         @Assert("http://example.com/", src)
@@ -51,7 +51,7 @@ public class NodeTest {
 
     @TestCase
     func testNode_05_05(): Unit {
-        var doc = Soup4cj.parse("<div id=1 class=one><p id=2 class=two>One", "http://example.com/")
+        var doc = Html4cj.parse("<div id=1 class=one><p id=2 class=two>One", "http://example.com/")
         var d = doc.selectFirst("div").getOrThrow()
         d.setBaseUri("http://foo/2/")
         @Assert("http://foo/2/", d.baseUri())

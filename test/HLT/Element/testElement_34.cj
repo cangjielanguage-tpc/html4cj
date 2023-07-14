@@ -1,6 +1,6 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
-from soup4cj import soup4cj.*
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -9,7 +9,7 @@ public class NodeTest {
     @TestCase
     func testElement_34_01(): Unit {
         let cou = "<div style='bold'><p><p><b style></b></p></div>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeValue("style", "bold")
         @Assert(sc.toString().contains("style></b></p>"),true)
@@ -19,7 +19,7 @@ public class NodeTest {
     @TestCase
     func testElement_34_02(): Unit {
         let cou = "<div STYLE='你好仓颉！【】'><p><p><b style></b></p></div>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeValue("STYLE", "你好仓颉！【】")
         @Assert(sc.toString().contains("好仓颉！【】"),true)
@@ -29,7 +29,7 @@ public class NodeTest {
     @TestCase
     func testElement_34_03(): Unit {
         let cou = "<div STYLE='你好仓颉！【】'><p><p><b style></b></p></div>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         var returntag = -1
         try {
@@ -44,7 +44,7 @@ public class NodeTest {
     @TestCase
     func testElement_34_04(): Unit {
         let cou = "<div STYLE='你好仓颉！【】'><p><p><b style></b></p></div>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         var returntag = -1
         try {
@@ -59,7 +59,7 @@ public class NodeTest {
     @TestCase
     func testElement_34_05(): Unit {
         let cou = "<div STYLE='你好仓颉！【】'><p><p><b style></b></p></div>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeValue("SE", "你好仓颉！【】")
         @Assert(0,sc.toString().size)
@@ -68,7 +68,7 @@ public class NodeTest {
     @TestCase
     func testElement_34_06(): Unit {
         let cou = "<div STYLE='你好仓颉！【】'><p><p><b style></b></p></div>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeValue("STYLE", "你好")
         @Assert(0,sc.toString().size)
@@ -77,7 +77,7 @@ public class NodeTest {
     @TestCase
     func testElement_34_07(): Unit {
         let cou = "<div data-STYLE='你好仓颉！【】'><p><p><b style></b></p></div>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeValue("data-STYLE", "你好仓颉！【】")
 
@@ -88,7 +88,7 @@ public class NodeTest {
     @TestCase
     func testElement_34_08(): Unit {
         let cou = "<div /OP='/TT'><p><p><b style></b></p></div>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeValue("/OP", "/TT")
         @Assert(0,sc.toString().size)

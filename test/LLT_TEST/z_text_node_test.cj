@@ -1,4 +1,4 @@
-package soup4cj
+package html4cj
 
 /*
  * Test TextNodes
@@ -25,7 +25,7 @@ public class TextNodeTest {
     @TestCase
     public func testTextBean(): Unit {
         // 2
-        let doc: Document = Soup4cj.parse("<p>One <span>two &amp;</span> three &amp;</p>")
+        let doc: Document = Html4cj.parse("<p>One <span>two &amp;</span> three &amp;</p>")
         let p: Element = doc.select("p").first().getOrThrow()
         let span: Element = doc.select("span").first().getOrThrow()
         @Assert("two &", span.text())
@@ -45,7 +45,7 @@ public class TextNodeTest {
     @TestCase
     public func testSplitText(): Unit {
         // 3
-        let doc: Document = Soup4cj.parse("<div>Hello there</div>")
+        let doc: Document = Html4cj.parse("<div>Hello there</div>")
         let div: Element = doc.select("div").first().getOrThrow()
         let tn: TextNode = (div.childNode(0) as TextNode).getOrThrow()
         let tail: TextNode = tn.splitText(6)
@@ -61,7 +61,7 @@ public class TextNodeTest {
     @TestCase
     public func testSplitAnEmbolden(): Unit {
         // 4
-        let doc: Document = Soup4cj.parse("<div>Hello there</div>")
+        let doc: Document = Html4cj.parse("<div>Hello there</div>")
         let div: Element = doc.select("div").first().getOrThrow()
         let tn: TextNode = (div.childNode(0) as TextNode).getOrThrow()
         let tail: TextNode = tn.splitText(6)
@@ -76,7 +76,7 @@ public class TextNodeTest {
     @TestCase
     func testSplitTextValidation(): Unit {
         // 5
-        let doc: Document = Soup4cj.parse("<div>Hello there</div>")
+        let doc: Document = Html4cj.parse("<div>Hello there</div>")
         let div: Element = doc.expectFirst("div")
         let tn: TextNode = (div.childNode(0) as TextNode).getOrThrow()
         try {
@@ -98,7 +98,7 @@ public class TextNodeTest {
     @TestCase
     public func testWithSupplementaryCharacter(): Unit {
         // 6
-        let doc: Document = Soup4cj.parse('\u{210C1}'.toString())
+        let doc: Document = Html4cj.parse('\u{210C1}'.toString())
         let t: TextNode = doc.body().textNodes()[0]
         @Assert('\u{210C1}'.toString(), t.outerHtml().trim())
 
@@ -108,7 +108,7 @@ public class TextNodeTest {
     @TestCase
     public func testLeadNodesHaveNoChildren(): Unit {
         // 7
-        let doc: Document = Soup4cj.parse("<div>Hello there</div>")
+        let doc: Document = Html4cj.parse("<div>Hello there</div>")
         let div: Element = doc.select("div").first().getOrThrow()
         let tn: TextNode = (div.childNode(0) as TextNode).getOrThrow()
         let nodes: ArrayList<Node> = tn.childNodes()
@@ -189,7 +189,7 @@ public class TextNodeTest {
     public func testHasTextWhenIterating(): Unit {
         // 11
         // https://github.com/jhy/jsoup/issues/1170
-        let doc: Document = Soup4cj.parse("<div>One <p>Two <p>Three")
+        let doc: Document = Html4cj.parse("<div>One <p>Two <p>Three")
         var foundFirst: Bool = false
         for (el in doc.getAllElements()) {
             for (node in el.childNodes()) {

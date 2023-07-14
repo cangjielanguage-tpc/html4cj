@@ -1,4 +1,4 @@
-package soup4cj
+package html4cj
 
 @Test
 public class HtmTest {
@@ -6,7 +6,7 @@ public class HtmTest {
     public func baiduTest(): Unit {
         let inFile = File.readFrom("test/htmltests/baidu.htm")
         let content = String.fromUtf8(inFile)
-        let doc = Soup4cj.parse(content)
+        let doc = Html4cj.parse(content)
         @Assert(356371, doc.body().html().size)
     }
 }

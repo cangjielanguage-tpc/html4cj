@@ -1,6 +1,6 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 
 main(): Int64 {
     var textNode1: TextNode = TextNode("这是一个文本")

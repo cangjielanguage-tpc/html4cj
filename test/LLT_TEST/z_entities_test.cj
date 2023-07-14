@@ -1,4 +1,4 @@
-package soup4cj
+package html4cj
 
 @Test
 public class EntitiesTest {
@@ -183,7 +183,7 @@ public class EntitiesTest {
     public func letterDigitEntities(): Unit {
         // 13
         var html: String = "<p>&sup1;&sup2;&sup3;&frac14;&frac12;&frac34;</p>"
-        var doc: Document = Soup4cj.parse(html)
+        var doc: Document = Html4cj.parse(html)
         doc.outputSettings().charset("ascii")
         var p: Element = doc.select("p").first().getOrThrow()
         @Assert("&sup1;&sup2;&sup3;&frac14;&frac12;&frac34;", p.html())
@@ -208,7 +208,7 @@ public class EntitiesTest {
         // 15
         // https://github.com/jhy/jsoup/issues/528 - < is OK in HTML attribute values, but not in XML
         var docHtml: String = "<a title='<p>One</p>'>One</a>"
-        var doc: Document = Soup4cj.parse(docHtml)
+        var doc: Document = Html4cj.parse(docHtml)
         var element: Element = doc.select("a").first().getOrThrow()
         doc.outputSettings().escapeMode(base)
         @Assert("<a title=\"<p>One</p>\">One</a>", element.outerHtml())
@@ -225,9 +225,9 @@ public class EntitiesTest {
         // we escape ascii control characters in both HTML and XML for compatibility. Required in XML and probably
         // easier to read in HTML
         var input: String = "<a foo=\"&#x1b;esc&#x7;bell\">Text &#x1b; &#x7;</a>"
-        var doc: Document = Soup4cj.parse(input)
+        var doc: Document = Html4cj.parse(input)
         @Assert(input, doc.body().html())
-        var xml: Document = Soup4cj.parse(input, "", Parser.xmlParser())
+        var xml: Document = Html4cj.parse(input, "", Parser.xmlParser())
         @Assert(input, xml.html())
 
         println("Pass16")

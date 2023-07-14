@@ -1,4 +1,4 @@
-package soup4cj
+package html4cj
 
 /*
  * Token queue tests.
@@ -105,7 +105,7 @@ public class TokenQueueTest {
     }
 
     private static func validateNestedQuotes(html: String, selector: String) {
-        @Assert("#identifier", Soup4cj.parse(html).select(selector).first().getOrThrow().cssSelector())
+        @Assert("#identifier", Html4cj.parse(html).select(selector).first().getOrThrow().cssSelector())
     }
 
     @TestCase
@@ -122,7 +122,7 @@ public class TokenQueueTest {
 
     @TestCase
     public func testQuotedPattern(): Unit {
-        let doc = Soup4cj.parse(#"<div>\) foo1</div><div>( foo2</div><div>1) foo3</div>"#)
+        let doc = Html4cj.parse(#"<div>\) foo1</div><div>( foo2</div><div>1) foo3</div>"#)
         let s1 = doc.select(#"div:matches(\\\))"#)[0].childNode(0).toString()
         @Assert("\n\\) foo1", s1)
         let s2 = doc.select(#"div:matches(\()"#)[0].childNode(0).toString()

@@ -1,6 +1,6 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
-from soup4cj import soup4cj.*
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 from std import regex.*
@@ -10,7 +10,7 @@ public class NodeTest {
     @TestCase
     func testElement_57_01(): Unit {
         let cou = "<input value='one' /><textarea>two</textarea>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("input")
         let sc = str.val()
         @Assert(3,sc.size)
@@ -20,7 +20,7 @@ public class NodeTest {
     @TestCase
     func testElement_57_02(): Unit {
         let cou = "<input value='one' /><textarea>twoss</textarea>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("textarea")
         let sc = str.val()
         @Assert(5,sc.size)
@@ -30,7 +30,7 @@ public class NodeTest {
     @TestCase
     func testElement_57_03(): Unit {
         let cou = "<input value='one' /><textarea>twoss</textarea>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("textarea")
         let sc = str.val("你好仓颉！【】")
         @Assert(28,sc.toString().size)
@@ -40,7 +40,7 @@ public class NodeTest {
     @TestCase
     func testElement_57_04(): Unit {
         let cou = "<input value='one' /><textarea>twoss</textarea>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("textarea")
         let sc = str.val("")
         @Assert(21,sc.toString().size)
@@ -50,7 +50,7 @@ public class NodeTest {
     @TestCase
     func testElement_57_05(): Unit {
         let cou = "<input value='one' /><textarea>twoss</textarea>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("textarea")
         let sc = str.val("data-sse")
         @Assert(29,sc.toString().size)
@@ -60,7 +60,7 @@ public class NodeTest {
     @TestCase
     func testElement_57_06(): Unit {
         let cou = "<input value='one' /><textarea>twoss</textarea>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("textarea")
         let sc = str.val("/ttn")
         @Assert(25,sc.toString().size)
@@ -70,7 +70,7 @@ public class NodeTest {
     @TestCase
     func testElement_57_07(): Unit {
         let cou = "<input value='one' /><textarea>twoss</textarea>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("textarea")
         let darss = generateHTMLStr().toString()
         let sc = str.val(darss)

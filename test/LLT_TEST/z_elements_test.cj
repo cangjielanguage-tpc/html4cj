@@ -1,4 +1,4 @@
-package soup4cj
+package html4cj
 
 /*
  * Tests for ElementList.
@@ -9,7 +9,7 @@ public class ElementsTest {
     public func filter(): Unit {
         let h: String =
             "<p>Excl</p><div class=headline><p>Hello</p><p>There</p></div><div class=headline><h1>Headline</h1></div>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         let els: Elements = doc.select(".headline").select("p")
         @Assert(2, els.size)
         @Assert("Hello", els[0].text())
@@ -19,7 +19,7 @@ public class ElementsTest {
     @TestCase
     public func attributes(): Unit {
         let h: String = "<p title=foo><p title=bar><p class=foo><p class=bar>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         let withTitle: Elements = doc.select("p[title]")
         @Assert(2, withTitle.size)
         @Assert(withTitle.hasAttr("title"))
@@ -38,7 +38,7 @@ public class ElementsTest {
 
     @TestCase
     public func hasAttr(): Unit {
-        let doc: Document = Soup4cj.parse("<p title=foo><p title=bar><p class=foo><p class=bar>")
+        let doc: Document = Html4cj.parse("<p title=foo><p title=bar><p class=foo><p class=bar>")
         let ps: Elements = doc.select("p")
         @Assert(ps.hasAttr("class"))
         @Assert(false,ps.hasAttr("style"))
@@ -46,7 +46,7 @@ public class ElementsTest {
 
     @TestCase
     public func hasAbsAttr(): Unit {
-        let doc: Document = Soup4cj.parse("<a id=1 href='/foo'>One</a> <a id=2 href='https://jsoup.org'>Two</a>")
+        let doc: Document = Html4cj.parse("<a id=1 href='/foo'>One</a> <a id=2 href='https://jsoup.org'>Two</a>")
         let one: Elements = doc.select("#1")
         let two: Elements = doc.select("#2")
         let both: Elements = doc.select("a")
@@ -60,14 +60,14 @@ public class ElementsTest {
 
     @TestCase
     public func attr(): Unit {
-        let doc: Document = Soup4cj.parse("<p title=foo><p title=bar><p class=foo><p class=bar>")
+        let doc: Document = Html4cj.parse("<p title=foo><p title=bar><p class=foo><p class=bar>")
         let classVal: String = doc.select("p").attr("class")
         @Assert("foo", classVal)
     }
 
     @TestCase
     public func absAttr(): Unit {
-        let doc: Document = Soup4cj.parse("<a id=1 href='/foo'>One</a> <a id=2 href='https://jsoup.org'>Two</a>")
+        let doc: Document = Html4cj.parse("<a id=1 href='/foo'>One</a> <a id=2 href='https://jsoup.org'>Two</a>")
         let one: Elements = doc.select("#1")
         let two: Elements = doc.select("#2")
         let both: Elements = doc.select("a")
@@ -79,7 +79,7 @@ public class ElementsTest {
 
     @TestCase
     public func classes(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p class='mellow yellow'></p><p class='red green'></p>")
+        let doc: Document = Html4cj.parse("<div><p class='mellow yellow'></p><p class='red green'></p>")
         let els: Elements = doc.select("p")
         @Assert(els.hasClass("red"))
         @Assert(false,els.hasClass("blue"))
@@ -92,7 +92,7 @@ public class ElementsTest {
 
     @TestCase
     public func hasClassCaseInsensitive(): Unit {
-        let els: Elements = Soup4cj.parse("<p Class=One>One <p class=Two>Two <p CLASS=THREE>THREE").select("p")
+        let els: Elements = Html4cj.parse("<p Class=One>One <p class=Two>Two <p CLASS=THREE>THREE").select("p")
         let one: Element = els[0]
         let two: Element = els[1]
         let thr: Element = els[2]
@@ -107,13 +107,13 @@ public class ElementsTest {
     @TestCase
     public func text(): Unit {
         let h: String = "<div><p>Hello<p>there<p>world</div>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         @Assert("Hello there world", doc.select("div > *").text())
     }
 
     @TestCase
     public func hasText(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p>Hello</p></div><div><p></p></div>")
+        let doc: Document = Html4cj.parse("<div><p>Hello</p></div><div><p></p></div>")
         let divs: Elements = doc.select("div")
         @Assert(divs.hasText())
         @Assert(false,doc.select("div + div").hasText())
@@ -121,21 +121,21 @@ public class ElementsTest {
 
     @TestCase
     public func html(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p>Hello</p></div><div><p>There</p></div>")
+        let doc: Document = Html4cj.parse("<div><p>Hello</p></div><div><p>There</p></div>")
         let divs: Elements = doc.select("div")
         @Assert("<p>Hello</p>\n<p>There</p>", divs.html())
     }
 
     @TestCase
     public func outerHtml(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p>Hello</p></div><div><p>There</p></div>")
+        let doc: Document = Html4cj.parse("<div><p>Hello</p></div><div><p>There</p></div>")
         let divs: Elements = doc.select("div")
         @Assert("<div><p>Hello</p></div><div><p>There</p></div>", TextUtil.stripNewlines(divs.outerHtml()))
     }
 
     @TestCase
     public func setHtml(): Unit {
-        let doc: Document = Soup4cj.parse("<p>One</p><p>Two</p><p>Three</p>")
+        let doc: Document = Html4cj.parse("<p>One</p><p>Two</p><p>Three</p>")
         let ps: Elements = doc.select("p")
         ps.prepend("<b>Bold</b>").append("<i>Ital</i>")
         @Assert("<p><b>Bold</b>Two<i>Ital</i></p>", TextUtil.stripNewlines(ps[1].outerHtml()))
@@ -145,7 +145,7 @@ public class ElementsTest {
 
     @TestCase
     public func val(): Unit {
-        let doc: Document = Soup4cj.parse("<input value='one' /><textarea>two</textarea>")
+        let doc: Document = Html4cj.parse("<input value='one' /><textarea>two</textarea>")
         let els: Elements = doc.select("input, textarea")
         @Assert(2, els.size)
         @Assert("one", els.val())
@@ -158,14 +158,14 @@ public class ElementsTest {
 
     @TestCase
     public func before(): Unit {
-        let doc: Document = Soup4cj.parse("<p>This <a>is</a> <a>jsoup</a>.</p>")
+        let doc: Document = Html4cj.parse("<p>This <a>is</a> <a>jsoup</a>.</p>")
         doc.select("a").before("<span>foo</span>")
         @Assert("<p>This <span>foo</span><a>is</a> <span>foo</span><a>jsoup</a>.</p>", TextUtil.stripNewlines(doc.body().html()))
     }
 
     @TestCase
     public func after(): Unit {
-        let doc: Document = Soup4cj.parse("<p>This <a>is</a> <a>jsoup</a>.</p>")
+        let doc: Document = Html4cj.parse("<p>This <a>is</a> <a>jsoup</a>.</p>")
         doc.select("a").after("<span>foo</span>")
         @Assert("<p>This <a>is</a><span>foo</span> <a>jsoup</a><span>foo</span>.</p>", TextUtil.stripNewlines(doc.body().html()))
     }
@@ -173,7 +173,7 @@ public class ElementsTest {
     @TestCase
     public func wrap(): Unit {
         let h: String = "<p><b>This</b> is <b>jsoup</b></p>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         doc.select("b").wrap("<i></i>")
         @Assert("<p><i><b>This</b></i> is <i><b>jsoup</b></i></p>", doc.body().html())
     }
@@ -181,7 +181,7 @@ public class ElementsTest {
     @TestCase
     public func wrapDiv(): Unit {
         let h: String = "<p><b>This</b> is <b>jsoup</b>.</p> <p>How do you like it?</p>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         doc.select("p").wrap("<div></div>")
         @Assert(
             "<div>\n <p><b>This</b> is <b>jsoup</b>.</p>\n</div>\n<div>\n <p>How do you like it?</p>\n</div>",
@@ -191,7 +191,7 @@ public class ElementsTest {
     @TestCase
     public func unwrap(): Unit {
         let h: String = "<div><font>One</font> <font><a href=\"/\">Two</a></font></div"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         doc.select("font").unwrap()
         @Assert("<div>One <a href=\"/\">Two</a></div>", TextUtil.stripNewlines(doc.body().html()))
     }
@@ -199,7 +199,7 @@ public class ElementsTest {
     @TestCase
     public func unwrapP(): Unit {
         let h: String = "<p><a>One</a> Two</p> Three <i>Four</i> <p>Fix <i>Six</i></p>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         doc.select("p").unwrap()
         @Assert("<a>One</a> Two Three <i>Four</i> Fix <i>Six</i>", TextUtil.stripNewlines(doc.body().html()))
     }
@@ -207,14 +207,14 @@ public class ElementsTest {
     @TestCase
     public func unwrapKeepsSpace(): Unit {
         let h: String = "<p>One <span>two</span> <span>three</span> four</p>"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         doc.select("span").unwrap()
         @Assert("<p>One two three four</p>", doc.body().html())
     }
 
     @TestCase
     public func empty(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p>Hello <b>there</b></p> <p>now!</p></div>")
+        let doc: Document = Html4cj.parse("<div><p>Hello <b>there</b></p> <p>now!</p></div>")
         doc.outputSettings().prettyPrint(false)
         doc.select("p").empty()
         @Assert("<div><p></p> <p></p></div>", doc.body().html())
@@ -222,7 +222,7 @@ public class ElementsTest {
 
     @TestCase
     public func remove(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p>Hello <b>there</b></p> jsoup <p>now!</p></div>")
+        let doc: Document = Html4cj.parse("<div><p>Hello <b>there</b></p> jsoup <p>now!</p></div>")
         doc.outputSettings().prettyPrint(false)
         doc.select("p").remove()
         @Assert("<div> jsoup </div>", doc.body().html())
@@ -231,7 +231,7 @@ public class ElementsTest {
     @TestCase
     public func eq(): Unit {
         let h: String = "<p>Hello<p>there<p>world"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         @Assert("there", doc.select("p").eq(1).text())
         @Assert("there", doc.select("p")[1].text())
     }
@@ -239,7 +239,7 @@ public class ElementsTest {
     @TestCase
     public func check(): Unit {
         let h: String = "<p>Hello<p title=foo>there<p>world"
-        let doc: Document = Soup4cj.parse(h)
+        let doc: Document = Html4cj.parse(h)
         let ps: Elements = doc.select("p")
         @Assert(ps.check("[title=foo]"))
         @Assert(false,ps.check("[title=bar]"))
@@ -247,7 +247,7 @@ public class ElementsTest {
 
     @TestCase
     public func parents(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p>Hello</p></div><p>There</p>")
+        let doc: Document = Html4cj.parse("<div><p>Hello</p></div><p>There</p>")
         let parents: Elements = doc.select("p").parents()
         @Assert(3, parents.size)
         @Assert("div", parents[0].tagName())
@@ -257,7 +257,7 @@ public class ElementsTest {
 
     @TestCase
     public func not(): Unit {
-        let doc: Document = Soup4cj.parse("<div id=1><p>One</p></div> <div id=2><p><span>Two</span></p></div>")
+        let doc: Document = Html4cj.parse("<div id=1><p>One</p></div> <div id=2><p><span>Two</span></p></div>")
         let div1: Elements = doc.select("div").not(":has(p > span)")
         @Assert(1, div1.size)
         @Assert("1", div1.first().getOrThrow().id())
@@ -268,14 +268,14 @@ public class ElementsTest {
 
     @TestCase
     public func tagNameSet(): Unit {
-        let doc: Document = Soup4cj.parse("<p>Hello <i>there</i> <i>now</i></p>")
+        let doc: Document = Html4cj.parse("<p>Hello <i>there</i> <i>now</i></p>")
         doc.select("i").tagName("em")
         @Assert("<p>Hello <em>there</em> <em>now</em></p>", doc.body().html())
     }
 
     @TestCase
     public func traverse(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p>Hello</p></div><div>There</div>")
+        let doc: Document = Html4cj.parse("<div><p>Hello</p></div><div>There</div>")
         let accum: StringBuilder = StringBuilder()
         doc.select("div").traverse(MyVisitor(accum))
         @Assert("<div><p><#text></#text></p></div><div><#text></#text></div>", accum.toString())
@@ -283,7 +283,7 @@ public class ElementsTest {
 
     @TestCase
     public func forms(): Unit {
-        let doc: Document = Soup4cj.parse("<form id=1><input name=q></form><div /><form id=2><input name=f></form>")
+        let doc: Document = Html4cj.parse("<form id=1><input name=q></form><div /><form id=2><input name=f></form>")
         let els: Elements = doc.select("form, div")
         @Assert(3, els.size)
         let forms: ArrayList<FormElement> = els.forms()
@@ -294,7 +294,7 @@ public class ElementsTest {
 
     @TestCase
     public func comments(): Unit {
-        let doc: Document = Soup4cj.parse("<!-- comment1 --><p><!-- comment2 --><p class=two><!-- comment3 -->")
+        let doc: Document = Html4cj.parse("<!-- comment1 --><p><!-- comment2 --><p class=two><!-- comment3 -->")
         let comments: ArrayList<Comment> = doc.select("p").comments()
         @Assert(2, comments.size)
         @Assert(" comment2 ", comments[0].getData())
@@ -306,7 +306,7 @@ public class ElementsTest {
 
     @TestCase
     public func textNodes(): Unit {
-        let doc: Document = Soup4cj.parse("One<p>Two<a>Three</a><p>Four</p>Five")
+        let doc: Document = Html4cj.parse("One<p>Two<a>Three</a><p>Four</p>Five")
         let textNodes: ArrayList<TextNode> = doc.select("p").textNodes()
         @Assert(2, textNodes.size)
         @Assert("Two", textNodes[0].text())
@@ -315,12 +315,12 @@ public class ElementsTest {
 
     @TestCase
     public func dataNodes(): Unit {
-        var doc: Document = Soup4cj.parse("<p>One</p><script>Two</script><style>Three</style>")
+        var doc: Document = Html4cj.parse("<p>One</p><script>Two</script><style>Three</style>")
         let dataNodes: ArrayList<DataNode> = doc.select("p, script, style").dataNodes()
         @Assert(2, dataNodes.size)
         @Assert("Two", dataNodes[0].getWholeData())
         @Assert("Three", dataNodes[1].getWholeData())
-        doc = Soup4cj.parse("<head><script type=application/json><crux></script><script src=foo>Blah</script>")
+        doc = Html4cj.parse("<head><script type=application/json><crux></script><script src=foo>Blah</script>")
         let script: Elements = doc.select("script[type=application/json]")
         let scriptNode: ArrayList<DataNode> = script.dataNodes()
         @Assert(1, scriptNode.size)
@@ -334,13 +334,13 @@ public class ElementsTest {
 
     @TestCase
     public func nodesEmpty(): Unit {
-        let doc: Document = Soup4cj.parse("<p>")
+        let doc: Document = Html4cj.parse("<p>")
         @Assert(0, doc.select("form").textNodes().size)
     }
 
     @TestCase
     public func classWithHyphen(): Unit {
-        let doc: Document = Soup4cj.parse("<p class='tab-nav'>Check</p>")
+        let doc: Document = Html4cj.parse("<p class='tab-nav'>Check</p>")
         let els: Elements = doc.getElementsByClass("tab-nav")
         @Assert(1, els.size)
         @Assert("Check", els.text())
@@ -348,7 +348,7 @@ public class ElementsTest {
 
     @TestCase
     public func siblings(): Unit {
-        let doc: Document = Soup4cj.parse("<div><p>1<p>2<p>3<p>4<p>5<p>6</div><div><p>7<p>8<p>9<p>10<p>11<p>12</div>")
+        let doc: Document = Html4cj.parse("<div><p>1<p>2<p>3<p>4<p>5<p>6</div><div><p>7<p>8<p>9<p>10<p>11<p>12</div>")
 
         // gets p4 and p10
         let els: Elements = doc.select("p:eq(3)")
@@ -393,7 +393,7 @@ public class ElementsTest {
 
     @TestCase
     public func eachText(): Unit {
-        let doc: Document = Soup4cj.parse(
+        let doc: Document = Html4cj.parse(
             "<div><p>1<p>2<p>3<p>4<p>5<p>6</div><div><p>7<p>8<p>9<p>10<p>11<p>12<p></p></div>")
         let divText: ArrayList<String> = doc.select("div").eachText()
         @Assert(2, divText.size)
@@ -413,7 +413,7 @@ public class ElementsTest {
 
     @TestCase
     public func eachAttr(): Unit {
-        let doc: Document = Soup4cj.parse(
+        let doc: Document = Html4cj.parse(
             "<div><a href='/foo'>1</a><a href='http://example.com/bar'>2</a><a href=''>3</a><a>4</a>",
             "http://example.com"
         )

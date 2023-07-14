@@ -1,10 +1,10 @@
-package soup4cj
+package html4cj
 
 @Test
 public class CommentTest {
-    private let comment: Comment = soup4cj.Comment(" This is one heck of a comment! ")
+    private let comment: Comment = html4cj.Comment(" This is one heck of a comment! ")
 
-    private let decl: Comment = soup4cj.Comment("?xml encoding='ISO-8859-1'?")
+    private let decl: Comment = html4cj.Comment("?xml encoding='ISO-8859-1'?")
 
     @TestCase
     public func nodeName(): Unit {
@@ -26,9 +26,9 @@ public class CommentTest {
     public func testToString(): Unit {
         // 3
         @Assert("<!-- This is one heck of a comment! -->", comment.toString())
-        var doc: Document = Soup4cj.parse("<div><!-- comment--></div>")
+        var doc: Document = Html4cj.parse("<div><!-- comment--></div>")
         @Assert("<div>\n <!-- comment-->\n</div>", doc.body().html())
-        doc = Soup4cj.parse("<p>One<!-- comment -->Two</p>")
+        doc = Html4cj.parse("<p>One<!-- comment -->Two</p>")
         @Assert("<p>One<!-- comment -->Two</p>", doc.body().html())
         @Assert("OneTwo", doc.text())
 
@@ -38,7 +38,7 @@ public class CommentTest {
     @TestCase
     public func testHtmlNoPretty(): Unit {
         // 4
-        var doc: Document = Soup4cj.parse("<!-- a simple comment -->")
+        var doc: Document = Html4cj.parse("<!-- a simple comment -->")
         doc.outputSettings().prettyPrint(false)
         @Assert("<!-- a simple comment --><html><head></head><body></body></html>", doc.html())
         var node: Node = doc.childNode(0)
@@ -81,7 +81,7 @@ public class CommentTest {
     @TestCase
     public func initTest(): Unit {
         // 8
-        var commentNode: Comment = soup4cj.Comment("public override func clone(): Comment")
+        var commentNode: Comment = html4cj.Comment("public override func clone(): Comment")
         @Assert(commentNode.nodeName(), "#comment")
         @Assert(commentNode.getData(), "public override func clone(): Comment")
         commentNode.setData("注释")
@@ -90,7 +90,7 @@ public class CommentTest {
         @Assert(commentNode.isXmlDeclaration(), false)
         commentNode.asXmlDeclaration()
 
-        var commentNode1: Comment = soup4cj.Comment("?xml encoding='ISO-8859-1'?")
+        var commentNode1: Comment = html4cj.Comment("?xml encoding='ISO-8859-1'?")
         @Assert(commentNode1.nodeName(), "#comment")
         @Assert(commentNode1.getData(), "?xml encoding='ISO-8859-1'?")
         @Assert(commentNode1.toString(), "<!--?xml encoding='ISO-8859-1'?-->")

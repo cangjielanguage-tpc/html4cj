@@ -1,6 +1,6 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
-from soup4cj import soup4cj.*
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -28,7 +28,7 @@ public class ParserTest {
     func testParser_03_03(): Unit {
         let html = "Hello Cang!@#$%^&*()_+:<>?|jie Lang"
         var parser = Parser.htmlParser().setTrackErrors(-3)
-        let src = Soup4cj.parse(html, "http://example.com", parser)
+        let src = Html4cj.parse(html, "http://example.com", parser)
         @Assert(94,src.toString().size)
     }
 
@@ -36,7 +36,7 @@ public class ParserTest {
     func testParser_03_04(): Unit {
         let html = "你好仓颉！【】"
         var parser = Parser.htmlParser().setTrackErrors(-1)
-        let src = Soup4cj.parse(html, "http://example.com", parser)
+        let src = Html4cj.parse(html, "http://example.com", parser)
         @Assert(56,src.toString().size)
     }
 
@@ -44,7 +44,7 @@ public class ParserTest {
     func testParser_03_05(): Unit {
         let html = "Hello Cang!@#$%^&*()_+:<>?|jie Lang"
         var parser = Parser.htmlParser().setTrackErrors(0)
-        let src = Soup4cj.parse(html, "http://example.com", parser)
+        let src = Html4cj.parse(html, "http://example.com", parser)
         @Assert(94,src.toString().size)
     }
 
@@ -52,7 +52,7 @@ public class ParserTest {
     func testParser_03_06(): Unit {
         let html = "<p>One</p href='no'>\n<!DOCTYPE html>\n&arrgh;<font />&#33 &amp &#xD800;<br /></div><foo"
         var parser = Parser.htmlParser().setTrackErrors(500)
-        let src = Soup4cj.parse(html, "http://example.com", parser)
+        let src = Html4cj.parse(html, "http://example.com", parser)
         @Assert(97,src.toString().size)
     }
 
@@ -60,7 +60,7 @@ public class ParserTest {
     func testParser_03_07(): Unit {
         let html = "<p>test<br/>test<br/></p>"
         var parser = Parser.htmlParser().setTrackErrors(Int64.Max)
-        let src = Soup4cj.parse(html, "http://example.com", parser)
+        let src = Html4cj.parse(html, "http://example.com", parser)
         @Assert(76,src.toString().size)
     }
 }

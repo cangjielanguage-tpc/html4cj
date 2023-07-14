@@ -1,7 +1,7 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
 //dependence:../util_test/createsourcedata.cj
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -9,7 +9,7 @@ from std import collection.*
    public static func parse(html: String, baseUri: String): Document
  */
 @Test
-public class Soup4cjTest {
+public class Html4cjTest {
     let sourceDataIns: SourceData = SourceData()
     let baseURL: ArrayList<String> = sourceDataIns.generateBaseURL()
     let HTMLStr: ArrayList<String> = sourceDataIns.generateHTMLStr()
@@ -18,8 +18,8 @@ public class Soup4cjTest {
     var returnFlag: Int64 = -1
     
     @TestCase
-    func testSoup4cj_parseByHtmlAndBaseUri_01(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr,baseURL[16]) // "http://jsoup.org/" 16
+    func testHtml4cj_parseByHtmlAndBaseUri_01(): Unit {
+        var doc: Document = Html4cj.parse(htmlStr,baseURL[16]) // "http://jsoup.org/" 16
         strRes = doc.head().toString()
         @Assert(sourceDataIns.parseString(strRes,false),"<head></head>") 
         strRes = doc.body().toString()
@@ -28,11 +28,11 @@ public class Soup4cjTest {
         strRes = els_1.outerHtml()
         @Assert(sourceDataIns.parseString(strRes,false),"<p>test_1</p>") 
 
-        doc = Soup4cj.parse(htmlStr,baseURL[6]) // uri不可达
+        doc = Html4cj.parse(htmlStr,baseURL[6]) // uri不可达
         strRes = doc.nodeName()
         @Assert(sourceDataIns.parseString(strRes,false),"#document") 
 
-        doc = Soup4cj.parse(htmlStr,baseURL[18]) // uri不可达 中文
+        doc = Html4cj.parse(htmlStr,baseURL[18]) // uri不可达 中文
         strRes = doc.charset()
         @Assert(sourceDataIns.parseString(strRes,false),"UTF-8") 
         els_1 = doc.select("div#type")
@@ -42,14 +42,14 @@ public class Soup4cjTest {
     }
 
     @TestCase
-    func testSoup4cj_parseByHtmlAndBaseUri_02(): Unit {
+    func testHtml4cj_parseByHtmlAndBaseUri_02(): Unit {
         htmlStr = """
                   """
-        var doc: Document = Soup4cj.parse(htmlStr,baseURL[16]) // "http://jsoup.org/" html为空
+        var doc: Document = Html4cj.parse(htmlStr,baseURL[16]) // "http://jsoup.org/" html为空
         strRes = doc.outerHtml()
         @Assert(sourceDataIns.parseString(strRes,false),"<html> <head></head> <body></body></html>") 
         htmlStr = HTMLStr[3]
-        doc = Soup4cj.parse(htmlStr,"") // uri空
+        doc = Html4cj.parse(htmlStr,"") // uri空
         strRes = doc.outerHtml()
         @Assert(sourceDataIns.parseString(strRes,false),"<html> <head>  <meta charset=\"utf-16\">  <title>SoupTest</title> </head> <body></body></html>") 
 
@@ -65,16 +65,16 @@ public class Soup4cjTest {
 
     
     @TestCase
-    func testSoup4cj_parseByHtmlAndBaseUri_03(): Unit {
+    func testHtml4cj_parseByHtmlAndBaseUri_03(): Unit {
         strRes = ""
         htmlStr = """
                   """
-        var doc: Document = Soup4cj.parse(htmlStr,"") //  html  uri均为空
+        var doc: Document = Html4cj.parse(htmlStr,"") //  html  uri均为空
         strRes = doc.outerHtml()
         @Assert(sourceDataIns.parseString(strRes,false),"<html> <head></head> <body></body></html>") 
 
         htmlStr = "<meta charset=\"utf-8\"> <title>HTML5新元素</title> </head> <body>  <video width=\"320\" height=\"240\" controls> <source src=\"movie.mp4\" type=\"video/mp4\"> <source src=\"movie.ogg\" type=\"video/ogg\"> 您的浏览器不支持 HTML5 video 标签。 </video>"
-        doc = Soup4cj.parse(htmlStr,"") // uri空
+        doc = Html4cj.parse(htmlStr,"") // uri空
         strRes = doc.outerHtml()
         strRes = doc.head().toString()
         @Assert(sourceDataIns.parseString(strRes),"<head><metacharset=\"utf-8\"><title>HTML5新元素</title></head>") 
@@ -90,10 +90,10 @@ public class Soup4cjTest {
     }
     
     @TestCase
-    func testSoup4cj_parseByHtmlAndBaseUri_04(): Unit {
+    func testHtml4cj_parseByHtmlAndBaseUri_04(): Unit {
         strRes = ""
         htmlStr = "<div身份='pseudo'><标签头>test_1 </标签尾></【加油 >"
-        var doc: Document = Soup4cj.parse(htmlStr,baseURL[15]) //uri可达
+        var doc: Document = Html4cj.parse(htmlStr,baseURL[15]) //uri可达
         strRes = doc.outerHtml()
         var eles_1:Elements = doc.select("div")
         strRes = eles_1.toString()
@@ -103,7 +103,7 @@ public class Soup4cjTest {
         @Assert(strRes,"")
 
         htmlStr = "<li> <div身份><标签头>test_1 </标签尾></【加油 >"
-        doc = Soup4cj.parse(htmlStr,"") 
+        doc = Html4cj.parse(htmlStr,"") 
         eles_1 = doc.select("li")
         strRes = eles_1.toString()
         @Assert(sourceDataIns.parseString(strRes,false),"<li><div身份>  &lt;标签头&gt;test_1 <!--/标签尾--><!--/【加油 --> </div身份></li>") // 同java
@@ -113,10 +113,10 @@ public class Soup4cjTest {
     }
     
     @TestCase
-    func testSoup4cj_parseByHtmlAndBaseUri_05(): Unit {
+    func testHtml4cj_parseByHtmlAndBaseUri_05(): Unit {
         strRes = ""
         htmlStr = generateHTMLStr(650) // html超长
-        var doc: Document = Soup4cj.parse(htmlStr,baseURL[16]) //uri可达
+        var doc: Document = Html4cj.parse(htmlStr,baseURL[16]) //uri可达
         var eles_1:Elements = doc.select("div#type").select("p")
         @Assert(eles_1.size ,650)
         strRes = eles_1.first().getOrThrow().toString()

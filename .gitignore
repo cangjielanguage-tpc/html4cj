@@ -18,5 +18,5 @@ temp_ci_lib/
 *.bc
 test/LLT/*.cj.macrocall
 test/LLT/*/*.cj.macrocall
-src/soup4cj/*_test.cj
-src/soup4cj/*_test.cjt
+src/html4cj/*_test.cj
+src/html4cj/*_test.cjt

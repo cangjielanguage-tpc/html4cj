@@ -1,6 +1,6 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
-from soup4cj import soup4cj.*
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -19,7 +19,7 @@ public class NodeTest {
         }
         @Assert(1,returntag)
 
-        var doc1 = Soup4cj.parse("<div><p>Hello")
+        var doc1 = Html4cj.parse("<div><p>Hello")
         let str = doc1.ownerDocument()
         match (str) {
             case Some(v) =>
@@ -32,7 +32,7 @@ public class NodeTest {
 
     @TestCase
     func testNode_08_02(): Unit {
-        var doc = Soup4cj.parse("<a id=1 href='/foo'>One</a> <a id=2 href='https://jsoup.org/'>Two</a>")
+        var doc = Html4cj.parse("<a id=1 href='/foo'>One</a> <a id=2 href='https://jsoup.org/'>Two</a>")
         var str = doc.select("#2").first().getOrThrow()
         @Assert(1,str.childNodeSize())
         str.childNode(0).remove()
@@ -41,7 +41,7 @@ public class NodeTest {
 
     @TestCase
     func testNode_08_03(): Unit {
-        var doc = Soup4cj.parse("<p>One <b>two</b> three</p>")
+        var doc = Html4cj.parse("<p>One <b>two</b> three</p>")
         var str = doc.select("b").first().getOrThrow()
         @Assert(1,str.childNodeSize())
         let sc = str.before("<span>foo</span>")
@@ -64,7 +64,7 @@ public class NodeTest {
 
     @TestCase
     func testNode_08_04(): Unit {
-        var doc = Soup4cj.parse("<p>One <b>two</b> three</p>")
+        var doc = Html4cj.parse("<p>One <b>two</b> three</p>")
         var str = doc.select("b").first().getOrThrow()
 
         str.before("<input value='one' /><textarea>two</textarea>")

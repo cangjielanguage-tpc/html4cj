@@ -1,4 +1,4 @@
-package soup4cj
+package html4cj
 
 /*
  * Tests XmlTreeBuilder.
@@ -35,7 +35,7 @@ public class XmlTreeBuilderTest {
     @TestCase
     public func testSupplyParserToJsoupClass(): Unit {
         let xml: String = "<doc><val>One<val>Two</val></bar>Three</doc>"
-        let doc: Document = Soup4cj.parse(xml, "http://foo.com/", Parser.xmlParser())
+        let doc: Document = Html4cj.parse(xml, "http://foo.com/", Parser.xmlParser())
         @Assert("<doc><val>One<val>Two</val>Three</val></doc>",
                 TextUtil.stripNewlines(doc.html()))
     }
@@ -45,9 +45,9 @@ public class XmlTreeBuilderTest {
     //     let xmlUrl: String = "http://direct.infohound.net/tools/jsoup-xml-test.xml"
     
     //     // parse with both xml and html parser, ensure different
-    //     let xmlDoc: Document = Soup4cj.connect(xmlUrl).parser(Parser.xmlParser()).get()
-    //     let htmlDoc: Document = Soup4cj.connect(xmlUrl).parser(Parser.htmlParser()).get()
-    //     let autoXmlDoc: Document = Soup4cj.connect(xmlUrl).get() // check connection auto detects xml, uses xml parser
+    //     let xmlDoc: Document = Html4cj.connect(xmlUrl).parser(Parser.xmlParser()).get()
+    //     let htmlDoc: Document = Html4cj.connect(xmlUrl).parser(Parser.htmlParser()).get()
+    //     let autoXmlDoc: Document = Html4cj.connect(xmlUrl).get() // check connection auto detects xml, uses xml parser
     
     //     @Assert("<doc><val>One<val>Two</val>Three</val></doc>",TextUtil.stripNewlines(xmlDoc.html()))
     //     @Assert(htmlDoc != xmlDoc)
@@ -62,24 +62,24 @@ public class XmlTreeBuilderTest {
         let content = String.fromUtf8(xmlFile)
 
         // let inStream: InputStream = FileInputStream(xmlFile)
-        let doc: Document = Soup4cj.parse(content, "http://foo.com", Parser.xmlParser())
+        let doc: Document = Html4cj.parse(content, "http://foo.com", Parser.xmlParser())
         @Assert("<doc><val>One<val>Two</val>Three</val></doc>",TextUtil.stripNewlines(doc.html()))
     }
 
     @TestCase
     public func testDoesNotForceSelfClosingKnownTags(): Unit {
         // html will force "<br>one</br>" to logically "<br />One<br />". XML should be stay "<br>one</br> -- don't recognise tag.
-        let htmlDoc: Document = Soup4cj.parse("<br>one</br>")
+        let htmlDoc: Document = Html4cj.parse("<br>one</br>")
         @Assert("<br>\none<br>", htmlDoc.body().html())
 
-        let xmlDoc: Document = Soup4cj.parse("<br>one</br>", "", Parser.xmlParser())
+        let xmlDoc: Document = Html4cj.parse("<br>one</br>", "", Parser.xmlParser())
         @Assert("<br>one</br>", xmlDoc.html())
     }
 
     @TestCase
     public func handlesXmlDeclarationAsDeclaration(): Unit {
         let html: String = "<?xml encoding='UTF-8' ?><body>One</body><!-- comment -->"
-        let doc: Document = Soup4cj.parse(html, "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse(html, "", Parser.xmlParser())
         @Assert("<?xml encoding=\"UTF-8\"?><body>One</body><!-- comment -->",doc.outerHtml())
         @Assert("#declaration", doc.childNode(0).nodeName())
         @Assert("#comment", doc.childNode(2).nodeName())
@@ -98,14 +98,14 @@ public class XmlTreeBuilderTest {
 
     @TestCase
     public func xmlParseDefaultsToHtmlOutputSyntax(): Unit {
-        let doc: Document = Soup4cj.parse("x", "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse("x", "", Parser.xmlParser())
         @Assert(Syntax.xmlSyntax, doc.outputSettings().syntax())
     }
 
     @TestCase
     public func testDoesHandleEOFInTag(): Unit {
         let html: String = "<img src=asdf onerror=\"alert(1)\" x="
-        let xmlDoc: Document = Soup4cj.parse(html, "", Parser.xmlParser())
+        let xmlDoc: Document = Html4cj.parse(html, "", Parser.xmlParser())
         @Assert("<img src=\"asdf\" onerror=\"alert(1)\" x=\"\" />", xmlDoc.html())
     }
 
@@ -113,17 +113,17 @@ public class XmlTreeBuilderTest {
     // public func testDetectCharsetEncodingDeclaration(): Unit {
     //     // let xmlFile: File = File(XmlTreeBuilder.class.getResource("/htmltests/xml-charset.xml").toURI())
     //     // let inStream: InputStream = FileInputStream(xmlFile)
-    //     // let doc: Document =  Soup4cj.parse(inStream, null, "http://example.com/", Parser.xmlParser())
+    //     // let doc: Document =  Html4cj.parse(inStream, null, "http://example.com/", Parser.xmlParser())
     //     let xmlFile: Array<Byte> = File.readFrom("test/htmltests/xml-charset.xml")
     //     let content = String.fromUtf8(xmlFile)
-    //     let doc: Document = Soup4cj.parse(content, "http://example.com/", Parser.xmlParser())
+    //     let doc: Document = Html4cj.parse(content, "http://example.com/", Parser.xmlParser())
     //     @Assert("ISO-8859-1", doc.charset())
     //     @Assert("<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><data>äöåéü</data>",TextUtil.stripNewlines(doc.html()))
     // }
     @TestCase
     public func testParseDeclarationAttributes(): Unit {
         let xml: String = "<?xml version='1' encoding='UTF-8' something='else'?><val>One</val>"
-        let doc: Document = Soup4cj.parse(xml, "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse(xml, "", Parser.xmlParser())
         let decl: XmlDeclaration = (doc.childNode(0) as XmlDeclaration).getOrThrow()
         @Assert("1", decl.attr("version"))
         @Assert("UTF-8", decl.attr("encoding"))
@@ -136,7 +136,7 @@ public class XmlTreeBuilderTest {
     public func testParseDeclarationWithoutAttributes(): Unit {
         let xml: String =
             "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<?myProcessingInstruction My Processing instruction.?>"
-        let doc: Document = Soup4cj.parse(xml, "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse(xml, "", Parser.xmlParser())
         let decl: XmlDeclaration = (doc.childNode(2) as XmlDeclaration).getOrThrow()
         @Assert("myProcessingInstruction", decl.name())
         @Assert(decl.hasAttr("My"))
@@ -146,7 +146,7 @@ public class XmlTreeBuilderTest {
     @TestCase
     public func caseSensitiveDeclaration(): Unit {
         let xml: String = "<?XML version='1' encoding='UTF-8' something='else'?>"
-        let doc: Document = Soup4cj.parse(xml, "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse(xml, "", Parser.xmlParser())
         @Assert("<?XML version=\"1\" encoding=\"UTF-8\" something=\"else\"?>", doc.outerHtml())
     }
 
@@ -165,14 +165,14 @@ public class XmlTreeBuilderTest {
     @TestCase
     public func preservesCaseByDefault(): Unit {
         let xml: String = "<CHECK>One</CHECK><TEST ID=1>Check</TEST>"
-        let doc: Document = Soup4cj.parse(xml, "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse(xml, "", Parser.xmlParser())
         @Assert("<CHECK>One</CHECK><TEST ID=\"1\">Check</TEST>", TextUtil.stripNewlines(doc.html()))
     }
 
     @TestCase
     public func appendPreservesCaseByDefault(): Unit {
         let xml: String = "<One>One</One>"
-        let doc: Document = Soup4cj.parse(xml, "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse(xml, "", Parser.xmlParser())
         let one: Elements = doc.select("One")
         one.append("<Two ID=2>Two</Two>")
         @Assert("<One>One<Two ID=\"2\">Two</Two></One>", TextUtil.stripNewlines(doc.html()))
@@ -181,21 +181,21 @@ public class XmlTreeBuilderTest {
     @TestCase
     public func disablesPrettyPrintingByDefault(): Unit {
         let xml: String = "\n\n<div><one>One</one><one>\n Two</one>\n</div>\n "
-        let doc: Document = Soup4cj.parse(xml, "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse(xml, "", Parser.xmlParser())
         @Assert(xml, doc.html())
     }
 
     @TestCase
     public func canNormalizeCase(): Unit {
         let xml: String = "<TEST ID=1>Check</TEST>"
-        let doc: Document = Soup4cj.parse(xml, "", Parser.xmlParser().settings(ParseSettings.htmlDefault))
+        let doc: Document = Html4cj.parse(xml, "", Parser.xmlParser().settings(ParseSettings.htmlDefault))
         @Assert("<test id=\"1\">Check</test>", TextUtil.stripNewlines(doc.html()))
     }
 
     @TestCase
     public func normalizesDiscordantTags(): Unit {
         let parser: Parser = Parser.xmlParser().settings(ParseSettings.htmlDefault)
-        let document: Document = Soup4cj.parse("<div>test</DIV><p></p>", "", parser)
+        let document: Document = Html4cj.parse("<div>test</DIV><p></p>", "", parser)
         @Assert("<div>test</div><p></p>", document.html())
         // was failing -> toString() = "<div>\n test\n <p></p>\n</div>"
     }
@@ -203,7 +203,7 @@ public class XmlTreeBuilderTest {
     @TestCase
     public func roundTripsCdata(): Unit {
         let xml: String = "<div id=1><![CDATA[\n<html>\n <foo><&amp;]]></div>"
-        let doc: Document = Soup4cj.parse(xml, "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse(xml, "", Parser.xmlParser())
 
         let div: Element = doc.getElementById("1").getOrThrow()
         @Assert("<html>\n <foo><&amp;", div.text())
@@ -219,7 +219,7 @@ public class XmlTreeBuilderTest {
     @TestCase
     public func cdataPreservesWhiteSpace(): Unit {
         let xml: String = "<script type=\"text/javascript\">//<![CDATA[\n\n  foo();\n//]]></script>"
-        let doc: Document = Soup4cj.parse(xml, "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse(xml, "", Parser.xmlParser())
         @Assert(xml, doc.outerHtml())
 
         @Assert("//\n\n  foo();\n//", doc.selectFirst("script").getOrThrow().text())
@@ -228,7 +228,7 @@ public class XmlTreeBuilderTest {
     @TestCase
     public func handlesDodgyXmlDecl(): Unit {
         let xml: String = "<?xml version='1.0'><val>One</val>"
-        let doc: Document = Soup4cj.parse(xml, "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse(xml, "", Parser.xmlParser())
         @Assert("One", doc.select("val").text())
     }
 
@@ -236,7 +236,7 @@ public class XmlTreeBuilderTest {
     public func handlesLTinScript(): Unit {
         // https://github.com/jhy/jsoup/issues/1139
         let html: String = "<script> var a=\"<?\"; var b=\"?>\"; </script>"
-        let doc: Document = Soup4cj.parse(html, "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse(html, "", Parser.xmlParser())
         @Assert("<script> var a=\"<!--?\"; var b=\"?-->\"; </script>", doc.html()) // converted from pseudo xmldecl to comment
     }
 
@@ -252,7 +252,7 @@ public class XmlTreeBuilderTest {
 
     @TestCase
     public func readerClosedAfterParse(): Unit {
-        let doc: Document = Soup4cj.parse("Hello", "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse("Hello", "", Parser.xmlParser())
         let treeBuilder: TreeBuilder = doc.parser().getTreeBuilder()
         @Assert(treeBuilder.reader.isNone())
         @Assert(treeBuilder.tokeniser.isNone())
@@ -262,7 +262,7 @@ public class XmlTreeBuilderTest {
     public func xmlParserEnablesXmlOutputAndEscapes(): Unit {
         // Test that when using the XML parser, the output mode and escape mode default to XHTML entities
         // https://github.com/jhy/jsoup/issues/1420
-        let doc: Document = Soup4cj.parse("<p one='&lt;two&gt;&copy'>Three</p>", "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse("<p one='&lt;two&gt;&copy'>Three</p>", "", Parser.xmlParser())
         @Assert(doc.outputSettings().syntax(), Syntax.xmlSyntax)
         @Assert(doc.outputSettings().escapeMode(), EscapeMode.xhtml)
         @Assert("<p one=\"&lt;two>©\">Three</p>", doc.html()) // only the < should be escaped
@@ -271,7 +271,7 @@ public class XmlTreeBuilderTest {
     @TestCase
     public func xmlSyntaxEscapesLtInAttributes(): Unit {
         // Regardless of the entity escape mode, make sure < is escaped in attributes when in XML
-        let doc: Document = Soup4cj.parse("<p one='&lt;two&gt;&copy'>Three</p>", "", Parser.xmlParser())
+        let doc: Document = Html4cj.parse("<p one='&lt;two&gt;&copy'>Three</p>", "", Parser.xmlParser())
         doc.outputSettings().escapeMode(EscapeMode.extended)
         doc.outputSettings().charset("ascii") // to make sure &copy; is output
         @Assert(doc.outputSettings().syntax(), Syntax.xmlSyntax)
@@ -281,7 +281,7 @@ public class XmlTreeBuilderTest {
     @TestCase
     func xmlOutputCorrectsInvalidAttributeNames(): Unit {
         let xml: String = "<body style=\"color: red\" \" name\"><div =\"\"></div></body>"
-        let doc: Document = Soup4cj.parse(xml, Parser.xmlParser())
+        let doc: Document = Html4cj.parse(xml, Parser.xmlParser())
         @Assert(Syntax.xmlSyntax, doc.outputSettings().syntax())
 
         let out: String = doc.html()
@@ -291,7 +291,7 @@ public class XmlTreeBuilderTest {
     @TestCase
     func customTagsAreFlyweights(): Unit {
         let xml: String = "<foo>Foo</foo><foo>Foo</foo><FOO>FOO</FOO><FOO>FOO</FOO>"
-        let doc: Document = Soup4cj.parse(xml, Parser.xmlParser())
+        let doc: Document = Html4cj.parse(xml, Parser.xmlParser())
         let els: Elements = doc.children()
 
         let t1: Tag = els[0].tag()

@@ -1,6 +1,6 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
-from soup4cj import soup4cj.*
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -9,7 +9,7 @@ public class NodeTest {
     @TestCase
     func testElement_08_01(): Unit {
         let cou = "<html><span><body><div><!-- a simple comment --><div></body></span></html>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.select("html")
         @Assert(sc.toString().contains("<!-- a simple comment -->"),true)
@@ -19,7 +19,7 @@ public class NodeTest {
     @TestCase
     func testElement_08_02(): Unit {
         let cou = "<html><span><body><div><!-- a simple comment --><div></body></span></html>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.select("span")
         @Assert(sc.toString().contains("<!-- a simple comment -->"),true)
@@ -29,7 +29,7 @@ public class NodeTest {
     @TestCase
     func testElement_08_03(): Unit {
         let cou = "<html><span><body><div><!-- a simple comment --><div></body></span></html>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.select("body")
         @Assert(sc.toString().contains("<!-- a simple comment -->"),true)
@@ -39,7 +39,7 @@ public class NodeTest {
     @TestCase
     func testElement_08_04(): Unit {
         let cou = "<html><span><body><div><!-- a simple comment --><div></body></span></html>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.select("div") 
         @Assert(sc.toString().contains("a simple comment -->"),true)
@@ -49,7 +49,7 @@ public class NodeTest {
     @TestCase
     func testElement_08_05(): Unit {
         let cou = "<html><span><body><中文><!-- a simple comment --></中文></body></span></html>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.select("中文")
         @Assert(sc.toString(),"")
@@ -59,7 +59,7 @@ public class NodeTest {
     @TestCase
     func testElement_08_06(): Unit {
         let cou = "<html><span><body><中文><!-- a simple comment --></中文></body></span></html>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         var returntag = -1
         try {
@@ -74,7 +74,7 @@ public class NodeTest {
     @TestCase
     func testElement_08_07(): Unit {
         let cou = "<html><span><body><￥%><!-- a simple comment --></￥%></body></span></html>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         var returntag = -1
         try {
@@ -89,7 +89,7 @@ public class NodeTest {
     @TestCase
     func testElement_08_08(): Unit {
         let cou = "<html><span><body><￥%><!-- a simple comment --></￥%></body></span></html>"
-        var doc = Soup4cj.parse(cou)
+        var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.select(TestEvaluator())
         @Assert(sc.toString().contains("<span>&lt;￥%&gt;<!-- a simple comment --><!--/￥%--></span>"),true)

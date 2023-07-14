@@ -1,7 +1,7 @@
-package soup4cj
+package html4cj
 
 @Test
-public class Soup4cjExceptionTest {
+public class Html4cjExceptionTest {
     @TestCase
     public func UncheckedIOExceptionTest(): Unit {
         // 1

@@ -1,7 +1,7 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
 //dependence:../util_test/createsourcedata.cj
-from soup4cj import soup4cj.*
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -18,7 +18,7 @@ public class SelectorTest {
 
     @TestCase
     func testSelector_selectByQueryAndIterable_01(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr)
+        var doc: Document = Html4cj.parse(htmlStr)
         var eles_enter:Elements = doc.select("div#type")
         var eles:Elements = Selector.select("div#type",eles_enter.iterator()) // root:Document
         strRes = eles.toString()
@@ -26,7 +26,7 @@ public class SelectorTest {
         strRes = eles.last().getOrThrow().toString()
         @Assert(sourceDataIns.parseString(strRes,false),"<div id=\"type\"><span>1</span></div>") 
 
-        doc = Soup4cj.parse(htmlStr2)
+        doc = Html4cj.parse(htmlStr2)
         eles_enter = doc.select("div#pseudo")
         eles = Selector.select("div#pseudo p:lt(2)",eles_enter.iterator())
         @Assert(eles.size,2) 
@@ -39,7 +39,7 @@ public class SelectorTest {
 
     @TestCase
     func testSelector_selectByQueryAndIterable_02(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr2)
+        var doc: Document = Html4cj.parse(htmlStr2)
         var eles_enter:Elements = doc.select("div#only")
         var it_1:Iterator<Element> = eles_enter.iterator()
         var eles:Elements  = Selector.select("div#only,div#type:contains(SOME TEXT before the) em",it_1) 
@@ -55,7 +55,7 @@ public class SelectorTest {
 
     @TestCase
     func testSelector_selectByQueryAndIterable_03(): Unit {
-        var doc: Document = Soup4cj.parse(htmlStr2)
+        var doc: Document = Html4cj.parse(htmlStr2)
         var eles_enter:Elements = doc.select("div#only")
         var it_1:Iterator<Element> = eles_enter.iterator()
         try {

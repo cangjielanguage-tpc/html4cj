@@ -1,6 +1,6 @@
-// 3rd_party_lib:soup4cj/build/soup4cj
-// 3rd_party_lib_ohos:soup4cj/build/aarch64-linux-ohos/soup4cj
-from soup4cj import soup4cj.*
+// 3rd_party_lib:html4cj/build/html4cj
+// 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
+from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
@@ -878,7 +878,7 @@ let elementStr15_17: String = """
 public class SelectorSelect01Test {
     @TestCase
     func selectorSelect01(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var elements: Elements = Selector.select(":root", document)
         @Assert(elements.size, 1)
         @Assert(elements[0].outerHtml(), elementStr1)
@@ -886,7 +886,7 @@ public class SelectorSelect01Test {
 
     @TestCase
     func selectorSelect02(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var elements: Elements = Selector.select("div :nth-child(5)", document)
         @Assert(elements.size, 1)
         @Assert(elements[0].outerHtml(), elementStr2_1)
@@ -898,7 +898,7 @@ public class SelectorSelect01Test {
 
     @TestCase
     func selectorSelect03(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var elements: Elements = Selector.select("div :nth-last-child(5)", document)
         @Assert(elements.size, 1)
         @Assert(elements[0].outerHtml(), elementStr3_1)
@@ -910,7 +910,7 @@ public class SelectorSelect01Test {
 
     @TestCase
     func selectorSelect04(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var elements: Elements = Selector.select("div :nth-of-type(5)", document)
         @Assert(elements.size, 1)
         @Assert(elements[0].outerHtml(), elementStr4_1)
@@ -921,7 +921,7 @@ public class SelectorSelect01Test {
 
     @TestCase
     func selectorSelect05(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var elements: Elements = Selector.select("div :nth-last-of-type(5)", document)
         @Assert(elements.size, 1)
         @Assert(elements[0].outerHtml(), elementStr5_1)
@@ -932,7 +932,7 @@ public class SelectorSelect01Test {
 
     @TestCase
     func selectorSelect06(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var elements: Elements = Selector.select("div :first-child", document)
         @Assert(elements.size, 14)
         @Assert(elements[0].outerHtml(), elementStr6_1)
@@ -953,7 +953,7 @@ public class SelectorSelect01Test {
 
     @TestCase
     func selectorSelect07(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var elements: Elements = Selector.select("div :last-child", document)
         @Assert(elements.size, 14)
         @Assert(elements[0].outerHtml(), elementStr7_1)
@@ -974,7 +974,7 @@ public class SelectorSelect01Test {
 
     @TestCase
     func selectorSelect08(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var elements: Elements = Selector.select("div :first-of-type", document)
         @Assert(elements.size, 22)
         @Assert(elements[0].outerHtml(), elementStr8_1)
@@ -1003,7 +1003,7 @@ public class SelectorSelect01Test {
 
     @TestCase
     func selectorSelect09(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var elements: Elements = Selector.select("div :last-of-type", document)
         @Assert(elements.size, 22)
         @Assert(elements[0].outerHtml(), elementStr9_1)
@@ -1032,7 +1032,7 @@ public class SelectorSelect01Test {
 
     @TestCase
     func selectorSelect10(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var elements: Elements = Selector.select("div :only-child", document)
         @Assert(elements.size, 8)
         @Assert(elements[0].outerHtml(), elementStr10_1)
@@ -1047,7 +1047,7 @@ public class SelectorSelect01Test {
 
     @TestCase
     func selectorSelect11(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var elements: Elements = Selector.select("div :only-of-type", document)
         @Assert(elements.size, 16)
         @Assert(elements[0].outerHtml(), elementStr11_1)
@@ -1070,7 +1070,7 @@ public class SelectorSelect01Test {
 
     @TestCase
     func selectorSelect12(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var elements: Elements = Selector.select("div :empty", document)
         @Assert(elements.size, 17)
         @Assert(elements[0].outerHtml(), elementStr12_1)
@@ -1094,7 +1094,7 @@ public class SelectorSelect01Test {
 
     @TestCase
     func selectorSelect13(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var elements: Elements = Selector.select("div :matchText", document)
         @Assert(elements.size, 38)
         @Assert(elements[0].outerHtml(), elementStr13_1)
@@ -1139,7 +1139,7 @@ public class SelectorSelect01Test {
 
     @TestCase
     func selectorSelect14(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var elements: Elements = Selector.select("div :matchesWholeOwnText(\n)", document)
         @Assert(elements.size, 17)
         @Assert(elements[0].outerHtml(), elementStr14_1)
@@ -1163,7 +1163,7 @@ public class SelectorSelect01Test {
 
     @TestCase
     func selectorSelect15(): Unit {
-        var document: Document = Soup4cj.parse(htmlStr)
+        var document: Document = Html4cj.parse(htmlStr)
         var elements: Elements = Selector.select("div :matchesWholeText(\\s{2,})", document)
         @Assert(elements.size, 17)
         @Assert(elements[0].outerHtml(), elementStr15_1)
