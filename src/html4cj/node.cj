@@ -117,8 +117,10 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
         }
         if (attributeKey.startsWith("abs:")) {
             var key: String = attributeKey.substring("abs:".size)
-            if (attributes().hasKeyIgnoreCase(key) && !absUrl(key).isEmpty()) {
-                return true
+            if (attributes().hasKeyIgnoreCase(key)) {
+                if (!absUrl(key).isEmpty()) {
+                    return true
+                }
             }
         }
         return attributes().hasKeyIgnoreCase(attributeKey)
@@ -182,7 +184,9 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
         Validate.notEmpty(attributeKey)
 
         // not using hasAttr, so that we don't recurse down hasAttr->absUrl
-        if (!(hasAttributes() && attributes().hasKeyIgnoreCase(attributeKey))) {
+        if (!hasAttributes()) {
+            return ""
+        }else if(!attributes().hasKeyIgnoreCase(attributeKey)){
             return ""
         }
         return StringUtil.resolve(baseUri(), attributes().getIgnoreCase(attributeKey))

@@ -85,11 +85,12 @@ public open class TextNode <: LeafNode {
         var normaliseWhite: Bool = prettyPrint && !Element.preserveWhitespace(parentNodeAll)
         var trimLikeBlock: Bool = parentElement != None && (parentElement().tag().isBlock() ||
             parentElement().tag().formatAsBlock())
+        var isNextSib :Bool = nextSibling() == None
         var trimLeading: Bool = false
         var trimTrailing: Bool = false
         if (normaliseWhite) {
             trimLeading = (trimLikeBlock && siblingIndexInt == 0) || parentNodeAll.instanceof<Document>()
-            trimTrailing = trimLikeBlock && nextSibling() == None
+            trimTrailing = trimLikeBlock && isNextSib
 
             // if this text is just whitespace, and the next node will cause an indent, skip this text
             var next: ?Node = nextSibling()
@@ -111,8 +112,23 @@ public open class TextNode <: LeafNode {
             if (couldSkip && isBlank) {
                 return
             }
-            if ((siblingIndexInt == 0 && parentElement != None && parentElement().tag().formatAsBlock() && !isBlank) || (out.
-            outline() && siblingNodes().size > 0 && !isBlank) || (siblingIndexInt > 0 && isNode(prev, "br"))) {
+            var doIndent: Bool = false
+            if (siblingIndexInt == 0 && parentElement != None && parentElement().tag().formatAsBlock() && !isBlank) {
+                doIndent = true
+            }
+            if (!doIndent) {
+                if (out.outline()) {
+                    if (siblingNodes().size > 0 && !isBlank) {
+                        doIndent = true
+                    }
+                }
+            }
+            if (!doIndent && siblingIndexInt > 0) {
+                if (isNode(prev, "br")) {
+                    doIndent = true
+                }
+            }
+            if (doIndent) {
                 // special case wrap on inline <br> - doesn't make sense as a block tag) 
                 indent(accum, depth, out)
             }

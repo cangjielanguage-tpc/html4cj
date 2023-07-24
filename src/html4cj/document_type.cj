@@ -93,7 +93,15 @@ public class DocumentType <: LeafNode {
         if (siblingIndexInt > 0 && documentOutputSettings.prettyPrint()) {
             stringBuilder.append('\n')
         }
-        if (documentOutputSettings.syntax() == Syntax.htmlSyntax && !has(PUBLIC_ID) && !has(SYSTEM_ID)) {
+        var doAppend: Bool = false
+        if (documentOutputSettings.syntax() == Syntax.htmlSyntax) {
+            if (!has(PUBLIC_ID)) {
+                if (!has(SYSTEM_ID)) {
+                    doAppend = true
+                }
+            }
+        }
+        if (doAppend) {
             // looks like a html5 doctype, go lowercase for aesthetics
             stringBuilder.append("<!doctype")
         } else {

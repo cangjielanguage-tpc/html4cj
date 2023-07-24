@@ -785,7 +785,7 @@ class HtmlTreeBuilder <: TreeBuilder {
     }
 
     /*
-       13.2.6.3 Closing elements that have implied end tags
+       Closing elements that have implied end tags
        When the steps below require the UA to generate implied end tags, then, while the current node is a dd element, a dt element, an li element, an optgroup element, an option element, a p element, an rb element, an rp element, an rt element, or an rtc element, the UA must pop the current node off the stack of open elements.
     
        If a step requires the UA to generate implied end tags but lists an element to exclude from the process, then the UA must perform the above steps as if that element was not in the above list.
@@ -907,7 +907,12 @@ class HtmlTreeBuilder <: TreeBuilder {
 
     private func isSameFormattingElement(a: Element, b: Element): Bool {
         // same if: same namespace, tag, and attributes. Element.equals only checks tag, might in future check children
-        return a.normalName().equals(b.normalName()) && a.attributes() == b.attributes()
+        if (a.normalName().equals(b.normalName())) {
+            if (a.attributes() == b.attributes()) {
+                return true
+            }
+        }
+        return false
     }
 
     func reconstructFormattingElements(): Unit {

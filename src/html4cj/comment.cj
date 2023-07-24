@@ -33,8 +33,20 @@ public class Comment <: LeafNode {
 
     protected override func outerHtmlHead(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {
         if (out.prettyPrint()) {
-            if ((siblingIndex() == 0 && parentNodeAll.instanceof<Element>() &&
-                parentNodeAll.instanceget<Element>().tag().formatAsBlock()) || out.outline()) {
+            var doIndent: Bool = false
+            if (siblingIndex() == 0) {
+                if (parentNodeAll.instanceof<Element>()) {
+                    if (parentNodeAll.instanceget<Element>().tag().formatAsBlock()) {
+                        doIndent = true
+                    }
+                }
+            }
+            if (!doIndent) {
+                if (out.outline()) {
+                    doIndent = true
+                }
+            }
+            if (doIndent) {
                 indent(accum, depth, out)
             }
         }

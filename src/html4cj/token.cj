@@ -1,22 +1,22 @@
 package html4cj
 
 enum TokenType <: Equatable<TokenType> & ToString {
-    | Doctype
-    | StartTag
-    | EndTag
-    | Comment
-    | Character
-    // note no CData - treated in builder as an extension of Character
-    | EOF
+    | DoctypeType
+    | StartTagType
+    | EndTagType
+    | CommentType
+    | CharacterType
+    // note no CData - treated in builder as an extension of CharacterType
+    | EOFType
 
     public func toString(): String {
         match (this) {
-            case Doctype => "Doctype"
-            case StartTag => "StartTag"
-            case EndTag => "EndTag"
-            case Comment => "Comment"
-            case Character => "Character"
-            case EOF => "EOF"
+            case DoctypeType => "Doctype"
+            case StartTagType => "StartTag"
+            case EndTagType => "EndTag"
+            case CommentType => "Comment"
+            case CharacterType => "Character"
+            case EOFType => "EOF"
         }
     }
 
@@ -82,7 +82,7 @@ abstract class Token <: Equatable<Token> & ToString {
     }
 
     func isDoctype(): Bool {
-        return typ == TokenType.Doctype
+        return typ == TokenType.DoctypeType
     }
 
     func asDoctype(): DoctypeToken {
@@ -90,7 +90,7 @@ abstract class Token <: Equatable<Token> & ToString {
     }
 
     func isStartTag(): Bool {
-        return typ == TokenType.StartTag
+        return typ == TokenType.StartTagType
     }
 
     func asStartTag(): StartTagToken {
@@ -98,7 +98,7 @@ abstract class Token <: Equatable<Token> & ToString {
     }
 
     func isEndTag(): Bool {
-        return typ == TokenType.EndTag
+        return typ == TokenType.EndTagType
     }
 
     func asEndTag(): EndTagToken {
@@ -106,7 +106,7 @@ abstract class Token <: Equatable<Token> & ToString {
     }
 
     func isComment(): Bool {
-        return typ == TokenType.Comment
+        return typ == TokenType.CommentType
     }
 
     func asComment(): CommentToken {
@@ -114,7 +114,7 @@ abstract class Token <: Equatable<Token> & ToString {
     }
 
     func isCharacter(): Bool {
-        return typ == TokenType.Character
+        return typ == TokenType.CharacterType
     }
 
     func isCData(): Bool {
@@ -126,7 +126,7 @@ abstract class Token <: Equatable<Token> & ToString {
     }
 
     func isEOF(): Bool {
-        return typ == TokenType.EOF
+        return typ == TokenType.EOFType
     }
 }
 
@@ -142,7 +142,7 @@ class DoctypeToken <: Token {
     var forceQuirks: Bool = false
 
     init() {
-        typ = TokenType.Doctype
+        typ = TokenType.DoctypeType
     }
 
     protected override func reset(): Token {
@@ -271,7 +271,12 @@ abstract class TagToken <: Token {
     }
 
     func hasAttribute(key: String): Bool {
-        return attributes != None && attributes().hasKey(key)
+        if (attributes != None) {
+            if (attributes().hasKey(key)) {
+                return true
+            }
+        }
+        return false
     }
 
     func finaliseTag(): Unit {
@@ -392,7 +397,7 @@ abstract class TagToken <: Token {
 class StartTagToken <: TagToken {
     init() {
         super()
-        typ = TokenType.StartTag
+        typ = TokenType.StartTagType
     }
 
     protected override func reset(): TagToken {
@@ -420,7 +425,7 @@ class StartTagToken <: TagToken {
 class EndTagToken <: TagToken {
     init() {
         super()
-        typ = TokenType.EndTag
+        typ = TokenType.EndTagType
     }
 
     public func toString(): String {
@@ -434,7 +439,7 @@ class CommentToken <: Token {
     var bogus: Bool = false
 
     init() {
-        typ = TokenType.Comment
+        typ = TokenType.CommentType
     }
 
     protected override func reset(): Token {
@@ -487,7 +492,7 @@ open class CharacterToken <: Token {
 
     init() {
         super()
-        super.typ = TokenType.Character
+        super.typ = TokenType.CharacterType
     }
 
     protected override func reset(): Token {
@@ -523,7 +528,7 @@ class CDataToken <: CharacterToken {
 
 class EOFToken <: Token {
     init() {
-        typ = TokenType.EOF
+        typ = TokenType.EOFType
     }
 
     protected override func reset(): Token {

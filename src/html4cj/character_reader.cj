@@ -778,7 +778,7 @@ class CharacterReader {
         var cached = stringCache[index]
 
         // if (cached != None && rangeEquals(charBuf, start, count, cached)) // positive hit
-        if (_rangeEquals(charBuf, start, count, cached)) {
+        if (rangeEqualsNew(charBuf, start, count, cached)) {
             // positive hit
             return cached
         } else {
@@ -791,7 +791,7 @@ class CharacterReader {
     /*
      * Check if the value of the provided range equals the string.
      */
-    static func _rangeEquals(charBuf: Array<Char>, start: Int64, count: Int64, cached: String): Bool {
+    static func rangeEqualsNew(charBuf: Array<Char>, start: Int64, count: Int64, cached: String): Bool {
         var countTmp = count
         if (countTmp == cached.size) {
             var i = start
@@ -811,7 +811,7 @@ class CharacterReader {
 
     // just used for testing
     public func rangeEquals(start: Int64, count: Int64, cached: String): Bool {
-        return _rangeEquals(charBuf, start, count, cached)
+        return rangeEqualsNew(charBuf, start, count, cached)
     }
 }
 
