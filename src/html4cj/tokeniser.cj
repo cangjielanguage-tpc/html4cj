@@ -105,11 +105,11 @@ class Tokeniser {
         token.endPos(reader.pos())
         CharStartPos = Unset
 
-        if (token.typ == TokenType.StartTag) {
+        if (token.typ == TokenType.StartTagType) {
             let startTag: StartTagToken = token.asStartTag()
             lastStartTag = startTag.tagName
             lastStartCloseSeq = None // only lazy inits
-        } else if (token.typ == TokenType.EndTag) {
+        } else if (token.typ == TokenType.EndTagType) {
             let endTag: EndTagToken = token.asEndTag()
             if (endTag.hasAttributes()) {
                 error("Attributes incorrectly present on end tag [/${endTag.normalName()}]")
@@ -187,8 +187,10 @@ class Tokeniser {
         if (reader.isEmpty()) {
             return None
         }
-        if (additionalAllowedCharacter != None && additionalAllowedCharacter == reader.current()) {
-            return None
+        if (additionalAllowedCharacter != None) {
+            if(additionalAllowedCharacter == reader.current()){
+                return None
+            }
         }
         if (reader.matchesAnySorted(notCharRefCharsSorted)) {
             return None
@@ -261,10 +263,20 @@ class Tokeniser {
             }
             return None
         }
-        if (inAttribute && (reader.matchesLetter() || reader.matchesDigit() || reader.matchesAny('=', '-', '_'))) {
-            // don't want that to match
-            reader.rewindToMark()
-            return None
+        if (inAttribute) {
+            if (reader.matchesLetter()) {
+                // don't want that to match
+                reader.rewindToMark()
+                return None
+            } else if (reader.matchesDigit()) {
+                // don't want that to match
+                reader.rewindToMark()
+                return None
+            } else if (reader.matchesAny('=', '-', '_')) {
+                // don't want that to match
+                reader.rewindToMark()
+                return None
+            }
         }
 
         reader.unmark()
@@ -323,7 +335,12 @@ class Tokeniser {
     }
 
     func isAppropriateEndTagToken(): Bool {
-        return lastStartTag != None && tagPending.name().equalsIgnoreCase(lastStartTag())
+        if(lastStartTag != None){
+            if(tagPending.name().equalsIgnoreCase(lastStartTag())){
+                return true
+            }
+        }
+        return false
     }
 
     func appropriateEndTagName(): ?String {

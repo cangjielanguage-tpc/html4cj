@@ -60,7 +60,7 @@ abstract class TreeBuilder {
 
     protected func runParser(): Unit {
         let tokeniser = this.tokeniser()
-        let eof = TokenType.EOF
+        let eof = TokenType.EOFType
 
         while (true) {
             let token = tokeniser.read()

@@ -90,8 +90,10 @@ public open class Element <: Node & Equatable<Element> {
     private static func searchUpForAttribute(start: ?Element, key: String): String {
         var el: ?Element = start
         while (el != None) {
-            if (el().attributesValue != None && el().attributesValue().hasKey(key)) {
-                return el().attributesValue().get(key)
+            if (el().attributesValue != None) {
+                if (el().attributesValue().hasKey(key)) {
+                    return el().attributesValue().get(key)
+                }
             }
             el = el().parentElement()
         }
@@ -698,7 +700,10 @@ public open class Element <: Node & Equatable<Element> {
         if (classes.size > 0) {
             selector.append('.').append(classes)
         }
-        if (parent() == None || parentElement()() is Document) {
+        if (parent() == None) {
+            // don't add Document to selector, as will always have a html node
+            return StringUtil.releaseBuilder(selector)
+        } else if (parentElement()() is Document) {
             // don't add Document to selector, as will always have a html node
             return StringUtil.releaseBuilder(selector)
         }
@@ -1464,7 +1469,14 @@ public open class Element <: Node & Equatable<Element> {
     }
 
     func shouldIndent(out: DocumentOutputSettings): Bool {
-        return out.prettyPrint() && isFormatAsBlock(out) && !isInlineable(out)
+        if (out.prettyPrint()) {
+            if (isFormatAsBlock(out)) {
+                if (!isInlineable(out)) {
+                    return true
+                }
+            }
+        }
+        return false
     }
 
     protected open override func outerHtmlHead(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {
@@ -1596,8 +1608,16 @@ public open class Element <: Node & Equatable<Element> {
     }
 
     private func isInlineable(out: DocumentOutputSettings): Bool {
-        return tag().isInline() && (parent() == None || (parent()() as Element)().isBlock()) && previousSibling() != None&&
-            !out.outline()
+        if (tag().isInline()) {
+            if (parent() == None || (parent()() as Element)().isBlock()) {
+                if (previousSibling() != None) {
+                    if (!out.outline()) {
+                        return true
+                    }
+                }
+            }
+        }
+        return false
     }
 
     public operator func !=(that: Element): Bool {

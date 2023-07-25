@@ -190,8 +190,14 @@ class EvaluatorAttributeWithValueStarting <: EvaluatorAttributeKeyPair {
 
     public override func matches(root: ?Element, element: Element): Bool {
         root
+
         // value is lower case already
-        return element.hasAttr(key) && Normalizer.lowerCase(element.attr(key)).startsWith(value)
+        if (element.hasAttr(key)) {
+            if (Normalizer.lowerCase(element.attr(key)).startsWith(value)) {
+                return true
+            }
+        }
+        return false
     }
 
     public func toString(): String {
@@ -209,8 +215,14 @@ class EvaluatorAttributeWithValueEnding <: EvaluatorAttributeKeyPair {
 
     public override func matches(root: ?Element, element: Element): Bool {
         root
+
         // value is lower case
-        return element.hasAttr(key) && Normalizer.lowerCase(element.attr(key)).endsWith(value)
+        if (element.hasAttr(key)) {
+            if (Normalizer.lowerCase(element.attr(key)).endsWith(value)) {
+                return true
+            }
+        }
+        return false
     }
 
     public func toString(): String {
@@ -228,8 +240,14 @@ class EvaluatorAttributeWithValueContaining <: EvaluatorAttributeKeyPair {
 
     public override func matches(root: ?Element, element: Element): Bool {
         root
+
         // value is lower case
-        return element.hasAttr(key) && Normalizer.lowerCase(element.attr(key)).contains(value)
+        if (element.hasAttr(key)) {
+            if (Normalizer.lowerCase(element.attr(key)).contains(value)) {
+                return true
+            }
+        }
+        return false
     }
 
     public func toString(): String {
@@ -587,7 +605,14 @@ class EvaluatorIsOnlyChild <: Evaluator {
             case Some(v: Element) => v
             case _ => None
         }
-        return p != None && !p.instanceof<Document>() && element.siblingElements().elementArr.isEmpty()
+        if (p != None) {
+            if (!p.instanceof<Document>()) {
+                if (element.siblingElements().elementArr.isEmpty()) {
+                    return true
+                }
+            }
+        }
+        return false
     }
 
     public func toString(): String {

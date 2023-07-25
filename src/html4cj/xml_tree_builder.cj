@@ -22,12 +22,12 @@ class XmlTreeBuilder <: TreeBuilder {
     protected override func process(token: Token): Bool {
         // start tag, end tag, doctype, comment, character, eof
         match (token.typ) {
-            case Some(StartTag) => insert(token.asStartTag())
-            case Some(EndTag) => popStackToClose(token.asEndTag())
-            case Some(Comment) => insert(token.asComment())
-            case Some(Character) => insert(token.asCharacter())
-            case Some(Doctype) => insert(token.asDoctype())
-            case Some(EOF) => () // could put some normalisation here if desired
+            case Some(StartTagType) => insert(token.asStartTag())
+            case Some(EndTagType) => popStackToClose(token.asEndTag())
+            case Some(CommentType) => insert(token.asComment())
+            case Some(CharacterType) => insert(token.asCharacter())
+            case Some(DoctypeType) => insert(token.asDoctype())
+            case Some(EOFType) => () // could put some normalisation here if desired
             case _ => Validate.fail("Unexpected token type: ${token.typ()}")
         }
         return true
@@ -129,9 +129,11 @@ class XmlTreeBuilder <: TreeBuilder {
         for (pos in stack().size - 1..=0 : -1) {
             let next: Element = stack()[pos]
             stack?.remove(pos)
-            if (firstFound != None && next == firstFound()) {
-                onNodeClosed(next, endTag)
-                break
+            if (firstFound != None) {
+                if(next == firstFound()){
+                    onNodeClosed(next, endTag)
+                    break
+                }
             }
         }
     }

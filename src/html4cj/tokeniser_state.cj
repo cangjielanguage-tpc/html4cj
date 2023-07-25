@@ -183,7 +183,13 @@ abstract class TokeniserState <: ToString {
         }
 
         var needsExitTransition: Bool = false
-        if (tker.isAppropriateEndTagToken() && !r.isEmpty()) {
+        var doChar: Bool = false
+        if (tker.isAppropriateEndTagToken()) {
+            if (!r.isEmpty()) {
+                doChar = true
+            }
+        }
+        if (doChar) {
             let c: Char = r.consume()
             match (c) {
                 case '\t' | '\n' | '\r' | '\f' | ' ' => tker.transition(BeforeAttributeName)
@@ -421,17 +427,25 @@ class TagName <: TokeniserState {
 class RcdataLessthanSign <: TokeniserState {
     // from < in rcdata
     protected func read(tker: Tokeniser, r: CharacterReader): Unit {
+        var isEmit: Int64 = 0
         if (r.matches('/')) {
             tker.createTempBuffer()
             tker.advanceTransition(RCDATAEndTagOpen)
-        } else if (r.matchesAsciiAlpha() && tker.appropriateEndTagName() != None &&
-            !r.containsIgnoreCase(tker.appropriateEndTagSeq())) {
+            isEmit = 1
+        } else if (r.matchesAsciiAlpha()) {
+            if (tker.appropriateEndTagName() != None) {
+                if (!r.containsIgnoreCase(tker.appropriateEndTagSeq())) {
+                    isEmit = 2
+                }
+            }
+        }
+        if (isEmit == 2) {
             // diverge from spec: got a start tag, but there's no appropriate end tag (</title>), 
             // so rather than consuming to EOF break out here
             tker.tagPending = tker.createTagPending(false).name(tker.appropriateEndTagName()())
             tker.emitTagPending()
             tker.transition(TagOpen) // straight into TagOpen, as we came from < and looks like we're on a start tag
-        } else {
+        } else if(isEmit == 0){
             tker.emit("<")
             tker.transition(Rcdata)
         }
@@ -1583,9 +1597,14 @@ class CdataSection <: TokeniserState {
     protected func read(tker: Tokeniser, r: CharacterReader): Unit {
         let data = r.consumeTo("]]>")
         tker.dataBuffer.append(data)
-        if (r.matchConsume("]]>") || r.isEmpty()) {
+
+        // otherwise, buffer underrun, stay in data section
+        if (r.matchConsume("]]>")) {
             tker.emit(CDataToken(tker.dataBuffer.toString()))
             tker.transition(Data)
-        } // otherwise, buffer underrun, stay in data section
+        } else if (r.isEmpty()) {
+            tker.emit(CDataToken(tker.dataBuffer.toString()))
+            tker.transition(Data)
+        }
     }
 }
