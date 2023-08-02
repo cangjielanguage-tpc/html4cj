@@ -42,7 +42,7 @@ public class AttributesTest {
     @Assert(attrs_1.size, 2) 
 
     strRes = attrs_1.toString()
-    @Assert(strRes.trim(), "Attribute_K1=\"Attribute_V1\" data-key=\"data_data\"")
+    @Assert(strRes.trimAscii(), "Attribute_K1=\"Attribute_V1\" data-key=\"data_data\"")
     try{
       attrs_1.addAll(Attributes()) // incoming为空
     }catch(e1:Exception){

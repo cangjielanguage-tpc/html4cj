@@ -24,22 +24,22 @@ public class AttributesTest {
   func testAttributes_put_ViaBool_01():Unit{ 
     // public func put(key: String, value: Bool): Attributes
     strRes = ins_1.put(tuple_res[0][1],true).toString()  // tuple_res[0][1] ="\"Hello Cangjie Lang\""
-    @Assert(strRes.trim(), "HelloCangjieLang") 
+    @Assert(strRes.trimAscii(), "HelloCangjieLang") 
     strRes = ins_1.get(tuple_res[0][1])
     @Assert(strRes.size, 0) // 新增这条属性，其值为None
 
     strRes = ins_1.put("key_1","value_1").toString()  // HelloCangjieLang key_1="value_1"
-    @Assert(strRes.trim(), "HelloCangjieLang key_1=\"value_1\"") 
+    @Assert(strRes.trimAscii(), "HelloCangjieLang key_1=\"value_1\"") 
     strRes = ins_1.get("key_1")
     @Assert(strRes, "value_1") 
 
     strRes = ins_1.put("key_1",true).toString()  // 当前键已存在，替换这条属性，其值为None
-    @Assert(strRes.trim(), "HelloCangjieLang key_1")
+    @Assert(strRes.trimAscii(), "HelloCangjieLang key_1")
     strRes = ins_1.get("key_1")
     @Assert(strRes.size, 0) // 替换这条属性，其值为None
 
     strRes = ins_1.put("key_1",false).toString()  // 删除这条属性
-    @Assert(strRes.trim(), "HelloCangjieLang")
+    @Assert(strRes.trimAscii(), "HelloCangjieLang")
 
     try{
       strRes = ins_1.get("key_1")

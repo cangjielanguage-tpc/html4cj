@@ -3,6 +3,7 @@
 from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
+from std import math.*
 
 @Test
 public class ParseErrorListTrackingTest {
