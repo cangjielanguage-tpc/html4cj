@@ -402,7 +402,7 @@ public class NodeTest {
     private func getAttributesCaseInsensitive(element: Element): Attributes {
         var matches: Attributes = Attributes()
         for (attribute in element.attributes()) {
-            if (attribute.getKey().toLower().equals("value")) {
+            if (attribute.getKey().toAsciiLower().equals("value")) {
                 matches.put(attribute)
             }
         }

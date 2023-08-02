@@ -30,7 +30,7 @@ public class AttributesTest {
   @TestCase
   func testAttributes_removeIgnoreCase_01():Unit{ 
     strRes = ins_1.put(attr1).toString()  // 
-    @Assert(strRes.trim(), "Attribute_K1=\"Attribute_V1\"") 
+    @Assert(strRes.trimAscii(), "Attribute_K1=\"Attribute_V1\"") 
     var str2 = ins_1.get("Attribute_K1")
     @Assert(str2, "Attribute_V1") 
 

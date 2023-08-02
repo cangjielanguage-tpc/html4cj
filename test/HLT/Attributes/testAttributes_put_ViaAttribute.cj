@@ -31,7 +31,7 @@ public class AttributesTest {
   func testAttributes_put_ViaAttribute_01():Unit{ 
     // public func put(attribute: Attribute): Attributes
     strRes = ins_1.put(attr1).toString()  // 
-    @Assert(strRes.trim(), "Attribute_K1=\"Attribute_V1\"") 
+    @Assert(strRes.trimAscii(), "Attribute_K1=\"Attribute_V1\"") 
     var str2 = ins_1.get("Attribute_K1")
     @Assert(str2, "Attribute_V1") 
 
@@ -58,17 +58,17 @@ public class AttributesTest {
   func testAttributes_put_ViaAttribute_02():Unit{ 
     let ins_2:Attributes = Attributes()
     strRes = ins_2.put(attr5).toString()  // 
-    @Assert(strRes.trim(), "data-key=\"data_data\"")
+    @Assert(strRes.trimAscii(), "data-key=\"data_data\"")
     @Assert(ins_2.dataSize, 1) 
     var attr_1:Attribute = Attribute("data-key","data-新值")
     strRes = ins_2.put(attr_1).toString()  // 替换这条属性，其值为attribute的value
-    @Assert(strRes.trim(), "data-key=\"data-新值\"")
+    @Assert(strRes.trimAscii(), "data-key=\"data-新值\"")
     @Assert(ins_2.dataSize, 1) 
     attr_1.setValue("setValue: 新值_V1")
     strRes = attr_1.getValue()
     @Assert(strRes, "setValue: 新值_V1")
     strRes = ins_2.put(attr_1).toString()
-    @Assert(strRes.trim(), "data-key=\"setValue: 新值_V1\"")
+    @Assert(strRes.trimAscii(), "data-key=\"setValue: 新值_V1\"")
 
     @Assert(returnFlag, 0)
   }

@@ -32,14 +32,14 @@ public class ElementTest {
     ele_res = ele_1.attr(tuple_res[0][1],true)  // tuple_res[0][1] ="\"Hello Cangjie Lang\""
     @Assert(ele_res.normalName(), "style") 
     attrs_1 = ele_res.attributes()
-    @Assert(attrs_1.toString().trim(), "HelloCangjieLang") 
+    @Assert(attrs_1.toString().trimAscii(), "HelloCangjieLang") 
 
     ele_res = ele_1.attr("key_1","value_1")  // HelloCangjieLang key_1="value_1"
     attrs_1 = ele_res.attributes()
-    @Assert(attrs_1.toString().trim(), "HelloCangjieLang key_1=\"value_1\"") 
+    @Assert(attrs_1.toString().trimAscii(), "HelloCangjieLang key_1=\"value_1\"") 
     ele_res = ele_1.attr("key_1",true)  // 当前键key_1已存在，替换这条属性，其值为None
     attrs_1 = ele_res.attributes()
-    @Assert(attrs_1.toString().trim(), "HelloCangjieLang key_1") 
+    @Assert(attrs_1.toString().trimAscii(), "HelloCangjieLang key_1") 
 
     strRes = attrs_1.get("key_1")
     @Assert(strRes, "") // 替换这条属性，其值为None
@@ -59,13 +59,13 @@ public class ElementTest {
     var ele_res:Element = Element("res")
     ele_res = ele_1.attr("中文键_test",true) 
     attrs_1 = ele_res.attributes()
-    @Assert(attrs_1.toString().trim(), "中文键_test") 
+    @Assert(attrs_1.toString().trimAscii(), "中文键_test") 
     ele_res = ele_1.attr("data-key",true) 
     attrs_1 = ele_res.attributes()
-    @Assert(attrs_1.toString().trim(), "中文键_test data-key") 
+    @Assert(attrs_1.toString().trimAscii(), "中文键_test data-key") 
     ele_res = ele_1.attr("/-key1",true) 
     attrs_1 = ele_res.attributes()
-    @Assert(attrs_1.toString().trim(), "中文键_test data-key") 
+    @Assert(attrs_1.toString().trimAscii(), "中文键_test data-key") 
 
     strRes = ele_res.baseUri()
     @Assert(strRes, "https://www.baidu.com/") 
@@ -88,13 +88,13 @@ public class ElementTest {
     ele_res = ele_1.attr("中文键_test",true) 
     attrs_1 = ele_res.attributes()
     // println("strRes_1: ${attrs_1.toString()}")
-    @Assert(attrs_1.toString().trim(), "id=\"hello\" class=\"html\" 仓颉=\"Cangjie_!\" 中文键_test") 
+    @Assert(attrs_1.toString().trimAscii(), "id=\"hello\" class=\"html\" 仓颉=\"Cangjie_!\" 中文键_test") 
     ele_res = ele_1.attr("data-key",true) 
     attrs_1 = ele_res.attributes()
-    @Assert(attrs_1.toString().trim(), "id=\"hello\" class=\"html\" 仓颉=\"Cangjie_!\" 中文键_test data-key") 
+    @Assert(attrs_1.toString().trimAscii(), "id=\"hello\" class=\"html\" 仓颉=\"Cangjie_!\" 中文键_test data-key") 
     ele_res = ele_1.attr("/-key1",true) 
     attrs_1 = ele_res.attributes()
-    @Assert(attrs_1.toString().trim(), "id=\"hello\" class=\"html\" 仓颉=\"Cangjie_!\" 中文键_test data-key") 
+    @Assert(attrs_1.toString().trimAscii(), "id=\"hello\" class=\"html\" 仓颉=\"Cangjie_!\" 中文键_test data-key") 
 
   }
 
@@ -110,7 +110,7 @@ public class ElementTest {
       var ele_res:Element = Element("res")
       ele_res = ele_1.attr("%<#@!>%_test",true) 
       attrs_1 = ele_res.attributes()
-      @Assert(attrs_1.toString().trim(), "%<#@!>%_test") 
+      @Assert(attrs_1.toString().trimAscii(), "%<#@!>%_test") 
 
     }catch(e1:Exception){
       println("e1:>> ${e1}")
@@ -124,7 +124,7 @@ public class ElementTest {
     var ele_res:Element = Element("res")
     ele_res = ele_2.attr("【\u{4f60}好>>Cangjie】",true) 
     attrs_1 = ele_res.attributes()
-    @Assert(attrs_1.toString().trim(), "【你好>>Cangjie】") 
+    @Assert(attrs_1.toString().trimAscii(), "【你好>>Cangjie】") 
     
     @Assert(returnFlag ,0)
 

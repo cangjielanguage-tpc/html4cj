@@ -100,7 +100,7 @@ public class TextNodeTest {
         // 6
         let doc: Document = Html4cj.parse('\u{210C1}'.toString())
         let t: TextNode = doc.body().textNodes()[0]
-        @Assert('\u{210C1}'.toString(), t.outerHtml().trim())
+        @Assert('\u{210C1}'.toString(), t.outerHtml().trimAscii())
 
         println("Pass6")
     }
