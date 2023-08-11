@@ -83,9 +83,9 @@ public open class TextNode <: LeafNode {
             case _ => None
         }
         var normaliseWhite: Bool = prettyPrint && !Element.preserveWhitespace(parentNodeAll)
-        var trimLikeBlock: Bool = parentElement != None && (parentElement().tag().isBlock() ||
-            parentElement().tag().formatAsBlock())
-        var isNextSib :Bool = nextSibling() == None
+        var trimLikeBlock: Bool = parentElement != None &&
+            (parentElement().tag().isBlock() || parentElement().tag().formatAsBlock())
+        var isNextSib: Bool = nextSibling() == None
         var trimLeading: Bool = false
         var trimTrailing: Bool = false
         if (normaliseWhite) {
@@ -96,18 +96,9 @@ public open class TextNode <: LeafNode {
             var next: ?Node = nextSibling()
             var prev: ?Node = previousSibling()
             var isBlank: Bool = isBlank()
-            var isElement = match (next) {
-                case Some(v: Element) => v.shouldIndent(out)
-                case _ => false
-            }
-            var isTextNode = match (next) {
-                case Some(v: TextNode) => v.isBlank()
-                case _ => false
-            }
-            var isBlockElement = match (prev) {
-                case Some(v: Element) => v.isBlock() || v.isNodeNew("br")
-                case _ => false
-            }
+            var isElement = outerHtmlHeadIf1(next, prev, out)[0]
+            var isTextNode = outerHtmlHeadIf1(next, prev, out)[1]
+            var isBlockElement = outerHtmlHeadIf1(next, prev, out)[2]
             var couldSkip: Bool = isElement || isTextNode || isBlockElement
             if (couldSkip && isBlank) {
                 return
@@ -136,7 +127,25 @@ public open class TextNode <: LeafNode {
         Entities.escape(accum, coreValue(), out, false, normaliseWhite, trimLeading, trimTrailing)
     }
 
-    protected open override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {(accum, depth, out)}
+    private func outerHtmlHeadIf1(next: ?Node, prev: ?Node, out: DocumentOutputSettings): (Bool, Bool, Bool) {
+        var isElement = match (next) {
+            case Some(v: Element) => v.shouldIndent(out)
+            case _ => false
+        }
+        var isTextNode = match (next) {
+            case Some(v: TextNode) => v.isBlank()
+            case _ => false
+        }
+        var isBlockElement = match (prev) {
+            case Some(v: Element) => v.isBlock() || v.isNodeNew("br")
+            case _ => false
+        }
+        return (isElement, isTextNode, isBlockElement)
+    }
+
+    protected open override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {
+        (accum, depth, out)
+    }
 
     public func toString(): String {
         return outerHtml()

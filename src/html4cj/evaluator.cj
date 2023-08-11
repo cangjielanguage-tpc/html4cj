@@ -335,7 +335,12 @@ class EvaluatorIndexLessThan <: EvaluatorIndexEvaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
-        return root != element && element.elementSiblingIndex() < index
+        if (root != element) {
+            if (element.elementSiblingIndex() < index) {
+                return true
+            }
+        }
+        return false
     }
 
     public func toString(): String {
@@ -389,7 +394,14 @@ class EvaluatorIsLastChild <: Evaluator {
             case Some(v: Element) => v
             case _ => None
         }
-        return p != None && !(p() is Document) && element.elementSiblingIndex() == (p().children().elementArr.size - 1)
+        if (p != None) {
+            if (!(p() is Document)) {
+                if (element.elementSiblingIndex() == (p().children().elementArr.size - 1)) {
+                    return true
+                }
+            }
+        }
+        return false
     }
 
     public func toString(): String {
@@ -571,7 +583,14 @@ class EvaluatorIsFirstChild <: Evaluator {
             case Some(v: Element) => v
             case _ => None
         }
-        return p != None && !(p() is Document) && element.elementSiblingIndex() == 0
+        if (p != None) {
+            if (!(p() is Document)) {
+                if (element.elementSiblingIndex() == 0) {
+                    return true
+                }
+            }
+        }
+        return false
     }
 
     public func toString(): String {
@@ -744,6 +763,7 @@ class EvaluatorContainsData <: Evaluator {
 
     public override func matches(root: ?Element, element: Element): Bool {
         root
+
         // not whitespace normalized
         return Normalizer.lowerCase(element.data()).contains(searchText)
     }
