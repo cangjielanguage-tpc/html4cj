@@ -683,8 +683,10 @@ public open class Element <: Node & Equatable<Element> {
                     var els: Elements = v.select(idSel)
 
                     // otherwise, continue to the nth-child impl
-                    if (els.elementArr.size == 1 && els.elementArr[0] == this) {
-                        return idSel
+                    if (els.elementArr.size == 1) {
+                        if (els.elementArr[0] == this) {
+                            return idSel
+                        }
                     }
             }
         }
@@ -1370,7 +1372,8 @@ public open class Element <: Node & Equatable<Element> {
                 if (inClassBool) {
                     // white space ends a class name, compare it with the requested one, ignore case
                     if (i - start == wantLenInt && classAttr.slice(start, wantLenInt).toLower().equals(
-                        className.slice(0, wantLenInt).toLower())) {
+                        className.slice(0, wantLenInt).toLower()
+                    )) {
                         return true
                     }
                     inClassBool = false
@@ -1505,8 +1508,11 @@ public open class Element <: Node & Equatable<Element> {
 
     protected open override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {
         if (!(childNodesValue.isEmpty() && tagValue.isSelfClosing())) {
-            if (out.prettyPrint() && (!childNodesValue.isEmpty() && (tagValue.formatAsBlock() || (out.outline() && (childNodesValue.
-            size > 1 || (childNodesValue.size == 1 && (childNodesValue[0] is Element))))))) {
+            if (out.prettyPrint() &&
+                (!childNodesValue.isEmpty() &&
+                (tagValue.formatAsBlock() ||
+                (out.outline() &&
+                (childNodesValue.size > 1 || (childNodesValue.size == 1 && (childNodesValue[0] is Element))))))) {
                 indent(accum, depth, out)
             }
             accum.append("</").append(tagName()).append('>')
@@ -1732,6 +1738,7 @@ class TextNodeVisitor <: NodeVisitor {
 
     public override func tail(node: Node, depth: Int64): Unit {
         depth
+
         // make sure there is a space between block tags and 
         // immediately following text nodes or inline elements <div>One</div>Two should be "One Two".
         if (node is Element) {

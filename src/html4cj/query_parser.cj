@@ -296,8 +296,8 @@ class QueryParser <: ToString {
     }
 
     //pseudo selectors :first-child, :last-child, :nth-child, ...
-    private static let NTH_AB = Regex("(([+-])?(\\d+)?)n(\\s*([+-])?\\s*\\d+)?", RegexOption().ignoreCase())
-    private static let NTH_B = Regex("([+-])?(\\d+)")
+    private static let NTH_AB = Regex("(([+]|[-])?(\\d+)?)n(\\s*([+]|[-])?\\s*\\d+)?", RegexOption().ignoreCase())
+    private static let NTH_B = Regex("([+]|[-])?(\\d+)")
     private static let REPLACE = Regex("^\\+")
 
     private func cssNthChild(backwards: Bool, ofType: Bool): Unit {
