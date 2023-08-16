@@ -22,8 +22,6 @@
 
 - 💪 Selector检索
 
-- 🛠️ 安全过滤
-
 ## <img alt="" src="./doc/assets/readme-icon-framework.png" style="display: inline-block;" width=3%/> 软件架构
 
 
@@ -90,8 +88,8 @@ git clone https://gitee.com/HW-PLLab/html4cj.git;
 
 ```cmd
 cd html4cj
-cpm build -V   ---> 编译
-cpm test - V   ---> 执行 test/LLT 用例 
+cjpm build -V   ---> 编译
+cjpm test - V   ---> 执行 test/LLT 用例 
 ```
 
 ### 功能示例
