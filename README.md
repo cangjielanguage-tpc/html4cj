@@ -18,9 +18,9 @@
 
 - 🚀 解析html
 
-- 🚀 节点/元素
+- 🚀 操作html节点/属性
 
-- 💪 Selector检索
+- 💪 支持css选择器
 
 ## <img alt="" src="./doc/assets/readme-icon-framework.png" style="display: inline-block;" width=3%/> 软件架构
 
@@ -69,27 +69,15 @@
 编译描述和具体shell命令
 
 ```shell
-git clone https://gitee.com/HW-PLLab/html4cj.git;
-git clone https://gitee.com/HW-PLLab/testJekins.git;
-cd html4cj;
-cp -r ../testJekins/src/ci_test .;
-
-python3 ci_test/main.py build   ---> 编译
-python3 ci_test/main.py test;   ---> 执行 test/LLT 用例 
+cjpm build
 ```
 
 #### Window环境编译
 
 编译描述和具体cmd命令
 
-```git bash here
-git clone https://gitee.com/HW-PLLab/html4cj.git;
-```
-
 ```cmd
-cd html4cj
-cjpm build -V   ---> 编译
-cjpm test - V   ---> 执行 test/LLT 用例 
+cjpm build
 ```
 
 ### 功能示例
