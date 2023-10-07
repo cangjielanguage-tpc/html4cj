@@ -1123,7 +1123,7 @@ all = 所有 = 匹配所有 = 贪婪匹配
      * 创建这些元素的深度副本
      * @return 深拷贝
      */
-    public func clone()
+    public func clone(): Elements
 
     public operator func !=(that: Elements): Bool
 
