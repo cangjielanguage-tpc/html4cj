@@ -43,8 +43,8 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
      *
      * @return a deep copy
      */
-    public func clone() {
-        var clone: Elements = Elements(elementsValue.size)
+    public func clone(): Elements {
+        let clone: Elements = Elements(elementsValue.size)
         for (e in elementsValue) {
             clone.elementsValue.append(e.clone())
         }
