@@ -8,6 +8,10 @@ public class UncheckedIOException <: Exception {
     init(message: String) {
         super(message)
     }
+
+    public override func toString(): String {
+        "UncheckedIOException: ${this.message}"
+    }
 }
 
 /*
@@ -48,6 +52,10 @@ public class SerializationException <: Exception {
     init(message: String, cause: Exception) {
         super("${message} : ${cause.message}")
     }
+
+    public override func toString(): String {
+        "SerializationException: ${this.message}"
+    }
 }
 
 /*
@@ -57,10 +65,38 @@ public class ValidationException <: Exception {
     init(message: String) {
         super(message)
     }
+
+    public override func toString(): String {
+        "ValidationException: ${this.message}"
+    }
 }
 
 public class SelectorParseException <: Exception {
     init(msg: String) {
         super(msg)
+    }
+
+    public override func toString(): String {
+        "SelectorParseException: ${this.message}"
+    }
+}
+
+public class ParseException <: Exception {
+    init(msg: String) {
+        super(msg)
+    }
+
+    public override func toString(): String {
+        "ParseException: ${this.message}"
+    }
+}
+
+public class IllegalStateException <: Exception {
+    init(msg: String) {
+        super(msg)
+    }
+
+    public override func toString(): String {
+        "IllegalStateException: ${this.message}"
     }
 }

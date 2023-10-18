@@ -186,7 +186,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
         // not using hasAttr, so that we don't recurse down hasAttr->absUrl
         if (!hasAttributes()) {
             return ""
-        }else if(!attributes().hasKeyIgnoreCase(attributeKey)){
+        } else if (!attributes().hasKeyIgnoreCase(attributeKey)) {
             return ""
         }
         return StringUtil.resolve(baseUri(), attributes().getIgnoreCase(attributeKey))
@@ -445,7 +445,6 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
     }
 
     protected func setParentNode(parentNode: Node): Unit {
-        Validate.notNull(parentNode)
         if (this.parentNodeAll != None) {
             this.parentNodeAll().removeChild(this)
         }
@@ -487,7 +486,6 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
     }
 
     protected open func addChildren(index: Int64, children: Array<Node>): Unit {
-        Validate.notNull(children)
         if (children.size == 0) {
             return
         }
@@ -648,7 +646,6 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
      * @return this node, for chaining
      */
     public open func traverse(nodeVisitor: NodeVisitor): Node {
-        Validate.notNull(nodeVisitor)
         NodeTraversor.traverse(nodeVisitor, this)
         return this
     }
@@ -811,7 +808,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
         match (leafNode.value) {
             case str: String => clone.value = str
             case attr: Attributes => clone.value = attr.clone()
-            case _ => throw Exception()
+            case _ => ()
         }
         return clone
     }

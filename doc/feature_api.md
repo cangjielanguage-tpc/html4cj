@@ -262,8 +262,8 @@ public class Parser
 
 ```cangjie
 /*
-* 标签属性设置工具类
-*/
+ * 标签属性设置工具类
+ */
 public class ParseSettings{
     /*
      * 构造函数
@@ -1286,6 +1286,7 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
      *
      * @参数 key 属性键
      * @参数 value 属性值（可以为None）
+     * @throws ValidationException 当key为空
      */
     public init(key: String, value: ?String)
 
@@ -1295,6 +1296,7 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
      * @参数 key 属性键
      * @参数 value 属性值（可以为None）
      * @参数 parent 属性列表（可以为None）
+     * @throws ValidationException 当key为空
      */
     public init(key: String, val: ?String, parent: ?Attributes)
 
@@ -1316,6 +1318,7 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
      * 设置属性键
      *
      * @参数 key 新密钥；不得为None
+     * @throws ValidationException 当key为空
      */
     public func setKey(key: String): Unit
 
@@ -1427,11 +1430,11 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
     public func getIgnoreCase(key: String): String
 
     /*
-    * 获得"data-"开头的值
-    *
-    * @参数 key 要搜索的key（不包含"data-"前缀）
-    * @返回值 对应的值（可能为None）
-    */
+     * 获得"data-"开头的值
+     *
+     * @参数 key 要搜索的key（不包含"data-"前缀）
+     * @返回值 对应的值（可能为None）
+     */
     public func getData(key: String): ?String
 
     /*
@@ -1440,6 +1443,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
      * @参数 key 区分大小写的属性键（不为None）
      * @参数 value 属性值（可以为None）
      * @返回值 当前属性
+     * @throws ValidationException 当key为空
      */
     public func add(key: String, value: ?String): Attributes
 
@@ -1449,6 +1453,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
      * @参数 key 区分大小写的属性键（不为None）
      * @参数 value 属性值（可以为None）
      * @返回值 当前属性
+     * @throws ValidationException 当key为空
      */
     public func put(key: String, value: ?String): Attributes
     
@@ -1458,6 +1463,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
      * @参数 key 区分大小写的属性键（不为None）
      * @参数 value 布尔值
      * @返回值 当前属性
+     * @throws ValidationException 当key为空
      */
     public func put(key: String, value: Bool): Attributes
 
@@ -1466,6 +1472,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
      *
      * @参数 attribute 单个属性
      * @返回值 当前属性
+     * @throws ValidationException 当Attribute.value为空
      */
     public func put(attribute: Attribute): Attributes
     
@@ -1473,22 +1480,25 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
      * 将传入集合中的所有属性添加到此集合中
      *
      * @参数 incoming 传入集合
+     * @throws ValidationException 当Attribute.value为空
      */
     public func addAll(incoming: Attributes): Unit
 
     /*
-    * 插入"data-"开头的值
-    *
-    * @参数 key 要插入的key（不包含"data-"前缀）
-    * @参数 value 要插入的value（可能为None）
-    * @返回值 如果之前有对应的key则返回的是之前key对应的value值，否则为None
-    */
+     * 插入"data-"开头的值
+     *
+     * @参数 key 要插入的key（不包含"data-"前缀）
+     * @参数 value 要插入的value（可能为None）
+     * @返回值 如果之前有对应的key则返回的是之前key对应的value值，否则为None
+     * @throws ValidationException 当key为空
+     */
     public func putData(key: String, value: ?String): ?String
 
     /*
      * 按属性键移除属性。
      *
      * @参数 要删除的属性键
+     * @throws ValidationException 当key为空
      */
     public func remove(key: String): Unit
     
@@ -1496,14 +1506,16 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
      * 按属性键移除属性。(不区分大小写)
      *
      * @参数 要删除的属性键
+     * @throws ValidationException 当key为空
      */
     public func removeIgnoreCase(key: String): Unit
 
     /*
-    * 删除"data-"开头的值
-    *
-    * @参数 key 要删除的key（不包含"data-"前缀）
-    */
+     * 删除"data-"开头的值
+     *
+     * @参数 key 要删除的key（不包含"data-"前缀）
+     * @throws ValidationException 当key为空
+     */
     public func removeData(key: String): Unit
 
     /*
@@ -1546,10 +1558,10 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
     public func isEmpty(): Bool
     
     /*
-    * 返回当前对象的迭代器
-    *
-    * @返回值 前对象的迭代器
-    */
+     * 返回当前对象的迭代器
+     *
+     * @返回值 前对象的迭代器
+     */
     public func iterator(): Iterator<Attribute> 
 
     /*
@@ -1588,11 +1600,11 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
     public func clone(): Attributes
 
     /*
-    * 在键上加一个反斜杠
-    *
-    * @参数 key 要添加的密钥
-    * @返回值 添加后返回值
-    */
+     * 在键上加一个反斜杠
+     *
+     * @参数 key 要添加的密钥
+     * @返回值 添加后返回值
+     */
     public static func internalKey(key: String): String
 
     /*
@@ -1777,310 +1789,312 @@ pass16
  */
 public abstract class Node <: Hashable & Equatable<Node> & ToString {
     /*
-    * 抽象方法，获取此节点的节点名称
-    *
-    * @返回值 此节点的节点名称
-    */
+     * 抽象方法，获取此节点的节点名称
+     *
+     * @返回值 此节点的节点名称
+     */
     public func nodeName(): String
 
     /*
-    * 获取此节点的节点名称
-    *
-    * @返回值 此节点的节点名称
-    */
+     * 获取此节点的节点名称
+     *
+     * @返回值 此节点的节点名称
+     */
     public open func normalName(): String
 
     /*
-    * 检查此节点是否有父节点。
-    *
-    * @返回值 如果时true代表有父节点，否则没有
-    */
+     * 检查此节点是否有父节点。
+     *
+     * @返回值 如果时true代表有父节点，否则没有
+     */
     public func hasParent(): Bool
 
     /*
-    * 通过属性的键获取属性的值。
-    *
-    * @参数 attributeKey 属性键
-    * @返回值 属性值
-    */
+     * 通过属性的键获取属性的值。
+     *
+     * @参数 attributeKey 属性键
+     * @返回值 属性值
+     */
     public open func attr(attributeKey: String): String
 
     /*
-    * 抽象方法，获取元素的所有属性。
-    *
-    * @返回值 属性
-    */
+     * 抽象方法，获取元素的所有属性。
+     *
+     * @返回值 属性
+     */
     public func attributes(): Attributes
 
     /*
-    * 获取节点属性数量
-    *
-    * @返回值 属性数量
-    */
+     * 获取节点属性数量
+     *
+     * @返回值 属性数量
+     */
     public func attributesSize(): Int64
 
     /*
-    * 设置一个属性（键=值）。如果该属性已经存在，则会将其替换。
-    *
-    * @参数 attributeKey 属性key
-    * @参数  attributeValue 属性value
-    * @返回值 当前节点
-    */
+     * 设置一个属性（键=值）。如果该属性已经存在，则会将其替换。
+     *
+     * @参数 attributeKey 属性key
+     * @参数 attributeValue 属性value
+     * @返回值 当前节点
+     */
     public open func attr(attributeKey: String, attributeValue: String): Node
 
     /*
-    * 测试此节点是否具有属性。(不区分大小写)
-    *
-    * @参数 attributeKey 属性key
-    * @返回值 返回true表示有属性，返回false表示没有属性
-    */
+     * 测试此节点是否具有属性。(不区分大小写)
+     *
+     * @参数 attributeKey 属性key
+     * @返回值 返回true表示有属性，返回false表示没有属性
+     */
     public open func hasAttr(attributeKey: String): Bool
 
     /*
-    * 从该节点中删除一个属性。
-    *
-    * @参数 attributeKey 要删除的属性。
-    * @返回值 当前节点
-    */
+     * 从该节点中删除一个属性。
+     *
+     * @参数 attributeKey 要删除的属性。
+     * @返回值 当前节点
+     */
     public open func removeAttr(attributeKey: String): Node
 
     /*
-    * 清除此节点中的所有属性。
-    *
-    * @返回值 当前节点
-    */
+     * 清除此节点中的所有属性。
+     *
+     * @返回值 当前节点
+     */
     public open func clearAttributes(): Node
 
     /*
-    * 抽象方法，获取应用于此节点的基本URI。
-    *
-    * @返回值 基本URI
-    */
+     * 抽象方法，获取应用于此节点的基本URI。
+     *
+     * @返回值 基本URI
+     */
     public func baseUri(): String
 
     /*
-    * 更新此节点及其所有子节点的基本URI。
-    *
-    * @参数 baseUri 基本URI
-    */
+     * 更新此节点及其所有子节点的基本URI。
+     *
+     * @参数 baseUri 基本URI
+     */
     public open func setBaseUri(baseUri: String): Unit
 
     /*
-    * 从可能是相对的URL属性中获取绝对URL
-    *
-    * @参数 baseUri 属性键
-    * @返回值 如果可以生成，则为绝对URL；如果属性丢失或无法成功生成URL，则为空字符串
-    */
+     * 从可能是相对的URL属性中获取绝对URL
+     *
+     * @参数 baseUri 属性键
+     * @返回值 如果可以生成，则为绝对URL；如果属性丢失或无法成功生成URL，则为空字符串
+     * @throws ValidationException 当attributeKey为空
+     */
     public open func absUrl(attributeKey: String): String
 
     /*
-    * 通过索引获取子节点
-    *
-    * @参数 index 子节点的索引
-    * @返回值 返回此索引处的子节点。
-    */
+     * 通过索引获取子节点
+     *
+     * @参数 index 子节点的索引
+     * @返回值 返回此索引处的子节点。
+     */
     public func childNode(index: Int64): Node
 
     /*
-    * 获取此节点的子节点
-    *
-    * @返回值 子节点列表
-    */
+     * 获取此节点的子节点
+     *
+     * @返回值 子节点列表
+     */
     public func childNodes(): ArrayList<Node>
 
     /*
-    * 复制此节点的子节点
-    *
-    * @返回值 子节点列表
-    */
+     * 复制此节点的子节点
+     *
+     * @返回值 子节点列表
+     */
     public func childNodesCopy(): ArrayList<Node>
 
     /*
-    * 抽象方法，获取此节点包含的子节点数。
-    *
-    * @返回值 此节点包含的子节点数。
-    */
+     * 抽象方法，获取此节点包含的子节点数。
+     *
+     * @返回值 此节点包含的子节点数。
+     */
     public func childNodeSize(): Int64
 
     /*
-    * 抽象方法，删除此节点的所有子节点。
-    *
-    * @返回值 当前节点。
-    */
+     * 抽象方法，删除此节点的所有子节点。
+     *
+     * @返回值 当前节点。
+     */
     public func empty(): Node
 
     /*
-    * 获取此节点的父节点。
-    *
-    * @返回值 此节点的父节点。
-    */
+     * 获取此节点的父节点。
+     *
+     * @返回值 此节点的父节点。
+     */
     public open func parent(): ?Node
 
     /*
-    * 获取此节点的父节点。
-    *
-    * @返回值 此节点的父节点。
-    */
+     * 获取此节点的父节点。
+     *
+     * @返回值 此节点的父节点。
+     */
     public func parentNode(): ?Node
 
     /*
-    * 获取此节点的根节点
-    *
-    * @返回值 此节点的根节点。
-    */
+     * 获取此节点的根节点
+     *
+     * @返回值 此节点的根节点。
+     */
     public open func root(): Node
 
     /*
-    * 获取与此节点关联的文档。
-    *
-    * @返回值 与该节点关联的Document，如果没有这样的Document，则为None。
-    */
+     * 获取与此节点关联的文档。
+     *
+     * @返回值 与该节点关联的Document，如果没有这样的Document，则为None。
+     */
     public func ownerDocument(): ?Document
 
     /*
-    * 从DOM树中移除（删除）此节点。如果此节点具有子节点，则它们也将被删除。
-    */
+     * 从DOM树中移除（删除）此节点。如果此节点具有子节点，则它们也将被删除。
+     */
     public func remove(): Unit
 
     /*
-    * 在此节点之前将指定的HTML插入到DOM中（作为前面的同级）。
-    *
-    * @参数 html 要在此节点之前添加的html
-    * @返回值 当前节点
-    */
+     * 在此节点之前将指定的HTML插入到DOM中（作为前面的同级）。
+     *
+     * @参数 html 要在此节点之前添加的html
+     * @返回值 当前节点
+     */
     public open func before(html: String): Node
 
     /*
-    * 在此节点之前将指定的节点插入DOM（作为前面的同级节点）。
-    *
-    * @参数 node 要添加的节点
-    * @返回值 当前节点
-    */
+     * 在此节点之前将指定的节点插入DOM（作为前面的同级节点）。
+     *
+     * @参数 node 要添加的节点
+     * @返回值 当前节点
+     */
     public open func before(node: Node): Node
 
     /*
-    * 在此节点之后将指定的HTML插入到DOM中（作为后面的同级）。
-    *
-    * @参数 html 要在此节点之前添加的html
-    * @返回值 当前节点
-    */
+     * 在此节点之后将指定的HTML插入到DOM中（作为后面的同级）。
+     *
+     * @参数 html 要在此节点之前添加的html
+     * @返回值 当前节点
+     */
     public open func after(html: String): Node
 
     /*
-    * 在此节点之后将指定的HTML插入到DOM中（作为后面的同级）。
-    *
-    * @参数 node 要添加的节点
-    * @返回值 当前节点
-    */
+     * 在此节点之后将指定的HTML插入到DOM中（作为后面的同级）。
+     *
+     * @参数 node 要添加的节点
+     * @返回值 当前节点
+     */
     public open func after(node: Node): Node
 
     /*
-    * 将提供的HTML包裹此节点。
-    *
-    * @参数 node 要添加的节点
-    * @返回值 当前节点
-    */
+     * 将提供的HTML包裹此节点。
+     *
+     * @参数 node 要添加的节点
+     * @返回值 当前节点
+     * @throws ValidationException 当html为空
+     */
     public open func wrap(html: String): Node
 
     /*
-    * 从DOM中删除此节点，并将其子节点上移到节点的父节点中。这样做的效果是删除节点，但保留其子节点。
-    *
-    * @返回值 该节点的第一个子节点，如果没有子节点就为None
-    */
+     * 从DOM中删除此节点，并将其子节点上移到节点的父节点中。这样做的效果是删除节点，但保留其子节点。
+     *
+     * @返回值 该节点的第一个子节点，如果没有子节点就为None
+     */
     public func unwrap(): ?Node
 
     /*
-    * 将DOM中的此节点替换为提供的节点。
-    *
-    * @参数 nodeIn 节点
-    */
+     * 将DOM中的此节点替换为提供的节点。
+     *
+     * @参数 nodeIn 节点
+     */
     public func replaceWith(nodeIn: Node): Unit
 
     /*
-    * 检索此节点的同级节点。
-    *
-    * @返回值 此节点的同级节点列表。
-    */
+     * 检索此节点的同级节点。
+     *
+     * @返回值 此节点的同级节点列表。
+     */
     public func siblingNodes(): ArrayList<Node>
 
     /*
-    * 获取此节点的下一个同级节点。
-    *
-    * @返回值 返回下一个同级，如果这是最后一个同级则返回None
-    */
+     * 获取此节点的下一个同级节点。
+     *
+     * @返回值 返回下一个同级，如果这是最后一个同级则返回None
+     */
     public func nextSibling(): ?Node
 
     /*
-    * 获取此节点的上一个同级节点。
-    *
-    * @返回值 返回上一个同级，如果这是第一个同级则返回None
-    */
+     * 获取此节点的上一个同级节点。
+     *
+     * @返回值 返回上一个同级，如果这是第一个同级则返回None
+     */
     public func previousSibling(): ?Node
 
     /*
-    * 获取此节点在其节点同级列表中的列表索引。例如，如果这是第一个节点，返回0。
-    *
-    * @返回值 在节点同级列表中的位置
-    */
+     * 获取此节点在其节点同级列表中的列表索引。例如，如果这是第一个节点，返回0。
+     *
+     * @返回值 在节点同级列表中的位置
+     */
     public func siblingIndex(): Int64
 
     /*
-    * 获取此节点的第一个子节点，如果没有，则获取None。
-    *
-    * @返回值 此节点的第一个子节点
-    */
+     * 获取此节点的第一个子节点，如果没有，则获取None。
+     *
+     * @返回值 此节点的第一个子节点
+     */
     public func firstChild(): ?Node
 
     /*
-    * 获取此节点的最后一个子节点，如果没有，则获取None。
-    *
-    * @返回值 此节点的最后一个子节点
-    */
+     * 获取此节点的最后一个子节点，如果没有，则获取None。
+     *
+     * @返回值 此节点的最后一个子节点
+     */
     public func lastChild(): ?Node
 
     /*
-    * 对该节点及其子节点执行深度优先遍历。
-    *
-    * @参数 nodeVisitor 在每个节点上执行的访问者回调
-    * @返回值 此节点
-    */
+     * 对该节点及其子节点执行深度优先遍历。
+     *
+     * @参数 nodeVisitor 在每个节点上执行的访问者回调
+     * @返回值 此节点
+     */
     public open func traverse(nodeVisitor: NodeVisitor): Node
 
     /*
-    * 通过此节点及其子节点执行深度优先筛选。
-    *
-    * @参数 nodeFilter 在每个节点上执行的筛选器回调
-    * @返回值 此节点
-    */
+     * 通过此节点及其子节点执行深度优先筛选。
+     *
+     * @参数 nodeFilter 在每个节点上执行的筛选器回调
+     * @返回值 此节点
+     */
     public open func filter(nodeFilter: NodeFilter): Node
 
     /*
-    * 获取此节点的外部HTML。例如，在p元素上，可以返回p＞Para</p＞。
-    *
-    * @返回值 返回外部HTML
-    */
+     * 获取此节点的外部HTML。例如，在p元素上，可以返回p＞Para</p＞。
+     *
+     * @返回值 返回外部HTML
+     */
     public open func outerHtml(): String
 
     /*
-    * 将此节点及其子节点写入给定的StringBuilder。
-    *
-    * @参数 appendable 要写入的StringBuilder
-    * @返回值 返回StringBuilder
-    */
+     * 将此节点及其子节点写入给定的StringBuilder。
+     *
+     * @参数 appendable 要写入的StringBuilder
+     * @返回值 返回StringBuilder
+     */
     public open func html(appendable: StringBuilder): StringBuilder
 
     /*
-    * 获取解析此节点的原始输入源中的源范围（起始位置和结束位置）。位置在解析内容之前必须启用跟踪。对于一个元素，这将是开始标记的位置。
-    *
-    * @返回值 返回节点起点的范围
-    */
+     * 获取解析此节点的原始输入源中的源范围（起始位置和结束位置）。位置在解析内容之前必须启用跟踪。对于一个元素，这将是开始标记的位置。
+     *
+     * @返回值 返回节点起点的范围
+     */
     public func sourceRange(): SrcRange
 
     /*
-    * 获取此节点的外部HTML。
-    *
-    * @返回值 外部HTML和outerHtml()相同
-    */
+     * 获取此节点的外部HTML。
+     *
+     * @返回值 外部HTML和outerHtml()相同
+     */
     public open func toString(): String
     
     /*
@@ -2173,8 +2187,8 @@ pass3
 
 ```cangjie
 /*
-* 跟踪原始输入源中节点开始或结束的角色位置
-*/
+ * 跟踪原始输入源中节点开始或结束的角色位置
+ */
 public class SrcRange <: Hashable & Equatable<SrcRange> & ToString {
     /*
      * 创建一个具有起始位置和结束位置的新范围。
@@ -2250,8 +2264,8 @@ public class SrcRange <: Hashable & Equatable<SrcRange> & ToString {
 
 ```cangjie
 /*
-* 跟踪原始输入源中节点开始或结束的角色位置
-*/
+ * 跟踪原始输入源中节点开始或结束的角色位置
+ */
 public class SrcPosition <: Hashable & Equatable<SrcPosition> & ToString {    
     /*
      * 创建一个新的SrcPositionn对象。
@@ -2327,14 +2341,15 @@ public class SrcPosition <: Hashable & Equatable<SrcPosition> & ToString {
 
 ```cangjie
 /*
-* HTML元素由标记名、属性和子节点（包括文本节点和其他元素）组成。
-* 从元素中，您可以提取数据、遍历节点图和操作HTML。
-*/
+ * HTML元素由标记名、属性和子节点（包括文本节点和其他元素）组成。
+ * 从元素中，您可以提取数据、遍历节点图和操作HTML。
+ */
 public open class Element <: Node & Equatable<Element> {
     /*
      * 构造方法
      *
      * @参数 tag 标签名称
+     * @throws ValidationException 当tag为空
      */
     public init(tag: String)
 
@@ -2356,91 +2371,91 @@ public open class Element <: Node & Equatable<Element> {
     public init(tag: Tag, baseUri: ?String)
 
     /*
-    * 获取当前节点元素的所有属性。
-    *
-    * @返回值 属性
-    */
+     * 获取当前节点元素的所有属性。
+     *
+     * @返回值 属性
+     */
     public override func attributes(): Attributes
 
     /*
-    * 获取应用于当前节点的基本URI。
-    *
-    * @返回值 基本URI
-    */
+     * 获取应用于当前节点的基本URI。
+     *
+     * @返回值 基本URI
+     */
     public override func baseUri(): String
 
     /*
-    * 获取当前节点包含的子节点数。
-    *
-    * @返回值 子节点数。
-    */
+     * 获取当前节点包含的子节点数。
+     *
+     * @返回值 子节点数。
+     */
     public override func childNodeSize(): Int64
 
     /*
-    * 获取当前节点的节点名称。
-    *
-    * @返回值 节点名称。
-    */
+     * 获取当前节点的节点名称。
+     *
+     * @返回值 节点名称。
+     */
     public open override func nodeName(): String
 
     /*
-    * 获取当前节点的标记名称。
-    *
-    * @返回值 标记名称。
-    */
+     * 获取当前节点的标记名称。
+     *
+     * @返回值 标记名称。
+     */
     public func tagName(): String
 
     /*
-    * 获取当前节点的规范化名称。
-    *
-    * @返回值 规范化名称。
-    */
+     * 获取当前节点的规范化名称。
+     *
+     * @返回值 规范化名称。
+     */
     public override func normalName(): String
 
     /*
-    * 更改（重命名）当前节点的标记。
-    *
-    * @参数 tagName 标记名称
-    * @返回值 当前节点
-    */
+     * 更改（重命名）当前节点的标记。
+     *
+     * @参数 tagName 标记名称
+     * @返回值 当前节点
+     */
     public func tagName(tagName: String): Element
 
     /*
-    * 获取当前节点的标记。
-    *
-    * @返回值 当前节点的标记。
-    */
+     * 获取当前节点的标记。
+     *
+     * @返回值 当前节点的标记。
+     */
     public func tag(): Tag
 
     /*
-    * 判断当前节点是否为块级结构
-    *
-    * @返回值 否为块级结构，true为块级结构，false不是块级结构
-    */
+     * 判断当前节点是否为块级结构
+     *
+     * @返回值 否为块级结构，true为块级结构，false不是块级结构
+     */
     public func isBlock(): Bool
 
     /*
-    * 获取当前节点的id属性。
-    *
-    * @返回值 id属性，如果不存在为""
-    */
+     * 获取当前节点的id属性。
+     *
+     * @返回值 id属性，如果不存在为""
+     */
     public func id(): String
 
     /*
-    * 设置当前节点的id属性。
-    *
-    * @参数 id id值
-    * @返回值 当前节点
-    */
+     * 设置当前节点的id属性。
+     *
+     * @参数 id id值
+     * @返回值 当前节点
+     */
     public func id(id: String): Element
 
     /*
-    * 设置当前节点的属性值。如果当前节点已经有一个带有键的属性，则更新其值；否则，将添加一个新属性。
-    *
-    * @参数 attributeKey 属性键
-    * @参数 attributeValue 属性值
-    * @返回值 当前节点
-    */
+     * 设置当前节点的属性值。如果当前节点已经有一个带有键的属性，则更新其值；否则，将添加一个新属性。
+     *
+     * @参数 attributeKey 属性键
+     * @参数 attributeValue 属性值
+     * @返回值 当前节点
+     */
     public func attr(attributeKey: String, attributeValue: String): Element
 
     /*
@@ -2514,6 +2529,7 @@ public open class Element <: Node & Equatable<Element> {
      *
      * @参数 cssQuery 类似CSS的Selector查询
      * @返回值 所有匹配到的节点列表
+     * @throws ValidationException 当cssQuery为空
      */
     public func select(cssQuery: String): Elements
 
@@ -2531,6 +2547,7 @@ public open class Element <: Node & Equatable<Element> {
      *
      * @参数 cssQuery cssQuery类似CSS的选择器查询
      * @返回值 匹配的第一个节点，没有则为None
+     * @throws ValidationException 当cssQuery为空
      */
     public func selectFirst(cssQuery: String): ?Element
 
@@ -2547,6 +2564,8 @@ public open class Element <: Node & Equatable<Element> {
      *
      * @参数 cssQuery cssQuery类似CSS的选择器查询
      * @返回值 匹配的第一个节点，没有则抛异常
+     * @throws ValidationException 当cssQuery为空/匹配结果为空
+     * @throws SelectorParseException 当选择器初始化失败
      */
     public func expectFirst(cssQuery: String): Element
 
@@ -2555,6 +2574,7 @@ public open class Element <: Node & Equatable<Element> {
      *
      * @参数 cssQuery cssQuery类似CSS的选择器查询
      * @返回值 是否匹配
+     * @throws SelectorParseException 当选择器初始化失败
      */
     public func check(cssQuery: String): Bool
 
@@ -2571,6 +2591,7 @@ public open class Element <: Node & Equatable<Element> {
      *
      * @参数 cssQuery 选择器CSS查询
      * @返回值 返回匹配的父节点
+     * @throws SelectorParseException 当选择器初始化失败
      */
     public func closest(cssQuery: String): ?Element
 
@@ -2645,6 +2666,7 @@ public open class Element <: Node & Equatable<Element> {
      *
      * @参数 tagName 标记名称
      * @返回值 当前节点
+     * @throws ValidationException 当tagName为空
      */
     public func appendElement(tagName: String): Element
 
@@ -2653,6 +2675,7 @@ public open class Element <: Node & Equatable<Element> {
      *
      * @参数 tagName 标记名称
      * @返回值 当前节点
+     * @throws ValidationException 当tagName为空
      */
     public func prependElement(tagName: String): Element
 
@@ -2732,6 +2755,7 @@ public open class Element <: Node & Equatable<Element> {
      *
      * @参数 html HTML
      * @返回值 当前节点
+     * @throws ValidationException 当html为空
      */
     public override func wrap(html: String): Element
 
@@ -2817,6 +2841,7 @@ public open class Element <: Node & Equatable<Element> {
      *
      * @参数 tagName 要搜索的标记名称（不区分大小写）。
      * @返回值 节点列表
+     * @throws ValidationException 当tagName为空
      */
     public func getElementsByTag(tagName: String): Elements
 
@@ -2825,6 +2850,7 @@ public open class Element <: Node & Equatable<Element> {
      *
      * @参数 id 要搜索的id。
      * @返回值 id匹配的第一个节点
+     * @throws ValidationException 当id为空
      */
     public func getElementById(id: String): ?Element
 
@@ -2833,6 +2859,7 @@ public open class Element <: Node & Equatable<Element> {
      *
      * @参数 className class名称。
      * @返回值 具有所提供类名的节点，没有则为空。
+     * @throws ValidationException 当className为空
      */
     public func getElementsByClass(className: String): Elements
 
@@ -2841,6 +2868,7 @@ public open class Element <: Node & Equatable<Element> {
      *
      * @参数 key 属性key
      * @返回值 具有此属性的节点，没有则为空。
+     * @throws ValidationException 当key为空
      */
     public func getElementsByAttribute(key: String): Elements
 
@@ -2849,6 +2877,7 @@ public open class Element <: Node & Equatable<Element> {
      *
      * @参数 key 属性key前缀
      * @返回值 具有此属性前缀的节点，没有则为空。
+     * @throws ValidationException 当keyPrefix为空
      */
     public func getElementsByAttributeStarting(keyPrefix: String): Elements
 
@@ -2858,6 +2887,7 @@ public open class Element <: Node & Equatable<Element> {
      * @参数 key 属性key
      * @参数 value 属性value
      * @返回值 具有此属性key和属性value的节点，没有则为空。
+     * @throws ValidationException 当key/value为空
      */
     public func getElementsByAttributeValue(key: String, value: String): Elements
 
@@ -2867,6 +2897,7 @@ public open class Element <: Node & Equatable<Element> {
      * @参数 key 属性key
      * @参数 value 属性value
      * @返回值 不具有此属性key和属性value的节点，没有则为空。
+     * @throws ValidationException 当key/value为空
      */
     public func getElementsByAttributeValueNot(key: String, value: String): Elements
 
@@ -2876,6 +2907,7 @@ public open class Element <: Node & Equatable<Element> {
      * @参数 key 属性key
      * @参数 valuePrefix 属性value前缀
      * @返回值 具有此属性key和属性value前缀的节点，没有则为空。
+     * @throws ValidationException 当key/valuePrefix为空
      */
     public func getElementsByAttributeValueStarting(key: String, valuePrefix: String): Elements
 
@@ -2885,6 +2917,7 @@ public open class Element <: Node & Equatable<Element> {
      * @参数 key 属性key
      * @参数 valueSuffix 属性value后缀
      * @返回值 具有此属性key和属性value后缀的节点，没有则为空。
+     * @throws ValidationException 当key/valueSuffix为空
      */
     public func getElementsByAttributeValueEnding(key: String, valueSuffix: String): Elements
 
@@ -2894,6 +2927,7 @@ public open class Element <: Node & Equatable<Element> {
      * @参数 key 属性key
      * @参数 matchValue 匹配的属性value字符串
      * @返回值 具有此属性key和匹配的属性value字符串的节点，没有则为空。
+     * @throws ValidationException 当key/matchValue为空
      */
     public func getElementsByAttributeValueContaining(key: String, matchValue: String): Elements
 
@@ -2912,6 +2946,7 @@ public open class Element <: Node & Equatable<Element> {
      * @参数 key 属性key
      * @参数 regex 正则文本
      * @返回值 具有与此正则表达式匹配的属性的节点
+     * @throws IllegalArgumentException 当正则初始化失败
      */
     public func getElementsByAttributeValueMatching(key: String, regex: String): Elements
 
@@ -2968,6 +3003,7 @@ public open class Element <: Node & Equatable<Element> {
      *
      * @参数 regex 正则字符串
      * @返回值 正则匹配的节点
+     * @throws IllegalArgumentException 当正则初始化失败
      */
     public func getElementsMatchingText(regex: String): Elements
 
@@ -2984,6 +3020,7 @@ public open class Element <: Node & Equatable<Element> {
      *
      * @参数 regex 正则字符串
      * @返回值 正则匹配的节点
+     * @throws IllegalArgumentException 当正则初始化失败
      */
     public func getElementsMatchingOwnText(regex: String): Elements
 
@@ -3158,41 +3195,41 @@ public open class Element <: Node & Equatable<Element> {
     public open override func shallowClone(): Element
 
     /*
-    * 清除此节点中的所有属性。
-    *
-    * @返回值 当前节点
-    */
+     * 清除此节点中的所有属性。
+     *
+     * @返回值 当前节点
+     */
     public override func clearAttributes(): Element
 
     /*
-    * 从该节点中删除一个属性。
-    *
-    * @参数 attributeKey 要删除的属性。
-    * @返回值 当前节点
-    */
+     * 从该节点中删除一个属性。
+     *
+     * @参数 attributeKey 要删除的属性。
+     * @返回值 当前节点
+     */
     public override func removeAttr(attributeKey: String): Element
 
     /*
-    * 获取此节点的根节点
-    *
-    * @返回值 此节点的根节点。
-    */
+     * 获取此节点的根节点
+     *
+     * @返回值 此节点的根节点。
+     */
     public override func root(): Element
 
     /*
-    * 对该节点及其子节点执行深度优先遍历。
-    *
-    * @参数 nodeVisitor 在每个节点上执行的访问者回调
-    * @返回值 此节点
-    */
+     * 对该节点及其子节点执行深度优先遍历。
+     *
+     * @参数 nodeVisitor 在每个节点上执行的访问者回调
+     * @返回值 此节点
+     */
     public override func traverse(nodeVisitor: NodeVisitor): Element
 
     /*
-    * 通过此节点及其子节点执行深度优先筛选。
-    *
-    * @参数 nodeFilter 在每个节点上执行的筛选器回调
-    * @返回值 此节点
-    */
+     * 通过此节点及其子节点执行深度优先筛选。
+     *
+     * @参数 nodeFilter 在每个节点上执行的筛选器回调
+     * @返回值 此节点
+     */
     public override func filter(nodeFilter: NodeFilter): Element
     
     /*
@@ -3382,8 +3419,8 @@ pass11
 
 ```cangjie
 /*
-* HTML文档。
-*/
+ * HTML文档。
+ */
 public class Document <: Element & Equatable<Document> {
     /*
      * 创建一个新的空文档。
@@ -3440,6 +3477,7 @@ public class Document <: Element & Equatable<Document> {
      *
      * @参数 cssQuery 选择器CSS查询
      * @返回值 返回第一个匹配的表单元素。
+     * @throws ValidationException 当cssQuery为空
      */
     public func expectForm(cssQuery: String): ?FormElement
 
@@ -3466,10 +3504,10 @@ public class Document <: Element & Equatable<Document> {
     public func createElement(tagName: String): Element
 
     /*
-    * 获取此节点的外部HTML。例如，在p元素上，可以返回p＞Para</p＞。
-    *
-    * @返回值 返回外部HTML
-    */
+     * 获取此节点的外部HTML。例如，在p元素上，可以返回p＞Para</p＞。
+     *
+     * @返回值 返回外部HTML
+     */
     public override func outerHtml(): String
 
     /*
@@ -3481,38 +3519,38 @@ public class Document <: Element & Equatable<Document> {
     public override func text(text: String): Element
 
     /*
-    * 获取当前节点的节点名称。
-    *
-    * @返回值 节点名称。
-    */
+     * 获取当前节点的节点名称。
+     *
+     * @返回值 节点名称。
+     */
     public override func nodeName(): String
 
     /*
-    * 设置此文档中使用的字符集。
-    *
-    * @参数 charset charset字符集
-    */
+     * 设置此文档中使用的字符集。
+     *
+     * @参数 charset charset字符集
+     */
     public func charset(charset: String): Unit
 
     /*
-    * 返回此文档中使用的字符集。
-    *
-    * @返回值 当前字符集。
-    */
+     * 返回此文档中使用的字符集。
+     *
+     * @返回值 当前字符集。
+     */
     public func charset(): String
 
     /*
-    * 设置此文档中具有字符集信息的元素是否在通过进行更改时更新。
-    *
-    * @参数 update 如果为true，则根据字符集更新的元素会更改，如果不是，则为false
-    */
+     * 设置此文档中具有字符集信息的元素是否在通过进行更改时更新。
+     *
+     * @参数 update 如果为true，则根据字符集更新的元素会更改，如果不是，则为false
+     */
     public func updateMetaCharsetElement(update: Bool): Unit
 
     /*
-    * 返回此文档中具有字符集信息的元素是否在通过进行更改时更新。
-    *
-    * @返回值 如果节点在字符集更改时更新，则返回true，否则返回false
-    */
+     * 返回此文档中具有字符集信息的元素是否在通过进行更改时更新。
+     *
+     * @返回值 如果节点在字符集更改时更新，则返回true，否则返回false
+     */
     public func updateMetaCharsetElement(): Bool
 
     /*
@@ -3617,10 +3655,10 @@ public enum QuirksMode <: Equatable<QuirksMode> & ToString {
     public operator func !=(that: QuirksMode): Bool
 
     /*
-    * 获取此枚举的值。
-    *
-    * @返回值 枚举的值
-    */
+     * 获取此枚举的值。
+     *
+     * @返回值 枚举的值
+     */
     public func toString(): String
 }
 ```
@@ -3649,10 +3687,10 @@ public enum Syntax <: Equatable<Syntax> & ToString {
     public operator func !=(that: Syntax): Bool
 
     /*
-    * 获取此枚举的值。
-    *
-    * @返回值 枚举的值
-    */
+     * 获取此枚举的值。
+     *
+     * @返回值 枚举的值
+     */
     public func toString(): String
 }
 ```
@@ -3682,10 +3720,10 @@ public enum EscapeMode <: Equatable<EscapeMode> & ToString {
     public operator func ==(that: EscapeMode): Bool
 
     /*
-    * 获取此枚举的值。
-    *
-    * @返回值 枚举的值
-    */
+     * 获取此枚举的值。
+     *
+     * @返回值 枚举的值
+     */
     public func toString(): String
 }
 ```
@@ -3700,10 +3738,10 @@ public class DocumentOutputSettings {
     public init()
 
     /*
-    * 获取文档的当前HTML转义模式。
-    *
-    * @返回值 文档的当前转义模式。
-    */
+     * 获取文档的当前HTML转义模式。
+     *
+     * @返回值 文档的当前转义模式。
+     */
     public func escapeMode(): EscapeMode
 
     /*
@@ -3786,6 +3824,7 @@ public class DocumentOutputSettings {
      *
      * @参数 indentAmount 标记缩进量。
      * @返回值 文档的输出设置。
+     * @throws ValidationException 当indentAmount<0
      */
     public func indentAmount(indentAmount: Int64): DocumentOutputSettings
 
@@ -3801,6 +3840,7 @@ public class DocumentOutputSettings {
      *
      * @参数 maxPaddingWidthValue 最大填充量。
      * @返回值 文档的输出设置
+     * @throws ValidationException 当maxPaddingWidthValue<-1
      */
     public func maxPaddingWidth(maxPaddingWidthValue: Int64): DocumentOutputSettings
 
@@ -4048,27 +4088,27 @@ pass14
 ```cangjie
 public abstract open class LeafNode <: Node {
     /*
-    * 获取元素的所有属性。
-    *
-    * @返回值 属性
-    */
+     * 获取元素的所有属性。
+     *
+     * @返回值 属性
+     */
     public override func attributes(): Attributes
 
     /*
-    * 通过属性的键获取属性的值。
-    *
-    * @参数 key 属性键
-    * @返回值 如果时true代表有父节点，否则没有
-    */
+     * 通过属性的键获取属性的值。
+     *
+     * @参数 key 属性键
+     * @返回值 如果时true代表有父节点，否则没有
+     */
     public override func attr(key: String): String
 
     /*
-    * 设置属性键值对
-    *
-    * @参数 key 属性键
-    * @参数 value 属性值
-    * @返回值 当前节点
-    */
+     * 设置属性键值对
+     *
+     * @参数 key 属性键
+     * @参数 value 属性值
+     * @返回值 当前节点
+     */
     public override func attr(key: String, value: String): Node
 
     /*
@@ -4079,40 +4119,40 @@ public abstract open class LeafNode <: Node {
     public override func hasAttr(key: String): Bool
 
     /*
-    * 从该节点中删除一个属性。
-    *
-    * @参数 attributeKey 要删除的属性。
-    * @返回值 当前节点
-    */
+     * 从该节点中删除一个属性。
+     *
+     * @参数 attributeKey 要删除的属性。
+     * @返回值 当前节点
+     */
     public override func removeAttr(key: String): Node
 
     /*
-    * 从可能是相对的URL属性中获取绝对URL
-    *
-    * @参数 baseUri 属性键
-    * @返回值 如果可以生成，则为绝对URL；如果属性丢失或无法成功生成URL，则为空字符串
-    */
+     * 从可能是相对的URL属性中获取绝对URL
+     *
+     * @参数 baseUri 属性键
+     * @返回值 如果可以生成，则为绝对URL；如果属性丢失或无法成功生成URL，则为空字符串
+     */
     public override func absUrl(key: String): String
 
     /*
-    * 获取应用于此节点的基本URI。
-    *
-    * @返回值 基本URI
-    */
+     * 获取应用于此节点的基本URI。
+     *
+     * @返回值 基本URI
+     */
     public override func baseUri(): String
 
     /*
-    * 获取此节点包含的子节点数。
-    *
-    * @返回值 此节点包含的子节点数。
-    */
+     * 获取此节点包含的子节点数。
+     *
+     * @返回值 此节点包含的子节点数。
+     */
     public override func childNodeSize(): Int64
 
     /*
-    * 删除此节点的所有子节点。
-    *
-    * @返回值 当前节点。
-    */
+     * 删除此节点的所有子节点。
+     *
+     * @返回值 当前节点。
+     */
     public override func empty(): Node
 }
 ```
@@ -4121,8 +4161,8 @@ public abstract open class LeafNode <: Node {
 
 ```cangjie
 /*
-* HTML表单元素提供了对与其相关联的表单字段/控件的现成访问。
-*/
+ * HTML表单元素提供了对与其相关联的表单字段/控件的现成访问。
+ */
 public class FormElement <: Element {
     /*
      * 创建一个新的独立表单节点。
@@ -4161,8 +4201,8 @@ public class FormElement <: Element {
 
 ```cangjie
 /*
-* 将TextNode表示为Element,
-*/
+ * 将TextNode表示为Element,
+ */
 public class PseudoTextElement <: Element {
     /*
      * 创建一个新的节点。
@@ -4179,8 +4219,8 @@ public class PseudoTextElement <: Element {
 
 ```cangjie
 /*
-* 一个文本节点。
-*/
+ * 一个文本节点。
+ */
 public open class TextNode <: LeafNode {
     /*
      * 创建一个新的TextNode，表示提供的（未编码的）文本）。
@@ -4190,10 +4230,10 @@ public open class TextNode <: LeafNode {
     public init(text: String)
 
     /*
-    * 获取当前节点的节点名称。
-    *
-    * @返回值 节点名称。
-    */
+     * 获取当前节点的节点名称。
+     *
+     * @返回值 节点名称。
+     */
     public open func nodeName(): String
 
     /*
@@ -4234,10 +4274,10 @@ public open class TextNode <: LeafNode {
     public func splitText(offset: Int64): TextNode
 
     /*
-    * 获取此节点的HTML。
-    *
-    * @返回值 字符串
-    */
+     * 获取此节点的HTML。
+     *
+     * @返回值 字符串
+     */
     public func toString(): String
 
     /*
@@ -4261,8 +4301,8 @@ public open class TextNode <: LeafNode {
 
 ```cangjie
 /*
-* 字符数据节点，支持CDATA部分。
-*/
+ * 字符数据节点，支持CDATA部分。
+ */
 public class CDataNode <: TextNode {
     /*
      * 创建一个新的CDataNode。
@@ -4272,17 +4312,17 @@ public class CDataNode <: TextNode {
     public init(text: String)
 
     /*
-    * 获取当前节点的节点名称。
-    *
-    * @返回值 节点名称。
-    */
+     * 获取当前节点的节点名称。
+     *
+     * @返回值 节点名称。
+     */
     public override func nodeName(): String
 
     /*
-    * 获取此CDataNode的未编码、非规范化的文本内容。
-    *
-    * @返回值 未编码、未规范化的文本。
-    */
+     * 获取此CDataNode的未编码、非规范化的文本内容。
+     *
+     * @返回值 未编码、未规范化的文本。
+     */
     public override func text(): String
 
     /*
@@ -4298,8 +4338,8 @@ public class CDataNode <: TextNode {
 
 ```cangjie
 /*
-* 注释节点。
-*/
+ * 注释节点。
+ */
 public class Comment <: LeafNode {
     /*
      * 创建一个新的注释节点。
@@ -4309,32 +4349,32 @@ public class Comment <: LeafNode {
     public init(text: String)
 
     /*
-    * 获取当前节点的节点名称。
-    *
-    * @返回值 节点名称。
-    */
+     * 获取当前节点的节点名称。
+     *
+     * @返回值 节点名称。
+     */
     public override func nodeName(): String
 
     /*
-    * 获取当前节点的注释内容。
-    *
-    * @返回值 注释内容。
-    */
+     * 获取当前节点的注释内容。
+     *
+     * @返回值 注释内容。
+     */
     public func getData(): String
 
     /*
-    * 设置当前节点的注释内容。
-    *
-    * @参数 data 注释内容。
-    * @返回值 当前节点。
-    */
+     * 设置当前节点的注释内容。
+     *
+     * @参数 data 注释内容。
+     * @返回值 当前节点。
+     */
     public func setData(data: String): Comment
 
     /*
-    * 获取此当前节点的文本内容。
-    *
-    * @返回值 文本。
-    */
+     * 获取此当前节点的文本内容。
+     *
+     * @返回值 文本。
+     */
     public func toString(): String
 
     /*
@@ -4345,17 +4385,17 @@ public class Comment <: LeafNode {
     public override func clone(): Comment
 
     /*
-    * 检查此注释是否看起来像XML声明。
-    *
-    * @返回值 如果它看起来像是一个XML声明，为true，否则为false。
-    */
+     * 检查此注释是否看起来像XML声明。
+     *
+     * @返回值 如果它看起来像是一个XML声明，为true，否则为false。
+     */
     public func isXmlDeclaration(): Bool
 
     /*
-    * 尝试将此注释强制转换为XML Declaration节点。
-    *
-    * @返回值 如果可以解析为XML声明，则返回一个XML声明，否则为None。
-    */
+     * 尝试将此注释强制转换为XML Declaration节点。
+     *
+     * @返回值 如果可以解析为XML声明，则返回一个XML声明，否则为None。
+     */
     public func asXmlDeclaration(): ?XmlDeclaration
 }
 ```
@@ -4364,8 +4404,8 @@ public class Comment <: LeafNode {
 
 ```cangjie
 /*
-* 一个数据节点，用于样式、脚本标记等的内容
-*/
+ * 一个数据节点，用于样式、脚本标记等的内容
+ */
 public class DataNode <: LeafNode {
     /*
      * 创建一个新的DataNode。
@@ -4375,32 +4415,32 @@ public class DataNode <: LeafNode {
     public init(data: String)
 
     /*
-    * 获取当前节点的节点名称。
-    *
-    * @返回值 节点名称。
-    */
+     * 获取当前节点的节点名称。
+     *
+     * @返回值 节点名称。
+     */
     public override func nodeName(): String
 
     /*
-    * 获取此节点的数据内容。
-    *
-    * @返回值 数据内容。
-    */
+     * 获取此节点的数据内容。
+     *
+     * @返回值 数据内容。
+     */
     public func getWholeData(): String
 
     /*
-    * 设置此节点的数据内容。
-    *
-    * @参数 data 数据内容
-    * @返回值 当前节点
-    */
+     * 设置此节点的数据内容。
+     *
+     * @参数 data 数据内容
+     * @返回值 当前节点
+     */
     public func setWholeData(data: String): DataNode
 
     /*
-    * 获取此当前节点的文本内容。
-    *
-    * @返回值 文本。
-    */
+     * 获取此当前节点的文本内容。
+     *
+     * @返回值 文本。
+     */
     public func toString(): String
 
     /*
@@ -4416,8 +4456,8 @@ public class DataNode <: LeafNode {
 
 ```cangjie
 /*
-* DOCTYPE节点。
-*/
+ * DOCTYPE节点。
+ */
 public class DocumentType <: LeafNode { 
     /*
      * public常量字符串。
@@ -4467,10 +4507,10 @@ public class DocumentType <: LeafNode {
     public func systemId(): String
 
     /*
-    * 获取当前节点的节点名称。
-    *
-    * @返回值 节点名称。
-    */
+     * 获取当前节点的节点名称。
+     *
+     * @返回值 节点名称。
+     */
     public override func nodeName(): String
 }
 ```
@@ -4479,8 +4519,8 @@ public class DocumentType <: LeafNode {
 
 ```cangjie
 /*
-* XML声明。
-*/
+ * XML声明。
+ */
 public class XmlDeclaration <: LeafNode {
     /*
      * 创建新的XML声明。
@@ -4491,31 +4531,31 @@ public class XmlDeclaration <: LeafNode {
     public init(name: String, isProcessingInstruction: Bool)
 
     /*
-    * 获取当前节点的节点名称。
-    *
-    * @返回值 节点名称。
-    */
+     * 获取当前节点的节点名称。
+     *
+     * @返回值 节点名称。
+     */
     public override func nodeName(): String
 
     /*
-    * 获取当前节点的名称。
-    *
-    * @返回值 当前节点的名称。
-    */
+     * 获取当前节点的名称。
+     *
+     * @返回值 当前节点的名称。
+     */
     public func name(): String
 
     /*
-    * 获取未编码的XML声明。
-    *
-    * @返回值 XML声明。
-    */
+     * 获取未编码的XML声明。
+     *
+     * @返回值 XML声明。
+     */
     public func getWholeDeclaration(): String
 
     /*
-    * 获取此当前节点的文本内容。
-    *
-    * @返回值 文本。
-    */
+     * 获取此当前节点的文本内容。
+     *
+     * @返回值 文本。
+     */
     public func toString(): String 
 
     /*

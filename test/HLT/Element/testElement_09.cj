@@ -15,7 +15,7 @@ public class NodeTest {
         try {
             str.selectFirst("￥%")
         } catch (e: Exception) {
-            @Assert(e.toString(), "Exception: Could not parse query '￥%': unexpected token at '￥%'")
+            @Assert(e.toString().contains("Exception: Could not parse query '￥%': unexpected token at '￥%'"))
             returntag = 1
         }
         @Assert(1,returntag)
@@ -30,7 +30,7 @@ public class NodeTest {
         try {
             str.selectFirst("")
         } catch (e: Exception) {
-            @Assert(e.toString(), "Exception: String must not be empty")
+            @Assert(e.toString().contains("Exception: String must not be empty"))
             returntag = 1
         }
         @Assert(1,returntag)

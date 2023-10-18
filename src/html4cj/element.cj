@@ -498,7 +498,6 @@ public open class Element <: Node & Equatable<Element> {
      * @return this element, for chaining.
      */
     public func insertChildren(index: Int64, children: Collection<Node>): Element {
-        Validate.notNull(children, "Children collection to be inserted must not be null.")
         var currentSize: Int64 = childNodeSize()
         var indexNew: Int64 = index
 
@@ -521,7 +520,6 @@ public open class Element <: Node & Equatable<Element> {
      * @return this element, for chaining.
      */
     public func insertChildren(index: Int64, children: Array<Node>): Element {
-        Validate.notNull(children, "Children collection to be inserted must not be null.")
         var currentSize: Int64 = childNodeSize()
         var indexNew: Int64 = index
 

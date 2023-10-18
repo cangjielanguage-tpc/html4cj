@@ -48,7 +48,6 @@ class CharacterReader {
     private var readFully: Bool = false
 
     init(input: StringReader, sz: Int64) {
-        Validate.notNull(input)
         reader = input
         charBuf = Array<Char>(min(sz, maxBufferLen), item: TokeniserState.nullChar)
         bufferUp()
@@ -280,7 +279,7 @@ class CharacterReader {
      */
     public func unconsume(): Unit {
         if (bufPos < 1) {
-            throw UncheckedIOException("WTF: No buffer left to unconsume.") // a bug if this fires, need to trace it.
+            throw UncheckedIOException("No buffer left to unconsume.") // a bug if this fires, need to trace it.
         }
         bufPos--
     }
@@ -472,6 +471,7 @@ class CharacterReader {
 
     func consumeAttributeQuoted(single: Bool): String {
         single
+
         // None, " or ', &
         //bufferUp() // no need to bufferUp, just called consume()
         var pos = bufPos

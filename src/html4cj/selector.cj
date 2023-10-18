@@ -38,7 +38,6 @@ public class Selector {
      */
     public static func select(query: String, roots: Iterable<Element>): Elements {
         Validate.notEmpty(query)
-        Validate.notNull(roots)
         var evaluator: Evaluator = QueryParser.parse(query)
         var elements: Elements = Elements()
         var seenElements: HashMap<Element, Bool> = HashMap<Element, Bool>()
