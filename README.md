@@ -44,16 +44,20 @@
     ├─ HLT
     ├─ htmltests
     ├─ LLT
-    └─ LLT_TEST
+    ├─ LLT_TEST
+    ├─ FUZZ
+    └─ DOC
 ```
 
 - `doc`  文档目录，用于存放API接口等文档
 - `src`  源码目录
 - `test` 测试目录
-- `test HLT` HLT用例
-- `test htmltests` 测试用到的文件
-- `test LLT` public接口LLT用例
-- `test LLT_TEST` 所有接口的LLT用例
+- `test/HLT` HLT用例
+- `test/htmltests` 测试用到的文件
+- `test/LLT` public接口LLT用例
+- `test/LLT_TEST` 所有接口的LLT用例
+- `test/FUZZ` FUZZ用例
+- `test/DOC` 功能示例
 
 
 ### 接口说明

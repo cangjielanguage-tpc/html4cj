@@ -14,8 +14,7 @@ class TokenQueue {
        @param data string of data to back queue.
      */
     public init(data: String) {
-        Validate.notNull(data)
-        queue = data
+        this.queue = data
     }
 
     /*
@@ -109,7 +108,7 @@ class TokenQueue {
        @return if matches a word character
      */
     func matchesWord(): Bool {
-        if(isEmpty()){
+        if (isEmpty()) {
             return false
         }
         let c = queue[pos]
@@ -134,11 +133,11 @@ class TokenQueue {
      */
     func consume(seq: String): Unit {
         if (!matches(seq)) {
-            throw Exception("Queue did not match expected sequence")
+            throw ParseException("Queue did not match expected sequence")
         }
         let len = seq.size
         if (len > remainingLength()) {
-            throw Exception("Queue not long enough to consume sequence")
+            throw ParseException("Queue not long enough to consume sequence")
         }
 
         pos += len
@@ -406,8 +405,4 @@ class TokenQueue {
         pos = queue.size
         return remainder
     }
-
-    // func toString(): String {
-    //     return queue.substring(pos)
-    // }
 }

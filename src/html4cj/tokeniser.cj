@@ -6,10 +6,11 @@ class Tokeniser {
 
     // Some illegal Character escapes are parsed by browsers as windows-1252 instead.
     static let win1252ExtensionsStart = 0x80
+
+    // we could build this manually, but Windows-1252 is not a standard Charset 
+    // so that could break on some platforms 
+    // this table is verified with a test
     static let win1252Extensions: Array<Int64> = [
-        // we could build this manually, but Windows-1252 is not a standard Charset 
-        // so that could break on some platforms 
-        // this table is verified with a test
         0x20AC,
         0x0081,
         0x201A,
@@ -188,7 +189,7 @@ class Tokeniser {
             return None
         }
         if (additionalAllowedCharacter != None) {
-            if(additionalAllowedCharacter == reader.current()){
+            if (additionalAllowedCharacter == reader.current()) {
                 return None
             }
         }
@@ -335,8 +336,8 @@ class Tokeniser {
     }
 
     func isAppropriateEndTagToken(): Bool {
-        if(lastStartTag != None){
-            if(tagPending.name().equalsIgnoreCase(lastStartTag())){
+        if (lastStartTag != None) {
+            if (tagPending.name().equalsIgnoreCase(lastStartTag())) {
                 return true
             }
         }
@@ -359,7 +360,8 @@ class Tokeniser {
     func error(state: TokeniserState): Unit {
         if (errors.canAddError()) {
             errors.add(
-                ParseError(reader, "Unexpected Character '${reader.current()}' in input state [${state.toString()}]"))
+                ParseError(reader, "Unexpected Character '${reader.current()}' in input state [${state.toString()}]")
+            )
         }
     }
 
@@ -383,7 +385,7 @@ class Tokeniser {
     // func currentNodeInHtmlNS(): Bool {
     //     return true
     // }
-
+    
     /*
      * Utility method to consume reader and unescape entities found within.
      * @param inAttribute if the text to be unescaped is in an attribute

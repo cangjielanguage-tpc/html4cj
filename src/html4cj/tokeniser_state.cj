@@ -164,7 +164,7 @@ abstract class TokeniserState <: ToString {
             case this is html4cj.AfterDoctypeSystemIdentifier => "AfterDoctypeSystemIdentifier"
             case this is html4cj.BogusDoctype => "BogusDoctype"
             case this is html4cj.CdataSection => "CdataSection"
-            case _ => throw Exception("Not supported type")
+            case _ => throw ParseException("Not supported type")
         }
     }
 
@@ -445,7 +445,7 @@ class RcdataLessthanSign <: TokeniserState {
             tker.tagPending = tker.createTagPending(false).name(tker.appropriateEndTagName()())
             tker.emitTagPending()
             tker.transition(TagOpen) // straight into TagOpen, as we came from < and looks like we're on a start tag
-        } else if(isEmit == 0){
+        } else if (isEmit == 0) {
             tker.emit("<")
             tker.transition(Rcdata)
         }

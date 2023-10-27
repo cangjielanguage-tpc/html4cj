@@ -12,10 +12,7 @@ class Validate {
      * @param obj Any to test
      */
     public static func notNull<T>(obj: ?T): Unit {
-        match (obj) {
-            case None => throw ValidationException("Object must not be null")
-            case Some(v) => v
-        }
+        obj.getOrThrow { => ValidationException("Object must not be null")}
     }
 
     /*
@@ -25,10 +22,7 @@ class Validate {
      * @param param the name of the parameter, for presentation in the validation exception.
      */
     public static func notNullParam<T>(obj: ?T, param: String): Unit {
-        match (obj) {
-            case None => throw ValidationException("The parameter '${param}' must not be null.")
-            case Some(v) => v
-        }
+        obj.getOrThrow { => ValidationException("The parameter '${param}' must not be null.")}
     }
 
     /*
@@ -38,10 +32,7 @@ class Validate {
      * @param param the name of the parameter, for presentation in the validation exception.
      */
     public static func notNull<T>(obj: ?T, msg: String): Unit {
-        match (obj) {
-            case None => throw ValidationException(msg)
-            case Some(v) => v
-        }
+        obj.getOrThrow { => ValidationException(msg)}
     }
 
     /*
@@ -51,10 +42,7 @@ class Validate {
      * @return the object, or throws an exception if it is null
      */
     public static func ensureNotNull<T>(obj: ?T): T {
-        match (obj) {
-            case None => throw ValidationException("Object must not be null")
-            case Some(v) => return v
-        }
+        obj.getOrThrow { => ValidationException("Object must not be null")}
     }
 
     /*
@@ -66,10 +54,7 @@ class Validate {
      * @return the object, or throws an exception if it is null
      */
     public static func ensureNotNull<T>(obj: ?T, msg: String): T {
-        match (obj) {
-            case None => throw ValidationException(msg)
-            case Some(v) => return v
-        }
+        obj.getOrThrow { => ValidationException(msg)}
     }
 
     /*
@@ -135,10 +120,7 @@ class Validate {
      */
     public static func noNullElements(objects: Array<?Object>, msg: String): Unit {
         for (obj in objects) {
-            match (obj) {
-                case None => throw ValidationException(msg)
-                case Some(v) => v
-            }
+            obj.getOrThrow { => ValidationException(msg)}
         }
     }
 
@@ -150,10 +132,8 @@ class Validate {
     public static func notEmpty(string: ?String): Unit {
         match (string) {
             case None => throw ValidationException("String must not be empty")
-            case Some(v) =>
-                if (v.size == 0) {
-                    throw ValidationException("String must not be empty")
-                }
+            case Some(v) where v.size == 0 => throw ValidationException("String must not be empty")
+            case _ => ()
         }
     }
 
@@ -166,10 +146,8 @@ class Validate {
     public static func notEmptyParam(string: ?String, param: String): Unit {
         match (string) {
             case None => throw ValidationException("The '${param}' parameter must not be empty.")
-            case Some(v) =>
-                if (v.size == 0) {
-                    throw ValidationException("The '${param}' parameter must not be empty.")
-                }
+            case Some(v) where v.size == 0 => throw ValidationException("The '${param}' parameter must not be empty.")
+            case _ => ()
         }
     }
 
@@ -182,10 +160,8 @@ class Validate {
     public static func notEmpty(string: ?String, msg: String): Unit {
         match (string) {
             case None => throw ValidationException(msg)
-            case Some(v) =>
-                if (v.size == 0) {
-                    throw ValidationException(msg)
-                }
+            case Some(v) where v.size == 0 => throw ValidationException(msg)
+            case _ => ()
         }
     }
 
@@ -195,7 +171,7 @@ class Validate {
      * @param msg message to think about
      */
     public static func wtf(msg: String): Unit {
-        throw Exception("IllegalStateException : ${msg}")
+        throw IllegalStateException(msg)
     }
 
     /*

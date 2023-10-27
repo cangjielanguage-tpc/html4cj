@@ -41,7 +41,7 @@ public class NodeTest {
         let cou = "<html><span><body><div><!-- a simple comment --><div></body></span></html>"
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
-        let sc = str.select("div") 
+        let sc = str.select("div")
         @Assert(sc.toString().contains("a simple comment -->"),true)
         @Assert(sc.toString().size,64)
     }
@@ -65,7 +65,7 @@ public class NodeTest {
         try {
             str.select("")
         } catch (e: Exception) {
-            @Assert(e.toString(), "Exception: String must not be empty")
+            @Assert(e.toString().contains("Exception: String must not be empty"))
             returntag = 1
         }
         @Assert(1,returntag)
@@ -80,7 +80,7 @@ public class NodeTest {
         try {
             str.select("￥%")
         } catch (e: Exception) {
-            @Assert(e.toString(), "Exception: Could not parse query '￥%': unexpected token at '￥%'")
+            @Assert(e.toString().contains("Exception: Could not parse query '￥%': unexpected token at '￥%'"))
             returntag = 1
         }
         @Assert(1,returntag)
