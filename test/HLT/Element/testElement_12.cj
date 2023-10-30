@@ -33,7 +33,7 @@ public class NodeTest {
         var returntag = -1
         try {
             str.closest("")
-        } catch (e: Exception) {
+        } catch (e: SelectorParseException) {
             @Assert(e.toString().contains("String must not be empty"), true)
             returntag = 1
         }
@@ -48,7 +48,7 @@ public class NodeTest {
         var returntag = -1
         try {
             str.closest("￥%")
-        } catch (e: Exception) {
+        } catch (e: SelectorParseException) {
             @Assert(e.toString().contains("Could not parse query '￥%': unexpected token at '￥%'"), true)
             returntag = 1
         }

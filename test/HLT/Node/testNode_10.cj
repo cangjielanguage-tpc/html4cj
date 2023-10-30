@@ -25,11 +25,10 @@ public class NodeTest {
         @Assert("<b>two</b>",str.toString())
         str.wrap("<input value='one' /><textarea>two</textarea>")
         @Assert("<b>two</b>",str.toString())
-
         try {
             str.wrap("")
-        } catch (e: Exception) {
-            @Assert(e.toString().contains("Exception: String must not be empty"), true)
+        } catch (e: ValidationException) {
+            @Assert(e.toString().contains("String must not be empty"), true)
             returntag = 1
         }
         @Assert(1,returntag)
@@ -51,8 +50,8 @@ public class NodeTest {
         noBase.attr("FOO", "DE")
         try {
             noBase.unwrap()
-        } catch (e: Exception) {
-            @Assert(e.toString().contains("Exception: Object must not be null"), true)
+        } catch (e: ValidationException) {
+            @Assert(e.toString().contains("Object must not be null"), true)
             returntag = 1
         }
         @Assert(1,returntag)

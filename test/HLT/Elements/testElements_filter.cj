@@ -5,26 +5,23 @@ from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
-/*
-   public func filter(nodeFilter: NodeFilter): Elements
- */
 @Test
 public class ElementsTest {
     let sourceDataIns: SourceData = SourceData()
     var strRes: String = ""
-    var htmlStr: String = "<form> text:<input type=\"text\"> <textarea id=\"area\" cols=\"30\" rows=\"10\"></textarea> <form action=\"\" method=\"get\"> button:<input type=\"button\" value=\"val_button\"> </form> </form>"
+    var htmlStr: String =
+        "<form> text:<input type=\"text\"> <textarea id=\"area\" cols=\"30\" rows=\"10\"></textarea> <form action=\"\" method=\"get\"> button:<input type=\"button\" value=\"val_button\"> </form> </form>"
     var returnFlag: Int64 = -1
 
     @TestCase
     func testElements_filter_01(): Unit {
-        let sb: StringBuilder = StringBuilder() 
+        let sb: StringBuilder = StringBuilder()
         var doc: Document = Html4cj.parse(htmlStr)
         let headFunc: filterFunc = {
             node, depth =>
             sb.append("<").append("${node.nodeName()}${depth}_$head$").append(">")
             return FilterResult.CONTINUE
         }
-
         let tailFunc: filterFunc = {
             node, depth =>
             sb.append("|>").append("${node.nodeName()}${depth}_$tail$").append("<|")
@@ -34,14 +31,11 @@ public class ElementsTest {
                 FilterResult.CONTINUE
             }
         }
-
         let filter = MyNodeFilter(headFunc, tailFunc)
         doc.select("form > input:first-child").filter(filter)
         strRes = sb.toString()
-        // println("strRes:13> ${strRes}")
         @Assert(sourceDataIns.parseString(strRes,false),"<input0_$head$>|>input0_$tail$<|")
     }
-
 }
 
 type filterFunc = (Node, Int64) -> FilterResult

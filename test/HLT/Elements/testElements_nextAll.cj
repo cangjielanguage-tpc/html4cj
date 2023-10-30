@@ -5,10 +5,6 @@ from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
-/*
-   public func nextAll(): Elements
-   public func nextAll(query: String): Elements
- */
 @Test
 public class ElementsTest {
     let sourceDataIns: SourceData = SourceData()
@@ -17,37 +13,35 @@ public class ElementsTest {
     var htmlStr: String = generateHTMLStr(4)
     var returnFlag: Int64 = -1
     var num: Int64 = 1
-    
+
     @TestCase
     func testElements_nextAll_01(): Unit {
         let doc: Document = Html4cj.parse(htmlStr)
         let els_1: Elements = doc.select("div#pseudo").select("p")
         strRes = els_1.outerHtml()
-        @Assert(sourceDataIns.parseString(strRes,false),"<p>test_1</p><p>test_2</p><p>test_3</p><p>test_4</p>") 
+        @Assert(sourceDataIns.parseString(strRes,false),"<p>test_1</p><p>test_2</p><p>test_3</p><p>test_4</p>")
         var ele_Res: Elements = els_1.nextAll()
         let elementArr: ArrayList<Element> = ele_Res.elementArr
         @Assert(elementArr.size,6)
         strRes = ""
-        for(ele in elementArr){
-           strRes += ele.text()
+        for (ele in elementArr) {
+            strRes += ele.text()
         }
-        @Assert(strRes,"test_2test_3test_4test_3test_4test_4")   // 同java
+        @Assert(strRes,"test_2test_3test_4test_3test_4test_4") // 同java
         strRes = ele_Res.first().getOrThrow().toString()
-        @Assert(sourceDataIns.parseString(strRes,false),"<p>test_2</p>") 
+        @Assert(sourceDataIns.parseString(strRes,false),"<p>test_2</p>")
         strRes = ele_Res.last().getOrThrow().toString()
-        @Assert(sourceDataIns.parseString(strRes,false),"<p>test_4</p>") 
-
+        @Assert(sourceDataIns.parseString(strRes,false),"<p>test_4</p>")
         var ele_Res2: Elements = els_1.nextAll("p:contains(test)")
         let elementArr2: ArrayList<Element> = ele_Res2.elementArr
         @Assert(elementArr2.size,6)
         strRes = ""
-        for(ele in elementArr2){
-           strRes += ele.text()
+        for (ele in elementArr2) {
+            strRes += ele.text()
         }
         @Assert(strRes,"test_2test_3test_4test_3test_4test_4")
         strRes = ele_Res2.first().getOrThrow().toString()
-        @Assert(sourceDataIns.parseString(strRes,false),"<p>test_2</p>") 
-
+        @Assert(sourceDataIns.parseString(strRes,false),"<p>test_2</p>")
     }
 
     @TestCase
@@ -55,26 +49,23 @@ public class ElementsTest {
         let doc: Document = Html4cj.parse(htmlStr)
         let els_1: Elements = doc.select("div#type").select("span")
         strRes = els_1.outerHtml()
-        // println("strRes:21> ${strRes}")   
         var ele_Res: Elements = els_1.nextAll()
         let elementArr: ArrayList<Element> = ele_Res.elementArr
-        @Assert(elementArr.size,32)  // 32 = 14+10+6+2
+        @Assert(elementArr.size,32)
         strRes = ele_Res.first().getOrThrow().toString()
-        @Assert(sourceDataIns.parseString(strRes,false),"<em>1</em>") 
+        @Assert(sourceDataIns.parseString(strRes,false),"<em>1</em>")
         strRes = ele_Res.last().getOrThrow().toString()
-        @Assert(sourceDataIns.parseString(strRes,false),"<svg> 4</svg>")  // 同java
-
+        @Assert(sourceDataIns.parseString(strRes,false),"<svg> 4</svg>") // 同java
         var ele_Res2: Elements = els_1.nextAll("em:contains(4)")
         let elementArr2: ArrayList<Element> = ele_Res2.elementArr
         @Assert(elementArr2.size,4)
         strRes = ""
-        for(ele in elementArr2){
-           strRes += ele.toString()
+        for (ele in elementArr2) {
+            strRes += ele.toString()
         }
         @Assert(strRes,"<em>4</em><em>4</em><em>4</em><em>4</em>")
         strRes = ele_Res2.first().getOrThrow().toString()
-        @Assert(sourceDataIns.parseString(strRes,false),"<em>4</em>") 
-
+        @Assert(sourceDataIns.parseString(strRes,false),"<em>4</em>")
     }
 
     @TestCase
@@ -82,47 +73,40 @@ public class ElementsTest {
         let doc: Document = Html4cj.parse(htmlStr)
         let els_1: Elements = doc.select("div#type").select("SVG")
         strRes = els_1.outerHtml()
-        // println("strRes:31> ${strRes}")   
         var ele_Res: Elements = els_1.nextAll() // 12 8 4
         let elementArr: ArrayList<Element> = ele_Res.elementArr
-        @Assert(elementArr.size,24)  
+        @Assert(elementArr.size,24)
         strRes = ele_Res.first().getOrThrow().toString()
-        @Assert(sourceDataIns.parseString(strRes,false),"<p>2</p>") 
+        @Assert(sourceDataIns.parseString(strRes,false),"<p>2</p>")
         strRes = ele_Res.last().getOrThrow().toString()
-        @Assert(sourceDataIns.parseString(strRes,false),"<svg> 4</svg>") 
-
+        @Assert(sourceDataIns.parseString(strRes,false),"<svg> 4</svg>")
         var ele_Res2: Elements = els_1.nextAll("svg")
         let elementArr2: ArrayList<Element> = ele_Res2.elementArr
         @Assert(elementArr2.size,6)
         strRes = ""
-        for(ele in elementArr2){
-           strRes += ele.toString()
+        for (ele in elementArr2) {
+            strRes += ele.toString()
         }
         @Assert(sourceDataIns.parseString(strRes),"<svg>2</svg><svg>3</svg><svg>4</svg><svg>3</svg><svg>4</svg><svg>4</svg>")
         strRes = ele_Res2.first().getOrThrow().toString()
-        @Assert(sourceDataIns.parseString(strRes,false),"<svg> 2</svg>") 
-
+        @Assert(sourceDataIns.parseString(strRes,false),"<svg> 2</svg>")
     }
-    
+
     @TestCase
     func testElements_nextAll_04(): Unit {
         let doc: Document = Html4cj.parse(htmlStr)
         let els_1: Elements = doc.select("div#type").select("p")
         try {
-            var ele_Res: Elements = els_1.nextAll(" ") // IndexOutOfBoundsException  ??
+            var ele_Res: Elements = els_1.nextAll(" ")
             @Assert(ele_Res.elementArr.size,0)
-        }catch (e1:Exception) {
-            println("e2:> ${e1.toString()}")
-            // e1.printStackTrace()
-            @Assert(e1.toString().contains("Could not parse query '': unexpected token at ''"))  // java
+        } catch (e1: SelectorParseException) {
+            @Assert(e1.toString().contains("Could not parse query '': unexpected token at ''"))
             returnFlag = 0
         }
         var ele_Res2: Elements = els_1.nextAll("哈喽")
         let elementArr2: ArrayList<Element> = ele_Res2.elementArr
         @Assert(elementArr2.size,0)
-        @Assert(assertOptionNone<Element>(ele_Res2.first()),true) 
-
+        @Assert(assertOptionNone<Element>(ele_Res2.first()),true)
         @Assert(returnFlag , 0)
     }
-    
 }

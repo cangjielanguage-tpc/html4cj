@@ -14,7 +14,7 @@ public class NodeTest {
         var returntag = -1
         try {
             str.getElementsByTag("")
-        } catch (e: Exception) {
+        } catch (e: ValidationException) {
             @Assert(e.toString().contains("String must not be empty"), true)
             returntag = 1
         }

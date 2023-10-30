@@ -11,7 +11,6 @@ public class NodeTest {
         var doc = Html4cj.parse("<p>One <em>four</em><b>two</b> three</p>")
         var doc1 = Html4cj.parse("<a href='./one/two.html'>One</a>", "http://example.com")
         var str1 = doc1.select("a").first().getOrThrow()
-
         doc.select("p").first().getOrThrow().appendChild(str1)
         doc.select("b").first().getOrThrow().append("<div>ssc</div>")
         var str3 = doc.select("div").first().getOrThrow()

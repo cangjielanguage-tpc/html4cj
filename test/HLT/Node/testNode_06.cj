@@ -64,8 +64,8 @@ public class NodeTest {
         var str = doc.select("a").first().getOrThrow()
         try {
             str.absUrl("")
-        } catch (e: Exception) {
-            @Assert(e.toString().contains("Exception: String must not be empty"), true)
+        } catch (e: ValidationException) {
+            @Assert(e.toString().contains("String must not be empty"), true)
             returntag = 1
         }
         @Assert(1,returntag)

@@ -5,16 +5,14 @@ from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
-/*
-   public func textNodes(): ArrayList<TextNode>
- */
 @Test
 public class ElementsTest {
     let sourceDataIns: SourceData = SourceData()
     var strRes: String = ""
-    var htmlStr: String = "<div id=1>Text_1 <p>One</p> Text 2 <p>Two <p>Three <p type=\"text\" <span> span_text </span> testElements_textNodes> </div>"
+    var htmlStr: String =
+        "<div id=1>Text_1 <p>One</p> Text 2 <p>Two <p>Three <p type=\"text\" <span> span_text </span> testElements_textNodes> </div>"
     var returnFlag: Int64 = -1
-    
+
     @TestCase
     func testElements_textNodes_01(): Unit {
         let doc: Document = Html4cj.parse(htmlStr)
@@ -23,15 +21,13 @@ public class ElementsTest {
         var ele_Res: ArrayList<TextNode> = els_1.textNodes()
         @Assert(ele_Res.size,2)
         strRes = ele_Res[0].text()
-        @Assert(sourceDataIns.parseString(strRes),"Text_1")  // 同java
+        @Assert(sourceDataIns.parseString(strRes),"Text_1") // 同java
         strRes = ele_Res[0].nodeName()
         @Assert(strRes,"#text")
-        
         strRes = ele_Res[1].text()
-        @Assert(sourceDataIns.parseString(strRes,false),"Text 2") 
+        @Assert(sourceDataIns.parseString(strRes,false),"Text 2")
         strRes = ele_Res[1].toString()
         @Assert(sourceDataIns.parseString(strRes,false),"Text 2")
-
     }
 
     @TestCase
@@ -41,25 +37,22 @@ public class ElementsTest {
         var ele_Res: ArrayList<TextNode> = els_1.textNodes()
         @Assert(ele_Res.size,4)
         strRes = ele_Res[0].text()
-        @Assert(sourceDataIns.parseString(strRes),"One")  
+        @Assert(sourceDataIns.parseString(strRes),"One")
         strRes = ele_Res[1].nodeName()
         @Assert(strRes,"#text")
         strRes = ele_Res[2].toString()
         @Assert(strRes,"Three")
         strRes = ele_Res[3].toString()
         @Assert(sourceDataIns.parseString(strRes,false),"testElements_textNodes&gt;")
-        
         var ele_Res2: ArrayList<TextNode> = doc.select("span").textNodes()
         @Assert(ele_Res2.size,1)
         strRes = ele_Res2[0].text()
-        @Assert(sourceDataIns.parseString(strRes),"span_text")  
+        @Assert(sourceDataIns.parseString(strRes),"span_text")
         var ele_Res3: ArrayList<TextNode> = doc.select("p[type=\"text\"]").textNodes()
         @Assert(ele_Res3.size,1)
         strRes = ele_Res3[0].text()
-        @Assert(sourceDataIns.parseString(strRes,false),"testElements_textNodes>")  // 同java
-
+        @Assert(sourceDataIns.parseString(strRes,false),"testElements_textNodes>") // 同java
         var ele_Res4: ArrayList<TextNode> = doc.select("p ~ span").textNodes()
         @Assert(ele_Res4.size,0)
-
     }
 }

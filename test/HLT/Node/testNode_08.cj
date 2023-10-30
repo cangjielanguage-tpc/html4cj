@@ -47,17 +47,13 @@ public class NodeTest {
         let sc = str.before("<span>foo</span>")
         @Assert(1,sc.childNodeSize())
         @Assert("<p>One <span>foo</span><b>two</b> three</p>",doc.body().html())
-
         str.before("FIVE")
         @Assert("<p>One <span>foo</span>FIVE<b>two</b> three</p>",doc.body().html())
-
         str.before("你好仓颉！【】")
         @Assert("<p>One <span>foo</span>FIVE你好仓颉！【】<b>two</b> three</p>",doc.body().html())
         let s9 = ##"你好\n"##
-
         str.before(s9)
         @Assert("<p>One <span>foo</span>FIVE你好仓颉！【】你好\\n<b>two</b> three</p>",doc.body().html())
-
         str.before("")
         @Assert("<p>One <span>foo</span>FIVE你好仓颉！【】你好\\n<b>two</b> three</p>",doc.body().html())
     }

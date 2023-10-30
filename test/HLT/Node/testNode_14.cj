@@ -53,8 +53,7 @@ public class NodeTest {
   </div>
  </body>
 </html>"###
-
-    @Assert(sccc,sc)
+        @Assert(sccc,sc)
     }
 }
 

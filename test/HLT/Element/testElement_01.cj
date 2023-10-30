@@ -68,8 +68,8 @@ public class NodeTest {
         var returntag = -1
         try {
             noBase.tagName(scc)
-        } catch (e: Exception) {
-            @Assert(e.toString().contains("Exception: The 'tagName' parameter must not be empty."), true)
+        } catch (e: ValidationException) {
+            @Assert(e.toString().contains("The 'tagName' parameter must not be empty."), true)
             returntag = 1
         }
         @Assert(1,returntag)

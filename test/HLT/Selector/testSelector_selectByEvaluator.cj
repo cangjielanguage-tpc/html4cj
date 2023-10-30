@@ -5,56 +5,48 @@ from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
-/*
-   public static func select(evaluator: Evaluator, root: Element): Elements
- */
 @Test
 public class SelectorTest {
     let sourceDataIns: SourceData = SourceData()
     var strRes: String = ""
-    var htmlStr: String = "<html> <head></head> <body> <div id='pseudo'> <p>test_1</p> <div id='type'> <span>1</span> </div> </div> </body> </html>"
+    var htmlStr: String =
+        "<html> <head></head> <body> <div id='pseudo'> <p>test_1</p> <div id='type'> <span>1</span> </div> </div> </body> </html>"
     var htmlStr2: String = generateHTMLStr(4)
 
     @TestCase
     func testSelector_selectByEvaluator_01(): Unit {
         var doc: Document = Html4cj.parse(htmlStr)
         strRes = doc.toString()
-        // println("strRes:11> ${strRes}")
-        var enter_Evaluator:Evaluator = myEvaluator("type")
-        var eles:Elements = Selector.select(enter_Evaluator,doc) // root:Document
+        var enter_Evaluator: Evaluator = myEvaluator("type")
+        var eles: Elements = Selector.select(enter_Evaluator, doc) 
         strRes = eles.toString()
-        @Assert(sourceDataIns.parseString(strRes,false),"<div id=\"type\"><span>1</span></div>") 
-        @Assert(eles.size,1) 
+        @Assert(sourceDataIns.parseString(strRes,false),"<div id=\"type\"><span>1</span></div>")
+        @Assert(eles.size,1)
         strRes = eles.last().getOrThrow().toString()
-        @Assert(sourceDataIns.parseString(strRes,false),"<div id=\"type\"><span>1</span></div>") 
-
+        @Assert(sourceDataIns.parseString(strRes,false),"<div id=\"type\"><span>1</span></div>")
         enter_Evaluator = myEvaluator("enter_Evaluator")
-        eles = Selector.select(enter_Evaluator,doc)
+        eles = Selector.select(enter_Evaluator, doc)
         strRes = eles.toString()
-        @Assert(strRes,"") 
-
+        @Assert(strRes,"")
     }
 
     @TestCase
     func testSelector_selectByEvaluator_02(): Unit {
         var doc: Document = Html4cj.parse(htmlStr2)
         strRes = doc.toString()
-        var enter_Evaluator:Evaluator = myEvaluator("only")
-        var eles:Elements = Selector.select(enter_Evaluator,doc) 
+        var enter_Evaluator: Evaluator = myEvaluator("only")
+        var eles: Elements = Selector.select(enter_Evaluator, doc)
         strRes = eles.toString()
-        // println("strRes:12> ${strRes}")
-        @Assert(sourceDataIns.parseString(strRes),"<divid=\"only\">Sometextbeforethe<em>only</em>childinthisdiv</div>") 
-        @Assert(eles.size,1) 
-        var ele_1:Element = eles.last().getOrThrow()
+        @Assert(sourceDataIns.parseString(strRes),"<divid=\"only\">Sometextbeforethe<em>only</em>childinthisdiv</div>")
+        @Assert(eles.size,1)
+        var ele_1: Element = eles.last().getOrThrow()
         strRes = ele_1.toString()
-        @Assert(sourceDataIns.parseString(strRes),"<divid=\"only\">Sometextbeforethe<em>only</em>childinthisdiv</div>") 
+        @Assert(sourceDataIns.parseString(strRes),"<divid=\"only\">Sometextbeforethe<em>only</em>childinthisdiv</div>")
         strRes = enter_Evaluator.toString()
-        @Assert(strRes,"#only") 
-        @Assert(enter_Evaluator.matches(None,ele_1),true) 
-        
+        @Assert(strRes,"#only")
+        @Assert(enter_Evaluator.matches(None,ele_1),true)
     }
 }
-
 
 class myEvaluator <: Evaluator {
     private var id: String

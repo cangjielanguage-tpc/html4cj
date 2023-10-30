@@ -14,7 +14,6 @@ public class SrcRangeTest {
         var element1: Element = Element("html1")
         evaluator.tail(element1, 11)
         @Assert(returnTag, 11)
-
         evaluator.head(element, 0)
         @Assert(returnTag, 0)
     }

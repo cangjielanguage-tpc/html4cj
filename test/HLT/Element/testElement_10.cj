@@ -24,8 +24,8 @@ public class NodeTest {
         var returntag = -1
         try {
             str.expectFirst("")
-        } catch (e: Exception) {
-            @Assert(e.toString().contains("Exception: String must not be empty"), true)
+        } catch (e: ValidationException) {
+            @Assert(e.toString().contains("String must not be empty"), true)
             returntag = 1
         }
         @Assert(1,returntag)
@@ -39,7 +39,7 @@ public class NodeTest {
         var returntag = -1
         try {
             str.expectFirst("se")
-        } catch (e: Exception) {
+        } catch (e: ValidationException) {
             @Assert(e.toString().contains("No elements matched the query 'se' on element 'html'."), true)
             returntag = 1
         }
@@ -54,8 +54,7 @@ public class NodeTest {
         var returntag = -1
         try {
             str.expectFirst("￥%")
-        } catch (e: Exception) {
-
+        } catch (e: SelectorParseException) {
             @Assert(e.toString().contains("Could not parse query '￥%': unexpected token at '￥%'"), true)
             returntag = 1
         }
@@ -70,7 +69,7 @@ public class NodeTest {
         var returntag = -1
         try {
             str.expectFirst("中国")
-        } catch (e: Exception) {
+        } catch (e: ValidationException) {
             @Assert(e.toString().contains("No elements matched the query '中国' on element 'html'."), true)
             returntag = 1
         }

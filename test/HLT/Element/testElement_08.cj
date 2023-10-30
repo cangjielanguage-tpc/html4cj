@@ -64,8 +64,8 @@ public class NodeTest {
         var returntag = -1
         try {
             str.select("")
-        } catch (e: Exception) {
-            @Assert(e.toString().contains("Exception: String must not be empty"))
+        } catch (e: ValidationException) {
+            @Assert(e.message, "String must not be empty")
             returntag = 1
         }
         @Assert(1,returntag)
@@ -79,8 +79,8 @@ public class NodeTest {
         var returntag = -1
         try {
             str.select("￥%")
-        } catch (e: Exception) {
-            @Assert(e.toString().contains("Exception: Could not parse query '￥%': unexpected token at '￥%'"))
+        } catch (e: SelectorParseException) {
+            @Assert(e.message, "Could not parse query '￥%': unexpected token at '￥%'")
             returntag = 1
         }
         @Assert(1,returntag)

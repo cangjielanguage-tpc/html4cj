@@ -34,7 +34,7 @@ public class NodeTest {
         var returntag = -1
         try {
             str.getElementsByAttributeValue("", "你好仓颉！【】")
-        } catch (e: Exception) {
+        } catch (e: ValidationException) {
             @Assert(e.toString().contains("String must not be empty"), true)
             returntag = 1
         }
@@ -49,7 +49,7 @@ public class NodeTest {
         var returntag = -1
         try {
             str.getElementsByAttributeValue("STYLE", "")
-        } catch (e: Exception) {
+        } catch (e: ValidationException) {
             @Assert(e.toString().contains("String must not be empty"), true)
             returntag = 1
         }

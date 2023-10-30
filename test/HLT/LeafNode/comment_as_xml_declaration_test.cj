@@ -18,7 +18,7 @@ public class CommentAsXmlDeclarationTest {
         var isBool: Bool = false
         try {
             comment.asXmlDeclaration()
-        } catch (e: Exception) {
+        } catch (e: IllegalArgumentException) {
             isBool = true
             @Assert(e.message, "negative length")
         }
@@ -31,7 +31,7 @@ public class CommentAsXmlDeclarationTest {
         var isBool: Bool = false
         try {
             comment.asXmlDeclaration()
-        } catch (e: Exception) {
+        } catch (e: IllegalArgumentException) {
             isBool = true
             @Assert(e.message, "negative length")
         }

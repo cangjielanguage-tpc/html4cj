@@ -1302,7 +1302,7 @@ public class SelectorSelect03Test {
 
     @TestCase
     func selectorSelect14(): Unit {
-         var elements1: Elements = Html4cj.parse(htmlStr).select("div")
+        var elements1: Elements = Html4cj.parse(htmlStr).select("div")
         var elements: Elements = Selector.select("div :matchesWholeOwnText(\n)", elements1)
         @Assert(elements.size, 17)
         @Assert(elements[0].outerHtml(), elementStr14_1)
