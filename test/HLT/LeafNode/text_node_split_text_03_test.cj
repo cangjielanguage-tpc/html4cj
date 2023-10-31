@@ -18,7 +18,7 @@ public class TextNodeSplitTextTest {
         var isBool: Bool = false
         try {
             textNode.splitText(-3)
-        } catch (e: Exception) {
+        } catch (e: ValidationException) {
             isBool = true
             @Assert(e.message, "Split offset must be not be negative")
         }
@@ -31,7 +31,7 @@ public class TextNodeSplitTextTest {
         var isBool: Bool = false
         try {
             textNode.splitText(-1)
-        } catch (e: Exception) {
+        } catch (e: ValidationException) {
             isBool = true
             @Assert(e.message, "Split offset must be not be negative")
         }
@@ -67,7 +67,7 @@ public class TextNodeSplitTextTest {
         var isBool: Bool = false
         try {
             textNode.splitText(1000)
-        } catch (e: Exception) {
+        } catch (e: ValidationException) {
             isBool = true
             @Assert(e.message, "Split offset must not be greater than current text length")
         }

@@ -24,10 +24,8 @@ public class NodeTest {
         var str = doc.select("b").first().getOrThrow()
         str.after("newNode")
         @Assert("<p>One <b>two</b>newNode three</p>",doc.body().html())
-
         str.after("CSS")
         @Assert("<p>One <b>two</b>CSSnewNode three</p>",doc.body().html())
-
         str.after("")
         @Assert("<p>One <b>two</b>CSSnewNode three</p>",doc.body().html())
         str.after("你好仓颉！【】")

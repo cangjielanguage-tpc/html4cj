@@ -5,10 +5,6 @@ from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
-/*
-   public init(baseUri: String)
-   public static func createShell(baseUri: String): Document
- */
 @Test
 public class DocumentTest {
     let sourceDataIns: SourceData = SourceData()
@@ -19,41 +15,33 @@ public class DocumentTest {
     @TestCase
     func testDocument_nodeName_01(): Unit {
         let ins_1: Document = Document(baseURL[0]) // 空str
-        // public override func nodeName(): String
         strRes = ins_1.nodeName()
         @Assert(strRes,"#document")
         let ins_2: Document = Document.createShell(baseURL[15]) // https协议，地址可达
         strRes = ins_2.nodeName()
         @Assert(strRes,"#document")
-
         var html: String =
             "<!DOCTYPE html> <html> <head> <title>文档标题</title> </head> <body> <h1>我的第一个HTML页面</h1> <p>我的第一个段落。</p> </body> </html>"
         var doc: Document = Html4cj.parse(html)
         strRes = doc.nodeName()
         @Assert(strRes,"#document")
-        // public override func outerHtml(): String
         strRes = doc.outerHtml()
         @Assert(sourceDataIns.parseString(strRes),"<!doctypehtml><html><head><title>文档标题</title></head><body><h1>我的第一个HTML页面</h1><p>我的第一个段落。</p></body></html>")
-
     }
 
     @TestCase
     func testDocument_nodeName_02(): Unit {
         strRes = ""
-        var html_1: String = sourceDataIns.generateHTMLStr()[3] //  "<head> <meta charset=\"utf-16\"> <title>SoupTest</title> </head> </html>"
+        var html_1: String = sourceDataIns.generateHTMLStr()[3]
         var doc_1: Document = Html4cj.parse(html_1)
         strRes = doc_1.nodeName()
         @Assert(strRes,"#document")
-
         strRes = doc_1.outerHtml()
         @Assert(sourceDataIns.parseString(strRes),"<html><head><metacharset=\"utf-16\"><title>SoupTest</title></head><body></body></html>")
-        let ele_1 = doc_1.text("HELLO^_^Cangjie")  
+        let ele_1 = doc_1.text("HELLO^_^Cangjie")
         strRes = ele_1.toString()
         @Assert(sourceDataIns.parseString(strRes),"<html><head><metacharset=\"utf-16\"><title>SoupTest</title></head><body>HELLO^_^Cangjie</body></html>")
-
         strRes = doc_1.outerHtml()
         @Assert(sourceDataIns.parseString(strRes),"<html><head><metacharset=\"utf-16\"><title>SoupTest</title></head><body>HELLO^_^Cangjie</body></html>")
-
     }
-    
 }

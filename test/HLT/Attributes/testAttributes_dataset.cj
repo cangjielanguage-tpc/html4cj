@@ -1,7 +1,6 @@
 // 3rd_party_lib:html4cj/build/html4cj
 // 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
 // dependence:../util_test/createsourcedata.cj
-
 from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
@@ -10,10 +9,8 @@ from std import collection.*
 public class AttributesTest {
     let ins_1: Attributes = Attributes()
     let sourceDataIns: SourceData = SourceData()
-    //var strRes:String =""
     var returnFlag: Int64 = 0
     var resInt: Int64 = -1
-    // var it: Iterator<(String, ?String)> =   HashMap<String, ?String>().iterator()
     let tuple_res: (Array<String>, ArrayList<String>, HashSet<String>) = sourceDataIns.generateSourceDataWithString()
 
     @TestCase
@@ -26,7 +23,7 @@ public class AttributesTest {
         var it: Iterator<(String, ?String)> = ins_2.dataset() // 只包含data- 开头的属性
         var str1: String = ""
         var i = 0
-        while(i <ins_2.size) {
+        while (i < ins_2.size) {
             var nextData = it.next().getOrThrow()
             if (nextData[1] != None) {
                 str1 += nextData[0]
@@ -49,21 +46,19 @@ public class AttributesTest {
         var it: Iterator<(String, ?String)> = ins_2.dataset() // 只包含data- 开头的属性
         var str1: String = ""
         var i = 0
-        while(i <ins_2.size) {
+        while (i < ins_2.size) {
             try {
                 var nextData = it.next().getOrThrow()
                 if (nextData[1] != None) {
                     str1 += nextData[0]
                 }
-            } catch (e1: Exception) {
-                // println("e1:>> ${e1}")
+            } catch (e1: NoneValueException) {
                 @Assert(e1.toString().contains("NoneValueException"), true)
                 returnFlag = 0
             }
             i++
         }
         @Assert(ins_2.size, 5)
-
         @Assert(returnFlag, 0)
     }
 
@@ -71,16 +66,14 @@ public class AttributesTest {
     func testAttributes_dataset_03(): Unit {
         returnFlag = -1
         let ins_3: Attributes = Attributes()
-        // var strRes:String =""
         try {
             var it: Iterator<(String, ?String)> = ins_3.dataset()
             it.next().getOrThrow()
-        } catch (e1: Exception) {
+        } catch (e1: NoneValueException) {
             @Assert(e1.toString().contains("NoneValueException"), true)
             returnFlag = 0
         }
         @Assert(ins_3.size, 0)
-
         @Assert(returnFlag, 0)
     }
 }

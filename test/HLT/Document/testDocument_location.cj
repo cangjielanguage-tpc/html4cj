@@ -5,72 +5,63 @@ from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
-/*
-   public init(baseUri: String)
-   public static func createShell(baseUri: String): Document
-   public func location(): String
- */
 @Test
 public class DocumentTest {
     let sourceDataIns: SourceData = SourceData()
-    let baseURL:ArrayList<String> = sourceDataIns.generateBaseURL()
+    let baseURL: ArrayList<String> = sourceDataIns.generateBaseURL()
     var strRes: String = ""
     var returnFlag: Int64 = -1
 
     @TestCase
     func testDocument_location_01(): Unit {
-        let ins_1:Document = Document(baseURL[0]) // 空str
+        let ins_1: Document = Document(baseURL[0]) // 空str
         strRes = ins_1.location()
-        @Assert(strRes, "") 
-        let ins_2:Document = Document(baseURL[10]+baseURL[12]) // cj字面量组合
+        @Assert(strRes, "")
+        let ins_2: Document = Document(baseURL[10] + baseURL[12]) // cj字面量组合
         strRes = ins_2.location()
         @Assert(strRes.contains("你好仓颉！【】Hello Cangjie Lang"), true)
-        let ins_3:Document = Document(baseURL[15]) // https协议，地址可达
+        let ins_3: Document = Document(baseURL[15]) // https协议，地址可达
         strRes = ins_3.location()
-        @Assert(strRes, "https://www.iana.org/domains/reserved") 
-
+        @Assert(strRes, "https://www.iana.org/domains/reserved")
     }
 
     @TestCase
     func testDocument_location_02(): Unit {
-        let ins_1:Document = Document.createShell(baseURL[0]) // 空str
+        let ins_1: Document = Document.createShell(baseURL[0]) // 空str
         strRes = ins_1.location()
-        @Assert(strRes, "") 
-        let ins_2:Document = Document.createShell(baseURL[10]+baseURL[12]) // cj字面量组合
+        @Assert(strRes, "")
+        let ins_2: Document = Document.createShell(baseURL[10] + baseURL[12]) // cj字面量组合
         strRes = ins_2.location()
         @Assert(strRes.contains("你好仓颉！【】Hello Cangjie Lang"), true)
-        let ins_3:Document = Document.createShell(baseURL[15]) // https协议，地址可达
+        let ins_3: Document = Document.createShell(baseURL[15]) // https协议，地址可达
         strRes = ins_3.location()
-        @Assert(strRes, "https://www.iana.org/domains/reserved") 
-        
+        @Assert(strRes, "https://www.iana.org/domains/reserved")
     }
 
     @TestCase
     func testDocument_location_03(): Unit {
-        let ins_1:Document = Document(baseURL[19]) // http协议，地址可达，全大写
+        let ins_1: Document = Document(baseURL[19]) // http协议，地址可达，全大写
         strRes = ins_1.location()
         @Assert(strRes, "HTTP://JSOUP.ORG/")
-        let ins_2:Document = Document.createShell(baseURL[20]) // https协议，地址可达，兼大小写
+        let ins_2: Document = Document.createShell(baseURL[20]) // https协议，地址可达，兼大小写
         strRes = ins_2.location()
         @Assert(strRes, "https://JSOUP.org/")
-        let ins_3:Document = Document(baseURL[18]) // 地址不可达，全中文
+        let ins_3: Document = Document(baseURL[18]) // 地址不可达，全中文
         strRes = ins_3.location()
-        @Assert(strRes, "中文路径，无实意") 
-        let ins_4:Document = Document.createShell(baseURL[17]) // 地址不可达，英混中
+        @Assert(strRes, "中文路径，无实意")
+        let ins_4: Document = Document.createShell(baseURL[17]) // 地址不可达，英混中
         strRes = ins_4.location()
         @Assert(strRes, "http://jsoup哈喽.org/")
-
     }
 
     @TestCase
     func testDocument_location_04(): Unit {
-        let arrL:ArrayList<String> = sourceDataIns.generateHTMLStr()
+        let arrL: ArrayList<String> = sourceDataIns.generateHTMLStr()
         var doc: Document = Html4cj.parse(arrL[12])
         strRes = doc.location() // "" ?
         @Assert(strRes, "")
-        doc = Html4cj.parse(arrL[12],"http://www.baidu.com")
-        strRes = doc.location() 
+        doc = Html4cj.parse(arrL[12], "http://www.baidu.com")
+        strRes = doc.location()
         @Assert(strRes, "http://www.baidu.com")
-
     }
 }

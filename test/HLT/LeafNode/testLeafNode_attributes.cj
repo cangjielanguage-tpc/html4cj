@@ -5,15 +5,13 @@ from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
-/*
-   public override func attributes(): Attributes
- */
 @Test
 public class LeafNodeTest {
     let sourceDataIns: SourceData = SourceData()
     var strRes: String = ""
-    var htmlStr: String = "<div id=1>Text_1 <p>One</p> Text 2 <p>Two <p>Three <p type=\"text\" <span> span_text </span> testElements_textNodes> </div>"
-    
+    var htmlStr: String =
+        "<div id=1>Text_1 <p>One</p> Text 2 <p>Two <p>Three <p type=\"text\" <span> span_text </span> testElements_textNodes> </div>"
+
     @TestCase
     func testLeafNode_attributes_01(): Unit {
         let doc: Document = Html4cj.parse(htmlStr)
@@ -21,11 +19,10 @@ public class LeafNodeTest {
         strRes = els_1.outerHtml()
         var ele_Res: ArrayList<TextNode> = els_1.textNodes()
         @Assert(ele_Res.size,2)
-        // println("strRes:12> ${ele_Res.toString()}")
-        var node_1:LeafNode = ele_Res[0]
-        var attrs:Attributes = node_1.attributes()
+        var node_1: LeafNode = ele_Res[0]
+        var attrs: Attributes = node_1.attributes()
         strRes = attrs.toString()
-        @Assert(sourceDataIns.parseString(strRes),"#text=\"Text_1\"")  // 同java
+        @Assert(sourceDataIns.parseString(strRes),"#text=\"Text_1\"") // 同java
     }
 
     @TestCase
@@ -34,13 +31,10 @@ public class LeafNodeTest {
         let doc: Document = Html4cj.parse(htmlStr)
         let els_1: Elements = doc.select("div,p,script,noscript,span,style")
         var ele_Res: ArrayList<DataNode> = els_1.dataNodes()
-        // println("strRes:21> ${ele_Res.toString()}")
         @Assert(sourceDataIns.parseString(ele_Res.toString(),false),"[script_data, <b>innerData 你礼貌吗？</b>]")
-
-        var node_1:LeafNode = ele_Res[0]
-        var attrs:Attributes = node_1.attributes()
+        var node_1: LeafNode = ele_Res[0]
+        var attrs: Attributes = node_1.attributes()
         strRes = attrs.toString()
         @Assert(sourceDataIns.parseString(strRes,false),"#data=\"script_data\"")
-        
     }
 }

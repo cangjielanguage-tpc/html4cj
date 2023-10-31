@@ -12,33 +12,29 @@ public class ElementsTest {
     var strRes: String = ""
     var returnFlag: Int64 = -1
     var num: Int64 = 1
-
     let ins_1: Elements = Elements()
     let ins_2: Elements = Elements(10)
-    
+
     @TestCase
     func testElements_after_01(): Unit {
-        // public func after(html: String): Elements
         try {
             strRes = ins_1.after("<p>Hello</p>").toString()
             @Assert(strRes,"")
-        }catch (e1:Exception) {
+        } catch (e1: IllegalArgumentException) {
             returnFlag = 1
         }
-
         try {
             strRes = ins_2.after("<p>Hello</p>").html()
             @Assert(strRes,"")
-        }catch (e1:Exception) {
+        } catch (e1: IndexOutOfBoundsException) {
             returnFlag = 2
         }
-
-        var coll:Collection<Element> = ArrayList<Element>()
-        var ArrL_ele:ArrayList<Element> = ArrayList<Element>()
+        var coll: Collection<Element> = ArrayList<Element>()
+        var ArrL_ele: ArrayList<Element> = ArrayList<Element>()
         for (i in 0..num) {
-            ArrL_ele.append(Element(Tag.valueOf("span"),"eleURL_\$${i}")) 
-            ArrL_ele[i].attr("spanKey_\$${i}","spanVal_\$${i}")
-            ArrL_ele[i].attr("&中文&","@#^%&?")
+            ArrL_ele.append(Element(Tag.valueOf("span"), "eleURL_\$${i}"))
+            ArrL_ele[i].attr("spanKey_\$${i}", "spanVal_\$${i}")
+            ArrL_ele[i].attr("&中文&", "@#^%&?")
         }
         coll = ArrL_ele
         let ins_3: Elements = Elements(coll)
@@ -46,25 +42,21 @@ public class ElementsTest {
         @Assert(strRes,"")
         try {
             strRes = ins_3.after("<p>你好呀</p>").html()
-        }catch (e1:Exception) {
-            println("e3:> ${e1.toString()}")
-            @Assert(e1.toString().contains("Exception: Object must not be null"),true)
-
+        } catch (e1: ValidationException) {
+            @Assert(e1.toString().contains("Object must not be null"),true)
         }
         ins_3.html("<p>Hello</p>")
         strRes = ins_3.html()
         @Assert(sourceDataIns.parseString(strRes,true),"<p>Hello</p>")
         try {
             strRes = ins_3.after("<p>你好呀</p>").html()
-        }catch (e1:Exception) {
-            println("e4:> ${e1.toString()}")
-            @Assert(e1.toString().contains("Exception: Object must not be null"),true)
+        } catch (e1: ValidationException) {
+            @Assert(e1.toString().contains("Object must not be null"),true)
             returnFlag = 0
         }
         @Assert(returnFlag,0)
-
     }
-    
+
     @TestCase
     func testElements_after_02(): Unit {
         strRes = ""
@@ -72,18 +64,15 @@ public class ElementsTest {
             "<p>Hello</p> <div class=headline> <p attrK1=\"p_1\" style=\"display: ;\">Hello</p> <p id=\"同ID\" attrK1=\"p_2\">There</p> </div>"
         let doc: Document = Html4cj.parse(html_1)
         var els_1: Elements = doc.select(".headline").select("p")
-        // println("strRes:31> ${els_1.toString()}")
         strRes = els_1.html()
         @Assert(strRes,"Hello\nThere")
         strRes = els_1.after("<p>你好呀</p>").outerHtml()
         @Assert(sourceDataIns.parseString(strRes,false),"<p attrk1=\"p_1\" style=\"display: ;\">Hello</p><p id=\"同ID\" attrk1=\"p_2\">There</p>") //同java
-
         els_1 = doc.select("p")
         strRes = els_1.after("<p>你好呀</p>").outerHtml()
         @Assert(sourceDataIns.parseString(strRes,false),"<p>Hello</p><p attrk1=\"p_1\" style=\"display: ;\">Hello</p><p>你好呀</p><p id=\"同ID\" attrk1=\"p_2\">There</p><p>你好呀</p>")
-        strRes = els_1.after("<span>-120!</span>").outerHtml()//无法再添加前节点，同java
+        strRes = els_1.after("<span>-120!</span>").outerHtml() //无法再添加前节点，同java
         @Assert(sourceDataIns.parseString(strRes,false),"<p>Hello</p><p attrk1=\"p_1\" style=\"display: ;\">Hello</p><p>你好呀</p><p id=\"同ID\" attrk1=\"p_2\">There</p><p>你好呀</p>")
-
     }
 
     @TestCase
@@ -99,6 +88,5 @@ public class ElementsTest {
         @Assert(sourceDataIns.parseString(strRes,false),"<p>Hello</p><p attrk1=\"p_1\" style=\"display: ;\">Hello</p><p id=\"同ID\" attrk1=\"p_2\">There</p>")
         strRes = els_1.after("els_1.after").outerHtml()
         @Assert(sourceDataIns.parseString(strRes,false),"<p>Hello</p><p attrk1=\"p_1\" style=\"display: ;\">Hello</p><p id=\"同ID\" attrk1=\"p_2\">There</p>")
-
     }
 }

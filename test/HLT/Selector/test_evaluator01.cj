@@ -1,7 +1,6 @@
 // 3rd_party_lib:html4cj/build/html4cj
 // 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
 // 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
-
 from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
@@ -17,13 +16,10 @@ public class SrcRangeTest {
         var element3: Element = Element("html3")
         var isBool: Bool = evaluatorTag.matches(element, element)
         @Assert(isBool, true)
-
         var isBool1: Bool = evaluatorTag.matches(element, element1)
         @Assert(isBool1, false)
-
         var isBool2: Bool = evaluatorTag.matches(element, element2)
         @Assert(isBool2, false)
-
         var isBool3: Bool = evaluatorTag.matches(element, element3)
         @Assert(isBool3, false)
     }

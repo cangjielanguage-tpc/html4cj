@@ -7,7 +7,6 @@ from std import math.*
 
 @Test
 public class ParseErrorListTrackingTest {
-
     @TestCase
     func parseErrorListTracking01(): Unit {
         let errors: ParseErrorList = ParseErrorList.tracking(-1)

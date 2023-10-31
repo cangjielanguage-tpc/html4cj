@@ -12,27 +12,19 @@ public class ElementsTest {
     var strRes: String = ""
     var returnFlag: Int64 = -1
     var num: Int64 = 1
-
     let ins_1: Elements = Elements()
     let ins_2: Elements = Elements(10)
-    
+
     @TestCase
     func testElements_unwrap_01(): Unit {
-        // public func unwrap(): Elements
-        try {
-            strRes = ins_2.unwrap().toString()
-            @Assert(strRes,"")  
-        }catch (e1:Exception) {
-            println("e1:> ${e1.toString()}")
-            returnFlag = 1
-        }
-
-        var coll:Collection<Element> = ArrayList<Element>()
-        var ArrL_ele:ArrayList<Element> = ArrayList<Element>()
+        strRes = ins_2.unwrap().toString()
+        @Assert(strRes,"")
+        var coll: Collection<Element> = ArrayList<Element>()
+        var ArrL_ele: ArrayList<Element> = ArrayList<Element>()
         for (i in 0..num) {
-            ArrL_ele.append(Element(Tag.valueOf("span"),"eleURL_\$${i}")) 
-            ArrL_ele[i].attr("spanKey_\$${i}","spanVal_\$${i}")
-            ArrL_ele[i].attr("&中文&","@#^%&?")
+            ArrL_ele.append(Element(Tag.valueOf("span"), "eleURL_\$${i}"))
+            ArrL_ele[i].attr("spanKey_\$${i}", "spanVal_\$${i}")
+            ArrL_ele[i].attr("&中文&", "@#^%&?")
         }
         coll = ArrL_ele
         let ins_3: Elements = Elements(coll)
@@ -40,25 +32,22 @@ public class ElementsTest {
         @Assert(strRes,"")
         try {
             strRes = ins_3.unwrap().html()
-        }catch (e1:Exception) {
-            // println("e2:> ${e1.toString()}")
-            @Assert(e1.toString().contains("Exception: Object must not be null"))
+        } catch (e1: ValidationException) {
+            @Assert(e1.toString().contains("Object must not be null"))
             returnFlag = 0
         }
         @Assert(returnFlag,0)
     }
-    
+
     @TestCase
     func testElements_unwrap_02(): Unit {
         strRes = ""
-        let html_1: String =
-            "<div class=headline> <p attrK1=\"p_1\">Hello</p> <p attrK1=\"p_2\">There</p> </div>"
+        let html_1: String = "<div class=headline> <p attrK1=\"p_1\">Hello</p> <p attrK1=\"p_2\">There</p> </div>"
         let doc: Document = Html4cj.parse(html_1)
         var els_1: Elements = doc.select(".headline").select("p")
         els_1.wrap("<b></b>")
         strRes = doc.body().html()
         @Assert(sourceDataIns.parseString(strRes,false),"<div class=\"headline\"><b><p attrk1=\"p_1\">Hello</p></b> <b><p attrk1=\"p_2\">There</p></b></div>")
-        
         els_1.unwrap()
         strRes = doc.body().html()
         @Assert(sourceDataIns.parseString(strRes,false),"<div class=\"headline\"><b>Hello</b> <b>There</b></div>")
@@ -67,11 +56,10 @@ public class ElementsTest {
     @TestCase
     func testElements_unwrap_03(): Unit {
         strRes = ""
-        let html_1: String =
-            "<div class=headline> <p attrK1=\"p_1\">Hello</p> <p id=\"p_2\">There</p> </div>"
+        let html_1: String = "<div class=headline> <p attrK1=\"p_1\">Hello</p> <p id=\"p_2\">There</p> </div>"
         let doc: Document = Html4cj.parse(html_1)
-        var els_1: Elements = doc.select(".headline")//无父节点
-        els_1.unwrap() 
+        var els_1: Elements = doc.select(".headline") //无父节点
+        els_1.unwrap()
         strRes = doc.body().html() // 同java
         @Assert(sourceDataIns.parseString(strRes,false),"<p attrk1=\"p_1\">Hello</p><p id=\"p_2\">There</p>")
     }
@@ -83,19 +71,16 @@ public class ElementsTest {
             "<div class=headline> <p class=\"p_1\"><b>Hello</b><b>你好</b></p> <p id=\"p_2\">There</p> </div>"
         let doc: Document = Html4cj.parse(html_1)
         var els_1: Elements = doc.select(".headline").select("b")
-        els_1.unwrap() 
+        els_1.unwrap()
         strRes = doc.body().html()
         @Assert(sourceDataIns.parseString(strRes),"<divclass=\"headline\"><pclass=\"p_1\">Hello你好</p><pid=\"p_2\">There</p></div>")
-        
         try {
             els_1.unwrap() // 同java
             strRes = doc.body().html()
-        }catch (e1:Exception) {
-            println("e3:> ${e1.toString()}")
-            @Assert(e1.toString().contains("Exception: Object must not be null"))
+        } catch (e1: ValidationException) {
+            @Assert(e1.toString().contains("Object must not be null"))
             returnFlag = 0
         }
         @Assert(returnFlag,0)
     }
-
 }

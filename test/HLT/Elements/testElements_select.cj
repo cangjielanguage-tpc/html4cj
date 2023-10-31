@@ -5,9 +5,6 @@ from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
-/*
-   public func select(query: String): Elements
- */
 @Test
 public class ElementsTest {
     let sourceDataIns: SourceData = SourceData()
@@ -15,35 +12,28 @@ public class ElementsTest {
     var strRes: String = ""
     var returnFlag: Int64 = -1
     var num: Int64 = 1
-    
+
     @TestCase
     func testElements_select_01(): Unit {
-        var coll:Collection<Element> = ArrayList<Element>()
-        var ArrL_ele:ArrayList<Element> = ArrayList<Element>()
+        var coll: Collection<Element> = ArrayList<Element>()
+        var ArrL_ele: ArrayList<Element> = ArrayList<Element>()
         for (i in 0..num) {
-            ArrL_ele.append(Element(Tag.valueOf("span"),"eleURL_\$${i}")) 
-            ArrL_ele[i].attr("Key_same","spanVal_\$${i}")
-            ArrL_ele[i].attr("&中文&","@#^%&?")
+            ArrL_ele.append(Element(Tag.valueOf("span"), "eleURL_\$${i}"))
+            ArrL_ele[i].attr("Key_same", "spanVal_\$${i}")
+            ArrL_ele[i].attr("&中文&", "@#^%&?")
         }
         coll = ArrL_ele
         let ins_3: Elements = Elements(coll)
         var ele_Res: Elements = ins_3.select("span")
         strRes = ele_Res.toString()
         @Assert(sourceDataIns.parseString(strRes,false),"<span key_same=\"spanVal_$0\" &中文&=\"@#^%&amp;?\"></span>")
+        ele_Res = ins_3.select("SPAN")
+        strRes = ele_Res.toString()
+        @Assert(sourceDataIns.parseString(strRes,false),"<span key_same=\"spanVal_$0\" &中文&=\"@#^%&amp;?\"></span>")
         try {
-            ele_Res = ins_3.select("SPAN")
-            strRes = ele_Res.toString()
-            @Assert(sourceDataIns.parseString(strRes,false),"<span key_same=\"spanVal_$0\" &中文&=\"@#^%&amp;?\"></span>")
-        }catch (e1:Exception) {
-            println("e1:> ${e1.toString()}")
-            returnFlag = 1
-        }
-
-        try {
-            let ele_Res2 = ins_3.select(" ") 
+            let ele_Res2 = ins_3.select(" ")
             strRes = ele_Res2.toString()
-        }catch (e1:Exception) {
-            println("e2:> ${e1.toString()}")
+        } catch (e1: SelectorParseException) {
             @Assert(e1.toString().contains("Could not parse query '': unexpected token at ''"))
             returnFlag = 0
         }
@@ -59,38 +49,29 @@ public class ElementsTest {
         let els_1: Elements = doc.select(".headline")
         var ele_Res: Elements = els_1.select("b")
         strRes = ele_Res.outerHtml()
-        @Assert(sourceDataIns.parseString(strRes,false),"<b>Hello</b><b>你好</b>") 
-        
+        @Assert(sourceDataIns.parseString(strRes,false),"<b>Hello</b><b>你好</b>")
         ele_Res = els_1.select(".p_1")
         strRes = ele_Res.outerHtml()
-        @Assert(sourceDataIns.parseString(strRes,false),"<p class=\"p_1\"><b>Hello</b><b>你好</b></p>") 
-        
+        @Assert(sourceDataIns.parseString(strRes,false),"<p class=\"p_1\"><b>Hello</b><b>你好</b></p>")
         ele_Res = els_1.select("p#p_2")
         strRes = ele_Res.outerHtml()
-        @Assert(sourceDataIns.parseString(strRes,false),"<p id=\"p_2\">There</p>") 
-        
+        @Assert(sourceDataIns.parseString(strRes,false),"<p id=\"p_2\">There</p>")
         ele_Res = els_1.select("div[class]")
         strRes = ele_Res.outerHtml()
-        @Assert(sourceDataIns.parseString(strRes,false),"<div class=\"headline\"> <p class=\"p_1\"><b>Hello</b><b>你好</b></p> <p id=\"p_2\">There</p></div>") 
-        
+        @Assert(sourceDataIns.parseString(strRes,false),"<div class=\"headline\"> <p class=\"p_1\"><b>Hello</b><b>你好</b></p> <p id=\"p_2\">There</p></div>")
         ele_Res = els_1.select("p[id=\"p_2\"]")
         strRes = ele_Res.outerHtml()
-        @Assert(sourceDataIns.parseString(strRes,false),"<p id=\"p_2\">There</p>") 
-        
+        @Assert(sourceDataIns.parseString(strRes,false),"<p id=\"p_2\">There</p>")
         ele_Res = els_1.select("p > b")
         strRes = ele_Res.outerHtml()
-        @Assert(sourceDataIns.parseString(strRes,false),"<b>Hello</b><b>你好</b>") 
-
+        @Assert(sourceDataIns.parseString(strRes,false),"<b>Hello</b><b>你好</b>")
         try {
-            ele_Res = els_1.select("$仓颉$")//不存在
+            ele_Res = els_1.select("$仓颉$") //不存在
             strRes = ele_Res.outerHtml()
-        }catch (e1:Exception) {
-            println("e3:> ${e1.toString()}")
-            @Assert(e1.toString().contains("Exception: Could not parse query '$仓颉$': unexpected token at '$仓颉$'"))
+        } catch (e1: SelectorParseException) {
+            @Assert(e1.toString().contains("Could not parse query '$仓颉$': unexpected token at '$仓颉$'"))
             returnFlag = 0
         }
-
         @Assert(returnFlag , 0)
     }
-    
 }

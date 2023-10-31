@@ -56,7 +56,7 @@ public class NodeTest {
         var returntag = -1
         try {
             str.nextSibling().getOrThrow()
-        } catch (e: Exception) {
+        } catch (e: NoneValueException) {
             @Assert(e.toString().contains("NoneValueException"), true)
             returntag = 1
         }

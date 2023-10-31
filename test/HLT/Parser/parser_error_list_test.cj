@@ -14,7 +14,7 @@ public class ParseErrorListTest {
         var isBool: Bool = false
         try {
             errors[1]
-        } catch (e: Exception) {
+        } catch (e: IndexOutOfBoundsException) {
             isBool = true
             @Assert(e.message, "index: 1, size: 0")
         }
@@ -28,7 +28,7 @@ public class ParseErrorListTest {
         var isBool: Bool = false
         try {
             errors[0]
-        } catch (e: Exception) {
+        } catch (e: IndexOutOfBoundsException) {
             isBool = true
             @Assert(e.message, "index: 0, size: 0")
         }
@@ -42,7 +42,7 @@ public class ParseErrorListTest {
         var isBool: Bool = false
         try {
             errors[1]
-        } catch (e: Exception) {
+        } catch (e: IndexOutOfBoundsException) {
             isBool = true
             @Assert(e.message, "index: 1, size: 0")
         }

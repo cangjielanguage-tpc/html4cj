@@ -15,14 +15,14 @@ public class NodeTest {
         @Assert(1,sc.size)
         try {
             str.childNode(-3)
-        } catch (e: Exception) {
+        } catch (e: IndexOutOfBoundsException) {
             @Assert(e.toString().contains("IndexOutOfBoundsException"), true)
             returntag = 1
         }
         @Assert(1,returntag)
         try {
             str.childNode(-1)
-        } catch (e: Exception) {
+        } catch (e: IndexOutOfBoundsException) {
             @Assert(e.toString().contains("IndexOutOfBoundsException"), true)
             returntag = 2
         }
@@ -31,14 +31,14 @@ public class NodeTest {
         @Assert(0,sc1.attributesSize())
         try {
             str.childNode(2)
-        } catch (e: Exception) {
+        } catch (e: IndexOutOfBoundsException) {
             @Assert(e.toString().contains("IndexOutOfBoundsException"), true)
             returntag = 3
         }
         @Assert(3,returntag)
         try {
             str.childNode(1)
-        } catch (e: Exception) {
+        } catch (e: IndexOutOfBoundsException) {
             @Assert(e.toString().contains("IndexOutOfBoundsException"), true)
             returntag = 4
         }
@@ -72,7 +72,7 @@ public class NodeTest {
         @Assert(3,wrapper.childNodeSize())
         try {
             wrapper.parent().getOrThrow()
-        } catch (e: Exception) {
+        } catch (e: NoneValueException) {
             @Assert(e.toString().contains("NoneValueException"), true)
             returntag = 1
         }
@@ -85,7 +85,6 @@ public class NodeTest {
         var str = doc.select("#2").first().getOrThrow()
         let str2 = str.parent().getOrThrow()
         @Assert(3,str2.childNodeSize())
-
         let str3 = str.parentNode().getOrThrow()
         @Assert(3,str3.childNodeSize())
     }
@@ -105,7 +104,7 @@ public class NodeTest {
         wrapper.append("<p>one Content</p>")
         try {
             wrapper.root()
-        } catch (e: Exception) {
+        } catch (e: NoneValueException) {
             @Assert(e.toString().contains("NoneValueException"), true)
             returntag = 1
         }

@@ -5,12 +5,6 @@ from html4cj import html4cj.*
 from std import unittest.*
 from std import collection.*
 
-/*
-   public init()
-   public init(initialCapacity: Int64)
-   public init(elements: Collection<Element>)
-   public init(elements: Array<Element>)
- */
 @Test
 public class ElementsTest {
     let sourceDataIns: SourceData = SourceData()
@@ -18,36 +12,32 @@ public class ElementsTest {
     var strRes: String = ""
     var returnFlag: Int64 = -1
     var num: Int64 = 3
-
     let ins_1: Elements = Elements()
     let ins_2: Elements = Elements(10)
-    
+
     @TestCase
     func testElements_text_01(): Unit {
-        // public func text(): String
         strRes = ins_1.text()
         @Assert(strRes,"")
         strRes = ins_2.text()
         @Assert(strRes,"")
-
-        var coll:Collection<Element> = ArrayList<Element>()
-        var ArrL_ele:ArrayList<Element> = ArrayList<Element>()
+        var coll: Collection<Element> = ArrayList<Element>()
+        var ArrL_ele: ArrayList<Element> = ArrayList<Element>()
         for (i in 0..num) {
-            ArrL_ele.append(Element(Tag.valueOf("span"),"eleURL_\$${i}")) 
-            ArrL_ele[i].attr("VAL","tagVal_\$${i}")
-            ArrL_ele[i].attr("&中文&","@#^%&?")
+            ArrL_ele.append(Element(Tag.valueOf("span"), "eleURL_\$${i}"))
+            ArrL_ele[i].attr("VAL", "tagVal_\$${i}")
+            ArrL_ele[i].attr("&中文&", "@#^%&?")
         }
         coll = ArrL_ele
         let ins_3: Elements = Elements(coll)
         @Assert(ins_3.hasText(),false)
         strRes = ins_3.text()
         @Assert(strRes,"")
-        ins_3.attr("textVal","<div class=headline> hello 此昂仓 </div>")
+        ins_3.attr("textVal", "<div class=headline> hello 此昂仓 </div>")
         strRes = ins_3.text()
         @Assert(ins_3.hasText(),false)
-
     }
-    
+
     @TestCase
     func testElements_text_02(): Unit {
         strRes = ""
@@ -59,11 +49,10 @@ public class ElementsTest {
         @Assert(els_1.hasText(),true)
         strRes = els_1.text()
         @Assert(strRes,"Hello%*#仓颉%  【<|=12|>】")
-        els_1.attr("textVal","<div class=headline> hello 此昂仓 </div>")
+        els_1.attr("textVal", "<div class=headline> hello 此昂仓 </div>")
         strRes = els_1.text()
         @Assert(els_1.hasText(),true)
         @Assert(strRes,"Hello%*#仓颉%  【<|=12|>】")
-       
     }
 
     @TestCase
@@ -78,12 +67,9 @@ public class ElementsTest {
         @Assert(strRes,"\\t ")
         @Assert(strRes.size,3)
         let els_2: Elements = doc.select("p")
-        // println("strRes:31> ${els_2.toString()}")
         @Assert(els_2.hasText(),true)
         strRes = els_2.text()
         @Assert(strRes,"Hello  \\t ")
         @Assert(strRes.size,10)
-       
     }
-
 }

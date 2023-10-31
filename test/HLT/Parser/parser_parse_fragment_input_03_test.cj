@@ -119,7 +119,7 @@ public class ParseParseFragmentInput02Test {
         @Assert(nodeList.size, 1)
         @Assert(nodeList[0].outerHtml(), nodeStr4)
     }
-    
+
     @TestCase
     func parseParseFragmentInput05(): Unit {
         var parser: Parser = Parser.htmlParser()
@@ -154,7 +154,7 @@ public class ParseParseFragmentInput02Test {
         @Assert(nodeList.size, 1)
         @Assert(nodeList[0].outerHtml(), nodeStr4)
     }
-    
+
     @TestCase
     func parseParseFragmentInput09(): Unit {
         var parser: Parser = Parser.htmlParser()
@@ -189,7 +189,7 @@ public class ParseParseFragmentInput02Test {
         @Assert(nodeList.size, 1)
         @Assert(nodeList[0].outerHtml(), nodeStr4)
     }
-    
+
     @TestCase
     func parseParseFragmentInput13(): Unit {
         var parser: Parser = Parser.htmlParser()
