@@ -691,14 +691,16 @@ public open class Element <: Node & Equatable<Element> {
 
         // Escape tagname, and translate HTML namespace ns:tag to CSS namespace syntax ns|tag
         var tagName: String = TokenQueue.escapeCssIdentifier(tagName()).replace("\\:", "|")
-        var selector: StringBuilder = StringUtil.borrowBuilder().append(tagName)
+        var selector: StringBuilder = StringUtil.borrowBuilder()
+        selector.append(tagName)
         var escapedClasses: StringJoiner = StringJoiner(".")
         for (name in classNames()) {
             escapedClasses.add(TokenQueue.escapeCssIdentifier(name))
         }
         var classes: String = escapedClasses.complete()
         if (classes.size > 0) {
-            selector.append('.').append(classes)
+            selector.append('.')
+            selector.append(classes)
         }
         if (parent() == None) {
             // don't add Document to selector, as will always have a html node
@@ -707,11 +709,10 @@ public open class Element <: Node & Equatable<Element> {
             // don't add Document to selector, as will always have a html node
             return StringUtil.releaseBuilder(selector)
         }
-        selector.insert(0, " > ")
         if (parentElement()().select(selector.toString()).elementArr.size > 1) {
             selector.append(":nth-child(${elementSiblingIndex() + 1})")
         }
-        return parentElement()().cssSelector() + StringUtil.releaseBuilder(selector)
+        return parentElement()().cssSelector() + " > " + StringUtil.releaseBuilder(selector)
     }
 
     /*
@@ -1364,13 +1365,12 @@ public open class Element <: Node & Equatable<Element> {
         // otherwise, scan for whitespace and compare regions (with no string or arraylist allocations)
         var inClassBool: Bool = false
         var start: Int64 = 0
-        var charList: Array<Char> = classAttr.toArray()
         for (i in 0..lenInt) {
-            if (StringUtil.isWhitespace(charList[i])) {
+            if (StringUtil.isWhitespace(classAttr[i])) {
                 if (inClassBool) {
                     // white space ends a class name, compare it with the requested one, ignore case
-                    if (i - start == wantLenInt && classAttr.slice(start, wantLenInt).toLower().equals(
-                        className.slice(0, wantLenInt).toLower()
+                    if (i - start == wantLenInt && classAttr[start..start+wantLenInt].toLower().equals(
+                        className[..wantLenInt].toLower()
                     )) {
                         return true
                     }
@@ -1384,7 +1384,7 @@ public open class Element <: Node & Equatable<Element> {
             }
         }
         if (inClassBool && lenInt - start == wantLenInt) {
-            return classAttr.slice(start, wantLenInt).toLower().equals(className.slice(0, wantLenInt).toLower())
+            return classAttr[start..start+wantLenInt].toLower().equals(className[..wantLenInt].toLower())
         }
         return false
     }
@@ -1486,7 +1486,8 @@ public open class Element <: Node & Equatable<Element> {
                 indent(accum, depth, out)
             }
         }
-        accum.append('<').append(tagName())
+        accum.append('<')
+        accum.append(tagName())
         if (attributesValue != None) {
             attributesValue().html(accum, out)
         }
@@ -1513,7 +1514,9 @@ public open class Element <: Node & Equatable<Element> {
                 (childNodesValue.size > 1 || (childNodesValue.size == 1 && (childNodesValue[0] is Element))))))) {
                 indent(accum, depth, out)
             }
-            accum.append("</").append(tagName()).append('>')
+            accum.append("</")
+            accum.append(tagName())
+            accum.append('>')
         }
     }
 

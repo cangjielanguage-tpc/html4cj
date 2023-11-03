@@ -56,7 +56,7 @@ class myEvaluator <: Evaluator {
     }
 
     public override func matches(root: ?Element, element: Element): Bool {
-        return (root == None || id.equals(element.id()))
+        return (root == None || id == element.id())
     }
 
     public func toString(): String {

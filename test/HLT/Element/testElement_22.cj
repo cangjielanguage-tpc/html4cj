@@ -15,7 +15,7 @@ public class NodeTest {
         var noBase: Element = Element(tag, "")
         let sc = str.after(noBase)
         @Assert(sc.toString().contains("<!-- a simple comment -->"),true)
-        @Assert(39,sc.toString().size)
+        @Assert(39,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -26,7 +26,7 @@ public class NodeTest {
         let four: TextNode = TextNode("Hello")
         let sc = str.after(four)
         @Assert(sc.toString().contains("<!-- a simple comment -->"),true)
-        @Assert(39,sc.toString().size)
+        @Assert(39,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -37,7 +37,7 @@ public class NodeTest {
         var dataNode1: DataNode = DataNode("DataNode")
         let sc = str.after(dataNode1)
         @Assert(sc.toString().contains("<!-- a simple comment -->"),true)
-        @Assert(39,sc.toString().size)
+        @Assert(39,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -50,6 +50,6 @@ public class NodeTest {
         var dataNode2: DataNode = DataNode("<head> <meta charset=\"utf-16\"> <title>SoupTest</title> </head> </html>")
         let sc = sc1.after(dataNode2)
         @Assert(sc.toString().contains("<!-- a simple comment -->"),true)
-        @Assert(39,sc.toString().size)
+        @Assert(39,sc.toString().toRuneArray().size)
     }
 }

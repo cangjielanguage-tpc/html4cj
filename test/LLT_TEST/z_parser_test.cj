@@ -55,10 +55,12 @@ public class ParserTest {
         // Arrange
         let longBody: StringBuilder = StringBuilder()
         for (i in 0..25000) {
-            longBody.append(i).append("<dl><dd>")
+            longBody.append(i)
+            longBody.append("<dl><dd>")
         }
         for (i in 0..25000) {
-            longBody.append(i).append("</dd></dl>")
+            longBody.append(i)
+            longBody.append("</dd></dl>")
         }
 
         // Act

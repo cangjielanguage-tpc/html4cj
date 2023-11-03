@@ -13,7 +13,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.wholeText()
-        @Assert(6,sc.toString().size)
+        @Assert(6,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("Onetwo"),true)
     }
 
@@ -23,7 +23,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("span").first().getOrThrow()
         let sc = str.wholeText()
-        @Assert(6,sc.toString().size)
+        @Assert(6,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("Onetwo"),true)
     }
 
@@ -33,7 +33,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("b").first().getOrThrow()
         let sc = str.wholeText()
-        @Assert(5,sc.toString().size)
+        @Assert(5,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("two"),true)
     }
 
@@ -43,7 +43,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.wholeOwnText()
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -52,7 +52,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("body").first().getOrThrow()
         let sc = str.wholeOwnText()
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -61,7 +61,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("b").first().getOrThrow()
         let sc = str.wholeOwnText()
-        @Assert(5,sc.toString().size)
+        @Assert(5,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("two"),true)
     }
 
@@ -71,7 +71,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.ownText()
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -80,7 +80,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("body").first().getOrThrow()
         let sc = str.ownText()
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -89,7 +89,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("b").first().getOrThrow()
         let sc = str.ownText()
-        @Assert(3,sc.toString().size)
+        @Assert(3,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("two"),true)
     }
 }

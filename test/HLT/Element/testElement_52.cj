@@ -18,7 +18,7 @@ public class NodeTest {
         dara.put(s3)
         dara.put(s4)
         let sc = str.classNames(dara)
-        @Assert(66,sc.toString().size)
+        @Assert(66,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("&quot;Hello Cangjie Lang&quot; Hello Cangjie Lang"),true)
     }
 
@@ -29,7 +29,7 @@ public class NodeTest {
         var str = doc.select("p").first().getOrThrow()
         var dara = HashSet<String>()
         let sc = str.classNames(dara)
-        @Assert(7,sc.toString().size)
+        @Assert(7,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("<p></p>"),true)
     }
 
@@ -44,7 +44,7 @@ public class NodeTest {
         dara.put(s3)
         dara.put(s4)
         let sc = str.classNames(dara)
-        @Assert(27,sc.toString().size)
+        @Assert(27,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("你好仓颉！【】 你好"),true)
     }
 
@@ -59,7 +59,7 @@ public class NodeTest {
         dara.put(s3)
         dara.put(s4)
         let sc = str.classNames(dara)
-        @Assert(32,sc.toString().size)
+        @Assert(32,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("data-se data-op"),true)
     }
 
@@ -74,7 +74,7 @@ public class NodeTest {
         dara.put(s3)
         dara.put(s4)
         let sc = str.classNames(dara)
-        @Assert(26,sc.toString().size)
+        @Assert(26,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("/ttt /ttt"),true)
     }
 }

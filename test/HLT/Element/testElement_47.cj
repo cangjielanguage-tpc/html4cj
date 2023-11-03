@@ -13,7 +13,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.getAllElements()
-        @Assert(351,sc.toString().size)
+        @Assert(351,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("</div><b>two</b></span>"),true)
     }
 
@@ -23,7 +23,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("span").first().getOrThrow()
         let sc = str.getAllElements()
-        @Assert(123,sc.toString().size)
+        @Assert(123,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("<!-- a simple comment -->One"),true)
     }
 
@@ -33,7 +33,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("body").first().getOrThrow()
         let sc = str.getAllElements()
-        @Assert(212,sc.toString().size)
+        @Assert(212,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("</div><b>two</b></span>"),true)
     }
 
@@ -43,7 +43,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.text()
-        @Assert(7,sc.toString().size)
+        @Assert(7,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("One two"),true)
     }
 
@@ -53,7 +53,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("span").first().getOrThrow()
         let sc = str.text()
-        @Assert(7,sc.toString().size)
+        @Assert(7,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("One two"),true)
     }
 
@@ -63,7 +63,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.text()
-        @Assert(3,sc.toString().size)
+        @Assert(3,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("One"),true)
     }
 }

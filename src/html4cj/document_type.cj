@@ -108,16 +108,22 @@ public class DocumentType <: LeafNode {
             stringBuilder.append("<!DOCTYPE")
         }
         if (has(NAME)) {
-            stringBuilder.append(" ").append(attr(NAME))
+            stringBuilder.append(" ")
+            stringBuilder.append(attr(NAME))
         }
         if (has(PUB_SYS_KEY)) {
-            stringBuilder.append(" ").append(attr(PUB_SYS_KEY))
+            stringBuilder.append(" ")
+            stringBuilder.append(attr(PUB_SYS_KEY))
         }
         if (has(PUBLIC_ID)) {
-            stringBuilder.append(" \"").append(attr(PUBLIC_ID)).append('"')
+            stringBuilder.append(" \"")
+            stringBuilder.append(attr(PUBLIC_ID))
+            stringBuilder.append('"')
         }
         if (has(SYSTEM_ID)) {
-            stringBuilder.append(" \"").append(attr(SYSTEM_ID)).append('"')
+            stringBuilder.append(" \"")
+            stringBuilder.append(attr(SYSTEM_ID))
+            stringBuilder.append('"')
         }
         stringBuilder.append('>')
     }

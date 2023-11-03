@@ -10,7 +10,7 @@ public class ParserTest {
     func testDataNode_03_01(): Unit {
         let datas = DataNode("<head> <meta charset=\"utf-16\"> <title>SoupTest</title> </head> </html>")
         let src = datas.clone()
-        @Assert(70,src.toString().size)
+        @Assert(70,src.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -19,20 +19,20 @@ public class ParserTest {
             "<!DOCTYPE html> <html> <head> <script language=\"javascript\"> document.location = \"http://www.baidu.com\"; </script> </head> </html>"
         )
         let src = datas.clone()
-        @Assert(130,src.toString().size)
+        @Assert(130,src.toString().toRuneArray().size)
     }
 
     @TestCase
     func testDataNode_03_03(): Unit {
         let datas = DataNode("你好仓颉！【】")
         let src = datas.clone()
-        @Assert(7,src.toString().size)
+        @Assert(7,src.toString().toRuneArray().size)
     }
 
     @TestCase
     func testDataNode_03_04(): Unit {
         let datas = DataNode("Hello Cangjie Lang\n")
         let src = datas.clone()
-        @Assert(19,src.toString().size)
+        @Assert(19,src.toString().toRuneArray().size)
     }
 }

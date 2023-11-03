@@ -19,12 +19,16 @@ public class ElementsTest {
         var doc: Document = Html4cj.parse(htmlStr)
         let headFunc: filterFunc = {
             node, depth =>
-            sb.append("<").append("${node.nodeName()}${depth}_$head$").append(">")
+            sb.append("<")
+            sb.append("${node.nodeName()}${depth}_$head$")
+            sb.append(">")
             return FilterResult.CONTINUE
         }
         let tailFunc: filterFunc = {
             node, depth =>
-            sb.append("|>").append("${node.nodeName()}${depth}_$tail$").append("<|")
+            sb.append("|>")
+            sb.append("${node.nodeName()}${depth}_$tail$")
+            sb.append("<|")
             return if ("textarea" == node.nodeName()) {
                 FilterResult.STOP
             } else {

@@ -78,7 +78,7 @@ public class ElementsTest {
         @Assert(sourceDataIns.parseString(strRes,true),"<divid=\"同ID\"attrk1=\"p_2\"></div>") //同java
         resEle = els_1.tagName("di\rv")
         strRes = resEle[1].toString()
-        @Assert(strRes.size,35)
+        @Assert(strRes.toRuneArray().size,35)
         @Assert(strRes.contains("id=\"同ID\" attrk1=\"p_2\">"),true)
         try {
             resEle = els_1.tagName(" ")

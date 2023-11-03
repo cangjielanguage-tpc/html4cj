@@ -14,13 +14,13 @@ public class CommentAsXmlDeclarationTest {
 
     @TestCase
     func commentAsXmlDeclaration01(): Unit {
-        var comment: Comment = Comment("")
+        var comment: Comment = Comment("仓")
         var isBool: Bool = false
         try {
             comment.asXmlDeclaration()
-        } catch (e: IllegalArgumentException) {
+        } catch (e: IndexOutOfBoundsException) {
             isBool = true
-            @Assert(e.message, "negative length")
+            @Assert(e.message, "")
         }
         @Assert(isBool, true)
     }
@@ -31,9 +31,9 @@ public class CommentAsXmlDeclarationTest {
         var isBool: Bool = false
         try {
             comment.asXmlDeclaration()
-        } catch (e: IllegalArgumentException) {
+        } catch (e: IndexOutOfBoundsException) {
             isBool = true
-            @Assert(e.message, "negative length")
+            @Assert(e.message, "")
         }
         @Assert(isBool, true)
     }

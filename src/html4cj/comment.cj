@@ -50,7 +50,9 @@ public class Comment <: LeafNode {
                 indent(accum, depth, out)
             }
         }
-        accum.append("<!--").append(getData()).append("-->")
+        accum.append("<!--")
+        accum.append(getData())
+        accum.append("-->")
     }
 
     protected override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {
@@ -87,7 +89,8 @@ public class Comment <: LeafNode {
     public func asXmlDeclaration(): ?XmlDeclaration {
         var data: String = getData()
         var decl: ?XmlDeclaration = Option<XmlDeclaration>.None
-        var declContent: String = data.substring(1, data.size - 2)
+        let runes = data.toRuneArray()
+        var declContent: String = String(runes[1..runes.size - 1])
 
         // make sure this bogus comment is not immediately followed by another, treat as comment if so
         if (isXmlDeclarationData(declContent)) {

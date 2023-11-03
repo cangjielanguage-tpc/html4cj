@@ -42,11 +42,15 @@ class MyVisitor <: NodeVisitor {
     public func head(node: Node, depth: Int64): Unit {
         var depth1 = depth
         depth1 = this.depth
-        accum.append("?").append("${node.nodeName()}_${this.depth}").append("?")
+        accum.append("?")
+        accum.append("${node.nodeName()}_${this.depth}")
+        accum.append("?")
     }
     public func tail(node: Node, depth: Int64): Unit {
         var depth2 = depth
         depth2 = this.depth
-        accum.append("|>").append("${node.nodeName()}_${this.depth}").append("<|")
+        accum.append("|>")
+        accum.append("${node.nodeName()}_${this.depth}")
+        accum.append("<|")
     }
 }

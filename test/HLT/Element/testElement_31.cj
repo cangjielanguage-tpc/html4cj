@@ -14,7 +14,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByClass("mellow")
         @Assert(sc.toString().contains("<span class="),true)
-        @Assert(177,sc.toString().size)
+        @Assert(177,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -25,7 +25,7 @@ public class NodeTest {
         var str = doc.select("span").first().getOrThrow()
         let sc = str.getElementsByClass("MAXES")
         @Assert(sc.toString().contains("Hello"),true)
-        @Assert(62,sc.toString().size)
+        @Assert(62,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -36,7 +36,7 @@ public class NodeTest {
         var str = doc.select("span").first().getOrThrow()
         let sc = str.getElementsByClass("你好")
         @Assert(sc.toString().contains("<span class=\"你好\">Hello "),true)
-        @Assert(59,sc.toString().size)
+        @Assert(59,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -63,6 +63,6 @@ public class NodeTest {
         var str = doc.select("span").first().getOrThrow()
         let sc = str.getElementsByClass("@#")
         @Assert(sc.toString().contains("<span class=\"@#\">Hello <b class=\"yellow\""),true)
-        @Assert(59,sc.toString().size)
+        @Assert(59,sc.toString().toRuneArray().size)
     }
 }

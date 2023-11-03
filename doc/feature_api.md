@@ -1642,16 +1642,16 @@ from html4cj import html4cj.*
 
 main(): Int64 {
     var attr: Attribute = Attribute("key", "value &")
-    if (attr.html().equals("key=\"value &amp;\"")) {
+    if (attr.html() == "key=\"value &amp;\"") {
         println("pass1")
     }
-    if (attr.toString().equals(attr.html())) {
+    if (attr.toString() == attr.html()) {
         println("pass2")
     }
-    if (attr.getKey().equals("key")) {
+    if (attr.getKey() == "key") {
         println("pass3")
     }
-    if (attr.getValue().equals("value &")) {
+    if (attr.getValue() == "value &") {
         println("pass4")
     }
     if (attr.hasDeclaredValue()) {
@@ -1699,20 +1699,20 @@ main(): Int64 {
     if (attributes1.size == 3) {
         println("pass1")
     }
-    if (attributes1.get("Tot").equals("a&p")) {
+    if (attributes1.get("Tot") == "a&p") {
         println("pass2")
     }
     attributes1.remove("Tot")
-    if (attributes1.get("Tot").equals("")) {
+    if (attributes1.get("Tot") == "") {
         println("pass3")
     }
     if (attributes1.size == 2) {
         println("pass4")
     }
-    if (attributes1.get("HELLO").equals("")) {
+    if (attributes1.get("HELLO") == "") {
         println("pass5")
     }
-    if (attributes1.getIgnoreCase("HELLO").equals("There")) {
+    if (attributes1.getIgnoreCase("HELLO") == "There") {
         println("pass6")
     }
     if (!attributes1.hasKey("HELLO")) {
@@ -1724,7 +1724,7 @@ main(): Int64 {
     if (attributes1.dataSize == 1) {
         println("pass9")
     }
-    if (attributes1.getData("name").getOrThrow().equals("Jsoup")) {
+    if (attributes1.getData("name").getOrThrow() == "Jsoup") {
         println("pass10")
     }
     var attr: Attribute = Attribute("key", "value &")

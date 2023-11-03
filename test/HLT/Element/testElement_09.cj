@@ -52,6 +52,6 @@ public class NodeTest {
         var str = doc.select("html").first().getOrThrow()
         let sc = str.selectFirst("div")
         @Assert(sc.toString().contains("a simple comment -->"),true)
-        @Assert(45,sc.toString().size)
+        @Assert(45,sc.toString().toRuneArray().size)
     }
 }

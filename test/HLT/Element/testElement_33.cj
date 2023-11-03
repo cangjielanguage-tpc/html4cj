@@ -13,7 +13,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeStarting(" data- ")
         @Assert(sc.toString().contains("data-one=\"3\""),true)
-        @Assert(110,sc.toString().size)
+        @Assert(110,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -22,7 +22,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeStarting("/m")
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -32,7 +32,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeStarting("DAONE")
         @Assert(sc.toString().contains("<div daone=\"1\" data-two=\"2\" id"),true)
-        @Assert(75,sc.toString().size)
+        @Assert(75,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -41,7 +41,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeStarting("op")
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -66,7 +66,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeStarting("你好")
         @Assert(sc.toString().contains("<div 你好=\"1\" data-two=\"2\" "),true)
-        @Assert(72,sc.toString().size)
+        @Assert(72,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -75,6 +75,6 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeStarting("/#￥")
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 }

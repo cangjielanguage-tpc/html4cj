@@ -24,7 +24,7 @@ public class AttributesTest {
         }
         @Assert(resBool, false)
         strRes = ins_1.add("keY_1", Some(tuple_res[0][8])).toString()
-        @Assert(strRes.size, 46)
+        @Assert(strRes.toRuneArray().size, 46)
         resBool = ins_1.hasDeclaredValueForKey("KEY_1")
         @Assert(resBool, false)
         resBool = ins_1.hasDeclaredValueForKey("keY_1")

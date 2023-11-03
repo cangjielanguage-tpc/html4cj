@@ -13,7 +13,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeValueEnding("style", "bold")
         @Assert(sc.toString().contains("<div style=\"bold\">"),true)
-        @Assert(56,sc.toString().size)
+        @Assert(56,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -23,7 +23,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeValueEnding("STYLE", "你好仓颉！【】")
         @Assert(sc.toString().contains("好仓颉！【】"),true)
-        @Assert(59,sc.toString().size)
+        @Assert(59,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -62,7 +62,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeValueEnding("SE", "你好仓颉！【】")
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -71,7 +71,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeValueEnding("STYLE", "你好")
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -81,7 +81,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeValueEnding("data-STYLE", "你好仓颉！【】")
         @Assert(sc.toString().contains("<div data-style=\"你好仓颉！【】\">"),true)
-        @Assert(64,sc.toString().size)
+        @Assert(64,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -90,6 +90,6 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeValueEnding("/OP", "/TT")
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 }

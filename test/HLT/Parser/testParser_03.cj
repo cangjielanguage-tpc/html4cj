@@ -13,7 +13,7 @@ public class ParserTest {
         var parser: Parser = Parser.htmlParser()
         parser.settings()
         let src = parser.parseInput(html, "你好仓颉！【】")
-        @Assert(94,src.toString().size)
+        @Assert(94,src.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -30,7 +30,7 @@ public class ParserTest {
         let html = "Hello Cang!@#$%^&*()_+:<>?|jie Lang"
         var parser = Parser.htmlParser().setTrackErrors(-3)
         let src = Html4cj.parse(html, "http://example.com", parser)
-        @Assert(94,src.toString().size)
+        @Assert(94,src.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -38,7 +38,7 @@ public class ParserTest {
         let html = "你好仓颉！【】"
         var parser = Parser.htmlParser().setTrackErrors(-1)
         let src = Html4cj.parse(html, "http://example.com", parser)
-        @Assert(56,src.toString().size)
+        @Assert(56,src.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -46,7 +46,7 @@ public class ParserTest {
         let html = "Hello Cang!@#$%^&*()_+:<>?|jie Lang"
         var parser = Parser.htmlParser().setTrackErrors(0)
         let src = Html4cj.parse(html, "http://example.com", parser)
-        @Assert(94,src.toString().size)
+        @Assert(94,src.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -54,7 +54,7 @@ public class ParserTest {
         let html = "<p>One</p href='no'>\n<!DOCTYPE html>\n&arrgh;<font />&#33 &amp &#xD800;<br /></div><foo"
         var parser = Parser.htmlParser().setTrackErrors(500)
         let src = Html4cj.parse(html, "http://example.com", parser)
-        @Assert(97,src.toString().size)
+        @Assert(97,src.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -62,6 +62,6 @@ public class ParserTest {
         let html = "<p>test<br/>test<br/></p>"
         var parser = Parser.htmlParser().setTrackErrors(Int64.Max)
         let src = Html4cj.parse(html, "http://example.com", parser)
-        @Assert(76,src.toString().size)
+        @Assert(76,src.toString().toRuneArray().size)
     }
 }

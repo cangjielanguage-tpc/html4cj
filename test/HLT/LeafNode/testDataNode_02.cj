@@ -10,27 +10,27 @@ public class ParserTest {
     func testDataNode_02_01(): Unit {
         let datas = DataNode("#dataHello Cang!@#$%^&*()_+:<>?|jie Lang")
         let src = datas.setWholeData("*-*#$^--------")
-        @Assert(14,src.toString().size)
+        @Assert(14,src.toString().toRuneArray().size)
     }
 
     @TestCase
     func testDataNode_02_02(): Unit {
         let datas = DataNode("#dataHello Cang!@#$%^&*()_+:<>?|jie Lang")
         let src = datas.setWholeData("")
-        @Assert(0,src.toString().size)
+        @Assert(0,src.toString().toRuneArray().size)
     }
 
     @TestCase
     func testDataNode_02_03(): Unit {
         let datas = DataNode("#dataHello Cang!@#$%^&*()_+:<>?|jie Lang")
         let src = datas.setWholeData("Hello Cangjie Lang\n")
-        @Assert(19,src.toString().size)
+        @Assert(19,src.toString().toRuneArray().size)
     }
 
     @TestCase
     func testDataNode_02_04(): Unit {
         let datas = DataNode("#dataHello Cang!@#$%^&*()_+:<>?|jie Lang")
         let src = datas.setWholeData("你好仓颉！【】")
-        @Assert(7,src.toString().size)
+        @Assert(7,src.toString().toRuneArray().size)
     }
 }

@@ -28,7 +28,7 @@ public class NodeTest {
         var str = doc.select("html").first().getOrThrow()
         let sc = str.getElementsByTag("span")
         @Assert(sc.toString().contains("</div><b>two</b></span>"),true)
-        @Assert(66,sc.toString().size)
+        @Assert(66,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -37,7 +37,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.getElementsByTag("中国")
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -46,7 +46,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.getElementsByTag("￥%")
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -55,7 +55,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("body").first().getOrThrow()
         let sc = str.getElementsByTag("￥%")
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -67,6 +67,6 @@ public class NodeTest {
         @Assert(0,sc.toString().size)
         let sc1 = str.getElementsByTag("see")
         @Assert(sc.toString(),"")
-        @Assert(0,sc1.toString().size)
+        @Assert(0,sc1.toString().toRuneArray().size)
     }
 }

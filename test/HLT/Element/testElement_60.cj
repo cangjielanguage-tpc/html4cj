@@ -13,7 +13,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.shallowClone()
-        @Assert(13,sc.toString().size)
+        @Assert(13,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("<html></html>"),true)
     }
 
@@ -23,7 +23,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("b").first().getOrThrow()
         let sc = str.shallowClone()
-        @Assert(7,sc.toString().size)
+        @Assert(7,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("<b></b>"),true)
     }
 
@@ -33,7 +33,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("b").first().getOrThrow()
         let sc = str.traverse(TestNodeVisitor(ArrayList<Int64>()))
-        @Assert(12,sc.toString().size)
+        @Assert(12,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("<b> two </b>"),true)
     }
 
@@ -43,7 +43,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("b").first().getOrThrow()
         let sc = str.filter(TestNodeFilter())
-        @Assert(12,sc.toString().size)
+        @Assert(12,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("<b> two </b>"),true)
     }
 }

@@ -65,11 +65,11 @@ public class ElementsTest {
         @Assert(els_1.hasText(),true)
         strRes = els_1.text()
         @Assert(strRes,"\\t ")
-        @Assert(strRes.size,3)
+        @Assert(strRes.toRuneArray().size,3)
         let els_2: Elements = doc.select("p")
         @Assert(els_2.hasText(),true)
         strRes = els_2.text()
         @Assert(strRes,"Hello  \\t ")
-        @Assert(strRes.size,10)
+        @Assert(strRes.toRuneArray().size,10)
     }
 }

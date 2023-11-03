@@ -3387,8 +3387,8 @@ class Test2NodeVisitor <: NodeFilter {
 class Test3NodeVisitor <: NodeFilter {
     public override func head(node: Node, depth: Int64): FilterResult {
         (depth)
-        node.attr("id").equals("2")
-        return if (node.attr("id").equals("2")) {
+        node.attr("id")==("2")
+        return if (node.attr("id")==("2")) {
             return FilterResult.REMOVE
         } else {
             return FilterResult.CONTINUE

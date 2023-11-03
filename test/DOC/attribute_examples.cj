@@ -4,16 +4,16 @@ from html4cj import html4cj.*
 
 main(): Int64 {
     var attr: Attribute = Attribute("key", "value &")
-    if (attr.html().equals("key=\"value &amp;\"")) {
+    if (attr.html() == "key=\"value &amp;\"") {
         println("pass1")
     }
-    if (attr.toString().equals(attr.html())) {
+    if (attr.toString() == attr.html()) {
         println("pass2")
     }
-    if (attr.getKey().equals("key")) {
+    if (attr.getKey() == "key") {
         println("pass3")
     }
-    if (attr.getValue().equals("value &")) {
+    if (attr.getValue() == "value &") {
         println("pass4")
     }
     if (attr.hasDeclaredValue()) {

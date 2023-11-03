@@ -10,33 +10,33 @@ public class ParserTest {
     func testHtml4cj_02_01(): Unit {
         let html = "<!-- comment --><p><a href='foo'>One</a></p>"
         var src = Html4cj.parseBodyFragment(html)
-        @Assert(96,src.toString().size)
+        @Assert(96,src.toString().toRuneArray().size)
     }
 
     @TestCase
     func testHtml4cj_02_02(): Unit {
         let html = "你好仓颉！【】"
         var src = Html4cj.parseBodyFragment(html)
-        @Assert(56,src.toString().size)
+        @Assert(56,src.toString().toRuneArray().size)
     }
 
     @TestCase
     func testHtml4cj_02_03(): Unit {
         var src = Html4cj.parseBodyFragment("")
-        @Assert(44,src.toString().size)
+        @Assert(44,src.toString().toRuneArray().size)
     }
 
     @TestCase
     func testHtml4cj_02_04(): Unit {
         let html = "Hello Cang!@#$%^&*()_+:<>?|jie Lang"
         var src = Html4cj.parseBodyFragment(html)
-        @Assert(94,src.toString().size)
+        @Assert(94,src.toString().toRuneArray().size)
     }
 
     @TestCase
     func testHtml4cj_02_05(): Unit {
         let html = "<html><head><title>Doctype test</title></head><body></body></html>"
         var src = Html4cj.parseBodyFragment(html)
-        @Assert(76,src.toString().size)
+        @Assert(76,src.toString().toRuneArray().size)
     }
 }

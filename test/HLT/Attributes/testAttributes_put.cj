@@ -23,9 +23,9 @@ public class AttributesTest {
         }
         @Assert(strRes, "")
         strRes = ins_1.put(tuple_res[0][1], Some(tuple_res[0][9])).toString()
-        @Assert(strRes.size, 146)
+        @Assert(strRes.toRuneArray().size, 146)
         strRes = ins_1.get(tuple_res[0][1])
-        @Assert(strRes.size, 122)
+        @Assert(strRes.toRuneArray().size, 122)
         @Assert(returnFlag, 0)
     }
 
@@ -33,9 +33,9 @@ public class AttributesTest {
     func testAttributes_put_02(): Unit {
         let ins_2: Attributes = Attributes()
         strRes = ins_2.put(tuple_res[0][1], None).toString()
-        @Assert(strRes.size, 17)
+        @Assert(strRes.toRuneArray().size, 17)
         strRes = ins_2.get(tuple_res[0][1])
-        @Assert(strRes.size, 0)
+        @Assert(strRes.toRuneArray().size, 0)
     }
 
     @TestCase
@@ -43,13 +43,13 @@ public class AttributesTest {
         let ins_3: Attributes = Attributes()
         strRes = ins_3.add(tuple_res[0][1], Some(tuple_res[0][2])).toString()
         resInt = ins_3.size
-        @Assert(strRes.size, 27)
+        @Assert(strRes.toRuneArray().size, 27)
         @Assert(resInt, 1)
         strRes = ins_3.get(tuple_res[0][1])
-        @Assert(strRes.size, 7)
+        @Assert(strRes.toRuneArray().size, 7)
         strRes = ins_3.put(tuple_res[0][1], Some("当前键已存在")).toString()
         resInt = ins_3.size
-        @Assert(strRes.size, 26)
+        @Assert(strRes.toRuneArray().size, 26)
         @Assert(resInt, 1)
         strRes = ins_3.get(tuple_res[0][1]) // 键重复，值覆盖
         @Assert(strRes, "当前键已存在")
@@ -61,8 +61,8 @@ public class AttributesTest {
         let str: String = sourceDataIns.getLargeString(2000) //超长
         let ins_2: Attributes = Attributes()
         strRes = ins_2.put(tuple_res[0][1], str).toString()
-        @Assert(strRes.size, 198020)
+        @Assert(strRes.toRuneArray().size, 198020)
         strRes = ins_2.get(tuple_res[0][1])
-        @Assert(strRes.size, 198000)
+        @Assert(strRes.toRuneArray().size, 198000)
     }
 }

@@ -65,9 +65,9 @@ class Entities {
 
     static func codepointsForName(name: String, codepoints: Array<Char>): Int64 {
         var val: ?String = multipoints.get(name)
-        if (val != None) {
-            codepoints[0] = val()[0]
-            codepoints[1] = val()[1]
+        if (let Some(v) <- val?.toRuneArray()) {
+            codepoints[0] = v[0]
+            codepoints[1] = v[1]
             return 2
         }
         var codepoint: Int64 = EscapeMode.extended.codepointForName(name)
@@ -119,7 +119,7 @@ class Entities {
         // let length: Int64 = string.size
 
         var skipped: Bool = false
-        for (c in string) {
+        for (c in string.toRuneArray()) {
             var codePoint: Int64 = c.hashCode()
             if (normaliseWhite) {
                 if (StringUtil.isWhitespace(c)) {
@@ -200,9 +200,13 @@ class Entities {
         var name: String = escapeMode.nameForCodepoint(codePoint)
         if (!emptyName.equals(name)) {
             // ok for identity check
-            accum.append('&').append(name).append(';')
+            accum.append('&')
+            accum.append(name)
+            accum.append(';')
         } else {
-            accum.append("&#x").append(codePoint.format("x")).append(';')
+            accum.append("&#x")
+            accum.append(codePoint.format("x"))
+            accum.append(';')
         }
     }
 

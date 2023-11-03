@@ -82,7 +82,7 @@ class Tokeniser {
         let cb: StringBuilder = this.CharsBuilder
         if (cb.size != 0) {
             let str: String = cb.toString()
-            cb.clear()
+            cb.reset()
             let token: Token = CharPending.data(str)
             CharsString = None
             return token
@@ -332,7 +332,7 @@ class Tokeniser {
     }
 
     func createTempBuffer(): Unit {
-        dataBuffer.clear()
+        dataBuffer.reset()
     }
 
     func isAppropriateEndTagToken(): Bool {

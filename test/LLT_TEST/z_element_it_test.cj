@@ -8,7 +8,9 @@ public class ElementITTest {
         var htmlBuf: StringBuilder = StringBuilder()
         var rows: Int64 = 300
         for (i in 1..=rows) {
-            htmlBuf.append("<p>El-").append(i).append("</p>")
+            htmlBuf.append("<p>El-")
+            htmlBuf.append(i)
+            htmlBuf.append("</p>")
         }
         var html: String = htmlBuf.toString()
         var doc: Document = Html4cj.parse(html)
@@ -37,7 +39,9 @@ public class ElementITTest {
         var htmlBuf: StringBuilder = StringBuilder()
         var rows: Int64 = 300
         for (i in 1..=rows) {
-            htmlBuf.append("<p>El-").append(i).append("</p>")
+            htmlBuf.append("<p>El-")
+            htmlBuf.append(i)
+            htmlBuf.append("</p>")
         }
         var html: String = htmlBuf.toString()
         var doc: Document = Html4cj.parse(html)

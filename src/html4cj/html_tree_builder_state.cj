@@ -583,13 +583,13 @@ class InBody <: HtmlTreeBuilderState {
     }
     private func inBodyStartTagA(builder: HtmlTreeBuilder, startTag: StartTagToken): Bool {
         var el: Element
-        if (builder.getActiveFormattingElement("a").notNone()) {
+        if (builder.getActiveFormattingElement("a").isSome()) {
             builder.error(this)
             builder.processEndTag("a")
 
             // still on stack?
             let remainingA = builder.getFromStack("a")
-            if (remainingA.notNone()) {
+            if (remainingA.isSome()) {
                 builder.removeFromActiveFormattingElements(remainingA())
                 builder.removeFromStack(remainingA())
             }
@@ -660,7 +660,7 @@ class InBody <: HtmlTreeBuilderState {
             var body: ?Element
             if (startTag.hasAttributes()) { // we only ever put one body on stack
                 body = builder.getFromStack("body")
-                if (body.notNone()) {
+                if (body.isSome()) {
                     for (attribute in startTag.attributes()) {
                         if (!body().hasAttr(attribute.getKey())) {
                             body().attributes().put(attribute)
@@ -682,7 +682,7 @@ class InBody <: HtmlTreeBuilderState {
             return false // ignore frameset
         } else {
             let second = stack[1]
-            if (second.parent().notNone()) {
+            if (second.parent().isSome()) {
                 second.remove()
             }
 
@@ -696,7 +696,7 @@ class InBody <: HtmlTreeBuilderState {
         return true
     }
     private func inBodyStartTagForm(builder: HtmlTreeBuilder, startTag: StartTagToken): Bool {
-        if (builder.getFormElement().notNone() && !builder.onStack("template")) {
+        if (builder.getFormElement().isSome() && !builder.onStack("template")) {
             builder.error(this)
             return false
         }
@@ -774,14 +774,14 @@ class InBody <: HtmlTreeBuilderState {
     private func inBodyStartTagIsindex(builder: HtmlTreeBuilder, startTag: StartTagToken): Bool {
         // how much do we care about the early 90s?
         builder.error(this)
-        if (builder.getFormElement().notNone()) {
+        if (builder.getFormElement().isSome()) {
             return false
         }
 
         builder.processStartTag("form")
         if (startTag.hasAttribute("action")) {
             let form = builder.getFormElement()
-            if (form.notNone()) {
+            if (form.isSome()) {
                 if(startTag.hasAttribute("action")){
                     let action = startTag.attributes().get("action")
                     form().attributes().put("action", action) // always LC, so don't need to scan up for ownerdoc
@@ -1247,7 +1247,7 @@ class InBody <: HtmlTreeBuilderState {
                 // not getting how this bookmark both straddles the element above, but is inbetween here...
                 bookmark = builder.positionOfElement(node()) + 1
             }
-            if (lastNode().parent().notNone()) {
+            if (lastNode().parent().isSome()) {
                 lastNode?.remove()
             }
             node?.appendChild(lastNode())
@@ -1264,14 +1264,14 @@ class InBody <: HtmlTreeBuilderState {
         formatEl: ?Element,
         furthestBlock: ?Element
     ): Unit {
-        if (commonAncestor.notNone()) { // safety check, but would be an error if null
+        if (commonAncestor.isSome()) { // safety check, but would be an error if null
             if (inSorted(commonAncestor().normalName(), Constants.InBodyEndTableFosters)) {
-                if (lastNode().parent().notNone()) {
+                if (lastNode().parent().isSome()) {
                     lastNode?.remove()
                 }
                 builder.insertInFosterParent(lastNode())
             } else {
-                if (lastNode().parent().notNone()) {
+                if (lastNode().parent().isSome()) {
                     lastNode?.remove()
                 }
                 commonAncestor?.appendChild(lastNode())
@@ -1416,7 +1416,7 @@ class InTable <: HtmlTreeBuilderState {
             }
         } else if (name.equals("form")) {
             builder.error(this)
-            if (builder.getFormElement().notNone() || builder.onStack("template")) {
+            if (builder.getFormElement().isSome() || builder.onStack("template")) {
                 return false
             } else {
                 builder.insertForm(startTag, false, false) // not added to stack. can associate to template
@@ -1831,7 +1831,7 @@ class InSelect <: HtmlTreeBuilderState {
         let name = end.normalName()
         match (name) {
             case "optgroup" =>
-                if (builder.currentElementIs("option") && builder.aboveOnStack(builder.currentElement()).notNone() &&
+                if (builder.currentElementIs("option") && builder.aboveOnStack(builder.currentElement()).isSome() &&
                     builder.aboveOnStack(builder.currentElement())().normalName().equals("optgroup")) {
                     builder.processEndTag("option")
                 }

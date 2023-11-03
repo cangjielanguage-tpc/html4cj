@@ -3,7 +3,6 @@
 // EXEC: ./main
 from html4cj import html4cj.*
 from std import collection.ArrayList
-from std import collection.StringBuilder
 from std import unittest.*
 from std import unittest.testmacro.*
 
@@ -437,7 +436,7 @@ public class NodeTest {
     private func getAttributesCaseInsensitive(element: Element): Attributes {
         var matches: Attributes = Attributes()
         for (attribute in element.attributes()) {
-            if (attribute.getKey().toAsciiLower().equals("value")) {
+            if (attribute.getKey().toAsciiLower() == "value") {
                 matches.put(attribute)
             }
         }
@@ -534,10 +533,14 @@ class TrestNodeVisitor <: NodeVisitor {
     }
     public override func head(node: Node, deptT: Int64): Unit {
         deptT
-        accum.append("<").append(node.nodeName()).append(">")
+        accum.append("<")
+        accum.append(node.nodeName())
+        accum.append(">")
     }
     public override func tail(node: Node, deptT: Int64): Unit {
         deptT
-        accum.append("</").append(node.nodeName()).append(">")
+        accum.append("</")
+        accum.append(node.nodeName())
+        accum.append(">")
     }
 }

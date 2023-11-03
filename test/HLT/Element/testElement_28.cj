@@ -22,7 +22,7 @@ public class NodeTest {
         var str = doc.select("body").first().getOrThrow()
         let sc = str.firstElementChild().getOrThrow()
         @Assert(sc.toString().contains("</div><b>two</b></span>"),true)
-        @Assert(66,sc.toString().size)
+        @Assert(66,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -50,7 +50,7 @@ public class NodeTest {
         var str = doc.select("body").first().getOrThrow()
         let sc = str.lastElementChild().getOrThrow()
         @Assert(sc.toString().contains("</div><b>two<"),true)
-        @Assert(66,sc.toString().size)
+        @Assert(66,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -60,6 +60,6 @@ public class NodeTest {
         var str = doc.select("html").first().getOrThrow()
         let sc = str.lastElementChild().getOrThrow()
         @Assert(sc.toString().contains("</div><b>two</b></span>"),true)
-        @Assert(85,sc.toString().size)
+        @Assert(85,sc.toString().toRuneArray().size)
     }
 }

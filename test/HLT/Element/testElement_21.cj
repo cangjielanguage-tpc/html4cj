@@ -12,7 +12,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.after(" there & now >")
-        @Assert(39,sc.toString().size)
+        @Assert(39,sc.toString().toRuneArray().size)
         @Assert(1,sc.childNodeSize())
     }
 
@@ -23,7 +23,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.after("你好仓颉！【】")
         @Assert(sc.toString().contains("<!-- a simple comment -->"),true)
-        @Assert(39,sc.toString().size)
+        @Assert(39,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -33,7 +33,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.after("")
         @Assert(sc.toString().contains("<!-- a simple comment -->"),true)
-        @Assert(39,sc.toString().size)
+        @Assert(39,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -43,7 +43,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.after("Hello Cang!@#$%^&*()_+:<>?|jie Lang")
         @Assert(sc.toString().contains("<!-- a simple comment -->"),true)
-        @Assert(39,sc.toString().size)
+        @Assert(39,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -53,6 +53,6 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.after("<div id=\"id1\">A</div><div>B</div><div class=\"c1 c2\">C</div>")
         @Assert(sc.toString().contains("<!-- a simple comment -->"),true)
-        @Assert(39,sc.toString().size)
+        @Assert(39,sc.toString().toRuneArray().size)
     }
 }

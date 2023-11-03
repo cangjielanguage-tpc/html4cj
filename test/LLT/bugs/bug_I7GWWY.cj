@@ -14,6 +14,8 @@ main(): Int64 {
         elements.check("*&%$%#_哈喽")
     } catch (e: Exception) {
         varBool = true
+        println(e.message)
+        e.printStackTrace()
         @Assert("Could not parse query '*&%$%#_哈喽': unexpected token at '&%$%#_哈喽'", e.message)
     }
     @Assert(true, varBool)

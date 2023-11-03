@@ -19,9 +19,9 @@ public class AttributesTest {
         returnFlag = 0
         ins_1.remove("key不存在") //key不存在，业务不会有显式异常
         strRes = ins_1.add("keY_1", Some(tuple_res[0][9])).toString()
-        @Assert(strRes.size, 135)
+        @Assert(strRes.toRuneArray().size, 135)
         strRes = ins_1.getIgnoreCase("key_1")
-        @Assert(strRes.size, 122)
+        @Assert(strRes.toRuneArray().size, 122)
         @Assert(ins_1.size, 1)
         ins_1.remove("keY_1")
         @Assert(ins_1.size, 0)

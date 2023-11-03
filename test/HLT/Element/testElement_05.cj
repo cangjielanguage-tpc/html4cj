@@ -13,7 +13,7 @@ public class NodeTest {
         var str = doc.select("html").first().getOrThrow()
         let sc = str.children()
         @Assert(sc.toString().contains("<head></head>"),true)
-        @Assert(104,sc.toString().size)
+        @Assert(104,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -23,7 +23,7 @@ public class NodeTest {
         var str = doc.select("body").first().getOrThrow()
         let sc = str.children()
         @Assert(sc.toString().contains("<div></div>"),true)
-        @Assert(70,sc.toString().size)
+        @Assert(70,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -33,7 +33,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.children()
         @Assert(sc.toString().contains("-->"),false)
-        @Assert(11,sc.toString().size)
+        @Assert(11,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -43,6 +43,6 @@ public class NodeTest {
         var str = doc.select("body").first().getOrThrow()
         let sc = str.children()
         @Assert(sc.toString().contains("</div></span>"),true)
-        @Assert(70,sc.toString().size)
+        @Assert(70,sc.toString().toRuneArray().size)
     }
 }

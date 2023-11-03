@@ -66,8 +66,8 @@ public open class TextNode <: LeafNode {
         var textStr: String = coreValue()
         Validate.isTrue(offset >= 0, "Split offset must be not be negative")
         Validate.isTrue(offset < textStr.size, "Split offset must not be greater than current text length")
-        var head: String = textStr.substring(0, offset)
-        var tail: String = textStr.substring(offset)
+        var head: String = textStr[..offset]
+        var tail: String = textStr[offset..]
         text(head)
         var tailNode: TextNode = TextNode(tail)
         if (parentNodeAll != None) {
@@ -167,6 +167,6 @@ public open class TextNode <: LeafNode {
     }
 
     static func lastCharIsWhitespace(sb: StringBuilder): Bool {
-        return sb.size != 0 && sb.toString()[sb.size - 1] == ' '
+        return sb.size != 0 && sb.toString()[sb.size - 1] == b' '
     }
 }

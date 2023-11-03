@@ -13,7 +13,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeValueContaining("style", "bold")
         @Assert(sc.toString().contains("bold"),true)
-        @Assert(56,sc.toString().size)
+        @Assert(56,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -23,7 +23,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeValueContaining("STYLE", "你好仓颉！【】")
         @Assert(sc.toString().contains("好仓颉！【】"),true)
-        @Assert(59,sc.toString().size)
+        @Assert(59,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -62,7 +62,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeValueContaining("SE", "你好仓颉！【】")
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -73,7 +73,7 @@ public class NodeTest {
         let sc = str.getElementsByAttributeValueContaining("STYLE", "你好")
 
         @Assert(sc.toString().contains("你好仓颉！【】"),true)
-        @Assert(59,sc.toString().size)
+        @Assert(59,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -83,7 +83,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeValueContaining("data-STYLE", "你好仓颉！【】")
         @Assert(sc.toString().contains("你好仓颉！【】"),true)
-        @Assert(64,sc.toString().size)
+        @Assert(64,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -92,6 +92,6 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsByAttributeValueContaining("/OP", "/TT")
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 }

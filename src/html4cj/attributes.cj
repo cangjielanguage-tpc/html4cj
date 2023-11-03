@@ -387,7 +387,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
      */
     public func hasDeclaredValueForKey(key: String): Bool {
         var i: Int64 = indexOfKey(key)
-        return i != NotFound && vals[i].notNone()
+        return i != NotFound && vals[i].isSome()
     }
 
     /*
@@ -398,7 +398,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
      */
     public func hasDeclaredValueForKeyIgnoreCase(key: String): Bool {
         var i: Int64 = indexOfKeyIgnoreCase(key)
-        return i != NotFound && vals[i].notNone()
+        return i != NotFound && vals[i].isSome()
     }
 
     /*
@@ -452,9 +452,9 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
             var key: ?String = Attribute.getValidKey(keys[i], out.syntax())
             if (key != None) {
                 match (vals[i]) {
-                    case None => Attribute.htmlNoValidate(key(), None, accum.append(' '), out)
-                    case Some(v: String) => Attribute.htmlNoValidate(key(), v, accum.append(' '), out)
-                    case _ => Attribute.htmlNoValidate(key(), EmptyString, accum.append(' '), out)
+                    case None => accum.append(' ');Attribute.htmlNoValidate(key(), None, accum, out)
+                    case Some(v: String) => accum.append(' ');Attribute.htmlNoValidate(key(), v, accum, out)
+                    case _ => accum.append(' ');Attribute.htmlNoValidate(key(), EmptyString, accum, out)
                 }
             }
         }
@@ -598,7 +598,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
     }
 
     func isInternalKey(key: String): Bool {
-        return key.size > 1 && key[0] == InternalPrefix
+        return key.size > 1 && UInt32(key[0]) == UInt32(InternalPrefix)
     }
 
     func clear() {

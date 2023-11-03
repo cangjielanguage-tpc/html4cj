@@ -167,8 +167,8 @@ class HtmlTreeBuilder <: TreeBuilder {
         fragmentParsing = true
         var root: ?Element = None
 
-        if (context.notNone()) {
-            if (context().ownerDocument().notNone()) {
+        if (context.isSome()) {
+            if (context().ownerDocument().isSome()) {
                 // quirks setup:
                 doc?.quirksMode(context().ownerDocument()().quirksMode())
             }
@@ -201,7 +201,7 @@ class HtmlTreeBuilder <: TreeBuilder {
             // setup form element to nearest form on context (up ancestor chain). ensures form controls are associated
             // with form correctly
             var formSearch: ?Element = context
-            while (formSearch.notNone()) {
+            while (formSearch.isSome()) {
                 if (formSearch() is FormElement) {
                     formElement = (formSearch() as FormElement)()
                     break
@@ -409,7 +409,7 @@ class HtmlTreeBuilder <: TreeBuilder {
 
         // connect form controls to their form element
         if (node is Element && (node as Element)().tag().isFormListed()) {
-            if (formElement.notNone()) {
+            if (formElement.isSome()) {
                 formElement?.addElement((node as Element)())
             }
         }
@@ -434,7 +434,7 @@ class HtmlTreeBuilder <: TreeBuilder {
     }
 
     func onStack(elName: String): Bool {
-        return getFromStack(elName).notNone()
+        return getFromStack(elName).isSome()
     }
 
     private static let maxQueueDepth: Int64 = 256 // an arbitrary tension poInt64 between real HTML and crafted pain
@@ -703,7 +703,7 @@ class HtmlTreeBuilder <: TreeBuilder {
             if (inSorted(elName, baseTypes)) {
                 return false
             }
-            if (extraTypes.notNone() && inSorted(elName, extraTypes())) {
+            if (extraTypes.isSome() && inSorted(elName, extraTypes())) {
                 return false
             }
         }
@@ -1018,8 +1018,8 @@ class HtmlTreeBuilder <: TreeBuilder {
         var fosterParent: ?Element
         let lastTable: ?Element = getFromStack("table")
         var isLastTableParent: Bool = false
-        if (lastTable.notNone()) {
-            if (lastTable().parent().notNone()) {
+        if (lastTable.isSome()) {
+            if (lastTable().parent().isSome()) {
                 fosterParent = (lastTable().parent() as Element)
                 isLastTableParent = true
             } else {

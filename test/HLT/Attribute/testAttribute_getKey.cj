@@ -32,9 +32,9 @@ public class AttributeTest {
         @Assert(strRes, "\"Hello Cangjie Lang\"")
         ins_2.setKey(tuple_res[1][3]) //插值str
         strRes = ins_2.getKey()
-        @Assert(strRes.size, 82)
+        @Assert(strRes.toRuneArray().size, 82)
         strRes = ins_2.getValue()
-        @Assert(strRes.size, 122)
+        @Assert(strRes.toRuneArray().size, 122)
     }
 
     @TestCase
@@ -53,7 +53,7 @@ public class AttributeTest {
             @Assert(e2.message,"String must not be empty")
             returnFlag = 0
         }
-        @Assert(strRes.size, 122)
+        @Assert(strRes.toRuneArray().size, 122)
     }
 
     @TestCase
@@ -61,6 +61,6 @@ public class AttributeTest {
         let str: String = sourceDataIns.getLargeString(5000) //超长
         let ins_3: Attribute = Attribute(str, "key_键一")
         strRes = ins_3.getKey()
-        @Assert(strRes.size, 495000)
+        @Assert(strRes.toRuneArray().size, 495000)
     }
 }

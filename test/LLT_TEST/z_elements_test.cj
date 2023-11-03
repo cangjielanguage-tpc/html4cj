@@ -441,11 +441,15 @@ class MyVisitor <: NodeVisitor {
 
     public func head(node: Node, depth: Int64): Unit {
         (depth)
-        accum.append("<").append(node.nodeName()).append(">")
+        accum.append("<")
+        accum.append(node.nodeName())
+        accum.append(">")
     }
 
     public func tail(node: Node, depth: Int64): Unit {
         (depth)
-        accum.append("</").append(node.nodeName()).append(">")
+        accum.append("</")
+        accum.append(node.nodeName())
+        accum.append(">")
     }
 }
