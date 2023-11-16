@@ -165,7 +165,7 @@ public class AttributesTest {
             returnFlag = 2
         }
         @Assert(strRes.endsWith("HashSet<String>) = (resArr,resArrL,resSet)"), true)
-        @Assert(strRes.size, 49500)
+        @Assert(strRes.toRuneArray().size, 49500)
         @Assert(returnFlag, 0)
     }
 }

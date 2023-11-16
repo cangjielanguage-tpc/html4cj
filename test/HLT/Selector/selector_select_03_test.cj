@@ -217,7 +217,7 @@ class EvaluatorIdTest <: Evaluator {
 
     public override func matches(root: ?Element, element: Element): Bool {
         root
-        return (id.equals(element.id()))
+        return (id == element.id())
     }
 
     public func toString(): String {

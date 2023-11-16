@@ -69,7 +69,7 @@ class XmlTreeBuilder <: TreeBuilder {
             // xml declarations are emitted as bogus comments (which is right for html, but not xml)
             // so we do a bit of a hack and parse the data as an element to pull the attributes out
             let decl: ?XmlDeclaration = comment.asXmlDeclaration() // else, we couldn't parse it as a decl, so leave as a comment
-            if (decl.notNone()) {
+            if (decl.isSome()) {
                 insert = decl()
             }
         }

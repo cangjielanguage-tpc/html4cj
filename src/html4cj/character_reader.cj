@@ -334,8 +334,9 @@ class CharacterReader {
      * @param seq scan target
      * @return offset between current position and next instance of target. -1 if not found.
      */
-    public func nextIndexOf(seq: String): Int64 {
+    public func nextIndexOf(seqStr: String): Int64 {
         bufferUp()
+        let seq = seqStr.toRuneArray()
 
         // doesn't handle scanning for surrogates
         let startChar = seq[0]
@@ -382,8 +383,9 @@ class CharacterReader {
         }
     }
 
-    public func consumeTo(seq: String): String {
-        let offset = nextIndexOf(seq)
+    public func consumeTo(seqStr: String): String {
+        let seq = seqStr.toRuneArray()
+        let offset = nextIndexOf(seqStr)
         if (offset != -1) {
             let consumed = cacheString(charBuf, stringCache, bufPos, offset)
             bufPos += offset
@@ -613,8 +615,9 @@ class CharacterReader {
         return !isEmpty() && charBuf[bufPos] == c
     }
 
-    public func matches(seq: String): Bool {
+    public func matches(seqStr: String): Bool {
         bufferUp()
+        let seq = seqStr.toRuneArray()
         let scanLength = seq.size
         if (scanLength > bufLength - bufPos) {
             return false
@@ -627,8 +630,9 @@ class CharacterReader {
         return true
     }
 
-    public func matchesIgnoreCase(seq: String): Bool {
+    public func matchesIgnoreCase(seqStr: String): Bool {
         bufferUp()
+        let seq = seqStr.toRuneArray()
         let scanLength = seq.size
         if (scanLength > bufLength - bufPos) {
             return false
@@ -748,7 +752,7 @@ class CharacterReader {
         if (bufLength - bufPos < 0) {
             return ""
         }
-        return String(charBuf, start: bufPos, length: bufLength - bufPos)
+        return String(charBuf[bufPos..bufLength])
     }
 
     /*
@@ -761,7 +765,7 @@ class CharacterReader {
     private static func cacheString(charBuf: Array<Char>, stringCache: Array<String>, start: Int64, count: Int64): String {
         // limit (cache:no):
         if (count > maxStringCacheLen) {
-            return String(charBuf, start: start, length: count)
+            return String(charBuf[start..start+count])
         }
         if (count < 1) {
             return ""
@@ -782,7 +786,7 @@ class CharacterReader {
             // positive hit
             return cached
         } else {
-            cached = String(charBuf, start: start, length: count)
+            cached = String(charBuf[start..start+count])
             stringCache[index] = cached // add or replace, assuming most recently used are most likely to recur next
         }
         return cached
@@ -791,7 +795,8 @@ class CharacterReader {
     /*
      * Check if the value of the provided range equals the string.
      */
-    static func rangeEqualsNew(charBuf: Array<Char>, start: Int64, count: Int64, cached: String): Bool {
+    static func rangeEqualsNew(charBuf: Array<Char>, start: Int64, count: Int64, cachedStr: String): Bool {
+        let cached = cachedStr.toRuneArray()
         var countTmp = count
         if (countTmp == cached.size) {
             var i = start
@@ -828,7 +833,7 @@ class StringReader {
 
     init(str: String) {
         this.str = str
-        this.arr = str.toArray()
+        this.arr = str.toRuneArray()
         this.size = arr.size
     }
 

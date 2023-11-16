@@ -64,7 +64,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
         if (valStr.size > 0) {
             return valStr
         } else if (attributeKey.startsWith("abs:")) {
-            return absUrl(attributeKey.substring("abs:".size))
+            return absUrl(attributeKey["abs:".size..])
         } else {
             return ""
         }
@@ -116,7 +116,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
             return false
         }
         if (attributeKey.startsWith("abs:")) {
-            var key: String = attributeKey.substring("abs:".size)
+            var key: String = attributeKey["abs:".size..]
             if (attributes().hasKeyIgnoreCase(key)) {
                 if (!absUrl(key).isEmpty()) {
                     return true
@@ -730,7 +730,8 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
     }
 
     protected func indent(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {
-        accum.append('\n').append(StringUtil.padding(depth * out.indentAmount(), out.maxPaddingWidth()))
+        accum.append('\n')
+        accum.append(StringUtil.padding(depth * out.indentAmount(), out.maxPaddingWidth()))
     }
 
     /*

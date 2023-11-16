@@ -12,7 +12,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.getElementsByIndexLessThan(-6)
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -21,7 +21,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.getElementsByIndexLessThan(-1)
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -30,7 +30,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.getElementsByIndexLessThan(0)
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -40,7 +40,7 @@ public class NodeTest {
         var str = doc.select("html").first().getOrThrow()
         let sc = str.getElementsByIndexLessThan(1)
         @Assert(sc.toString().contains("</div><b>two</b></span>"),true)
-        @Assert(120,sc.toString().size)
+        @Assert(120,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -50,6 +50,6 @@ public class NodeTest {
         var str = doc.select("html").first().getOrThrow()
         let sc = str.getElementsByIndexLessThan(1000)
         @Assert(sc.toString().contains("<b>two</b>"),true)
-        @Assert(217,sc.toString().size)
+        @Assert(217,sc.toString().toRuneArray().size)
     }
 }

@@ -24,7 +24,7 @@ public class AttributesTest {
         }
         @Assert(resBool, false)
         strRes = ins_1.add("keY_1", Some(tuple_res[0][8])).toString()
-        @Assert(strRes.size, 46)
+        @Assert(strRes.toRuneArray().size, 46)
         resBool = ins_1.hasKey("KEY_1")
         @Assert(resBool, false)
         resBool = ins_1.hasKeyIgnoreCase("key_1")
@@ -44,7 +44,7 @@ public class AttributesTest {
         @Assert(resBool, true)
 
         strRes = ins_2.getIgnoreCase(tuple_res[0][0])
-        @Assert(strRes.size, 7)
+        @Assert(strRes.toRuneArray().size, 7)
         strRes = ins_2.put("tuple_res中文键", Some("当前键已存在")).toString()
         resInt = ins_2.size
         @Assert(resInt, 2)

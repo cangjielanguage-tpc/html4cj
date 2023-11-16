@@ -23,7 +23,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.appendText("你好仓颉！【】")
         @Assert(sc.toString().contains("-->你好仓颉！【】"),true)
-        @Assert(46,sc.toString().size)
+        @Assert(46,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -33,7 +33,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.appendText("")
         @Assert(sc.toString().contains("comment"),true)
-        @Assert(39,sc.toString().size)
+        @Assert(39,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -43,6 +43,6 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.appendText("Hello Cang!@#$%^&*()_+:<>?|jie Lang")
         @Assert(sc.toString().contains("Cang!@#$%^&amp;*"),true)
-        @Assert(84,sc.toString().size)
+        @Assert(84,sc.toString().toRuneArray().size)
     }
 }

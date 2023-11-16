@@ -49,7 +49,7 @@ public class NodeTest {
         var str = doc.select("body").first().getOrThrow()
         let sc = str.lastElementSibling()
         @Assert(sc.toString().contains("</div><b>two</b></span>"),true)
-        @Assert(85,sc.toString().size)
+        @Assert(85,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -59,6 +59,6 @@ public class NodeTest {
         var str = doc.select("html").first().getOrThrow()
         let sc = str.lastElementSibling()
         @Assert(sc.toString().contains("<!-- a simple comment -->"),true)
-        @Assert(121,sc.toString().size)
+        @Assert(121,sc.toString().toRuneArray().size)
     }
 }

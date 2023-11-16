@@ -23,11 +23,11 @@ public class AttributesTest {
         }
         @Assert(strRes, "")
         strRes = ins_1.add("keY_1", Some(tuple_res[0][9])).toString()
-        @Assert(strRes.size, 135)
+        @Assert(strRes.toRuneArray().size, 135)
         strRes = ins_1.get("KEY_1")
-        @Assert(strRes.size, 0)
+        @Assert(strRes.toRuneArray().size, 0)
         strRes = ins_1.getIgnoreCase("key_1")
-        @Assert(strRes.size, 122)
+        @Assert(strRes.toRuneArray().size, 122)
         @Assert(returnFlag, 0)
     }
 
@@ -36,15 +36,15 @@ public class AttributesTest {
         let ins_2: Attributes = Attributes()
         strRes = ins_2.add(tuple_res[0][1], Some(tuple_res[0][2])).toString()
         resInt = ins_2.size
-        @Assert(strRes.size, 27)
+        @Assert(strRes.toRuneArray().size, 27)
         @Assert(resInt, 1)
         strRes = ins_2.get(tuple_res[0][1])
-        @Assert(strRes.size, 7)
+        @Assert(strRes.toRuneArray().size, 7)
         strRes = ins_2.getIgnoreCase(tuple_res[0][1])
-        @Assert(strRes.size, 7)
+        @Assert(strRes.toRuneArray().size, 7)
         strRes = ins_2.put("tuple_res[0][1]", Some("当前键已存在")).toString()
         resInt = ins_2.size
-        @Assert(strRes.size, 52)
+        @Assert(strRes.toRuneArray().size, 52)
         @Assert(resInt, 2)
         strRes = ins_2.getIgnoreCase("TUpLE_rES[0][1]") // 你好仓颉！【】 会有两个键为HelloCangjieLang的值，不会覆盖
         @Assert(strRes, "当前键已存在")

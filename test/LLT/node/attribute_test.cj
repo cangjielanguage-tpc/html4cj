@@ -40,7 +40,7 @@ public class AttributeTest {
     @TestCase
     public func testWithSupplementaryCharacterInAttributeKeyAndValue(): Unit {
         // 2
-        var s: String = String("${'\u{210C1}'}")
+        var s: String = "${'\u{210C1}'}"
         var attr: Attribute = Attribute(s, "A" + s + "B")
         @Assert(s + "=\"A" + s + "B\"", attr.html())
         @Assert(attr.html(), attr.toString())

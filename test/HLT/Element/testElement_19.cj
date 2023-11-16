@@ -12,7 +12,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.before(" there & now >")
-        @Assert(39,sc.toString().size)
+        @Assert(39,sc.toString().toRuneArray().size)
         @Assert(1,sc.childNodeSize())
     }
 
@@ -23,7 +23,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.before("你好仓颉！【】")
         @Assert(sc.toString().contains("<!-- a simple comment -->"),true)
-        @Assert(39,sc.toString().size)
+        @Assert(39,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -33,7 +33,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.before("")
         @Assert(sc.toString().contains("<!-- a simple comment -->"),true)
-        @Assert(39,sc.toString().size)
+        @Assert(39,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -44,7 +44,7 @@ public class NodeTest {
         let sc = str.before("Hello Cang!@#$%^&*()_+:<>?|jie Lang")
 
         @Assert(sc.toString().contains("<!-- a simple comment -->"),true)
-        @Assert(39,sc.toString().size)
+        @Assert(39,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -55,6 +55,6 @@ public class NodeTest {
         let sc = str.before("id=1>Text <p>One</p> Text <p>Two</p>")
 
         @Assert(sc.toString().contains("<!-- a simple comment -->"),true)
-        @Assert(39,sc.toString().size)
+        @Assert(39,sc.toString().toRuneArray().size)
     }
 }

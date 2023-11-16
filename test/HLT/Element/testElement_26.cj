@@ -39,7 +39,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.firstElementSibling()
-        @Assert(39,sc.toString().size)
+        @Assert(39,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -58,6 +58,6 @@ public class NodeTest {
         var str = doc.select("html").first().getOrThrow()
         let sc = str.firstElementSibling()
         @Assert(sc.toString().contains("</div><b>two</b></span>"),true)
-        @Assert(121,sc.toString().size)
+        @Assert(121,sc.toString().toRuneArray().size)
     }
 }

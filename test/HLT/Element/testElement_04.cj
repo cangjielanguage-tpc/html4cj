@@ -22,7 +22,7 @@ public class NodeTest {
         var str = doc.select("body").first().getOrThrow()
         let sc = str.parents()
         @Assert(sc.toString().contains("<div></div>"),true)
-        @Assert(107,sc.toString().size)
+        @Assert(107,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -32,6 +32,6 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.parents()
         @Assert(sc.toString().contains("</html>"),true)
-        @Assert(179,sc.toString().size)
+        @Assert(179,sc.toString().toRuneArray().size)
     }
 }

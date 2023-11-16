@@ -205,7 +205,7 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
                 c => !(('\u{00}' <= c && c <= '\u{1f}') || ('\u{7f}' <= c && c <= '\u{9f}') || c == ' ' || c == '"' ||
                     c == '\'' || c == '/' || c == '=')
             }
-            let str: String = keyNew |> filter<Char>(charBool) |> collectString<Char>()
+            let str: String = keyNew.toRuneArray() |> filter<Char>(charBool) |> collectString<Char>()
             return if (str.size == 0) {
                 None
             } else {

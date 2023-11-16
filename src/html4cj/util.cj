@@ -8,19 +8,8 @@ extend Option<T> {
         this.getOrDefault { => t}
     }
 
-    func isNone(): Bool {
-        match (this) {
-            case None => true
-            case _ => false
-        }
-    }
-
-    func notNone(): Bool {
-        !isNone()
-    }
-
     func instanceof<R>(): Bool where R <: T {
-        this.notNone() && this.getOrThrow() is R
+        this.isSome() && this.getOrThrow() is R
     }
 
     func instanceget<R>(): R where R <: T {
@@ -86,13 +75,16 @@ extend String {
     }
     func strip(): String {
         var (left, right) = (0, this.size - 1)
-        while (left <= right && this[left] <= ' ') {
+        while (left <= right && this[left] <= b' ') {
             left++
         }
-        while (left <= right && this[right] <= ' ') {
+        while (left <= right && this[right] <= b' ') {
             right--
         }
         return this[left..=right]
+    }
+    func equals(s: String): Bool {
+        this == s
     }
 }
 
@@ -147,7 +139,8 @@ extend Int64 {
     }
 }
 
-func parseRadix36(s: String) {
+func parseRadix36(str: String) {
+    let s = str.toRuneArray()
     var z = 0
     var sum = 0
     for (i in s.size - 1..=0 : -1) {
@@ -166,4 +159,27 @@ func parseRadix36(s: String) {
 @OverflowWrapping
 func calcHash(hash: Int64, mask: Int64): Int64 {
     return 31 * hash + mask
+}
+
+
+extend Array<T> where T<:Rune{
+    func equalsIgnoreCase(other:Array<Rune>):Bool{
+        if(this.size != other.size){
+            return false
+        }
+        for(i in 0..this.size where this[i].toAsciiLowerCase() != other[i].toAsciiLowerCase()){
+            return false
+        }
+        return true
+    }
+    func indexOf(other:Array<Rune>, fromIndex:Int64):?Int64{
+        let len = other.size
+        let arr:Array<Rune> = (this as Array<Rune>).getOrThrow()
+        for(i in fromIndex..=this.size - len){
+            if(arr[i..i+len] == other){
+                return i
+            }
+        }
+        return None
+    }
 }

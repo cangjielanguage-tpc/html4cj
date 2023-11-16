@@ -1128,7 +1128,8 @@ public class HtmlParserTest {
         // Arrange
         let longBody: StringBuilder = StringBuilder()
         for (i in 0..25000) {
-            longBody.append(i).append("<br>")
+            longBody.append(i)
+            longBody.append("<br>")
         }
 
         // Act

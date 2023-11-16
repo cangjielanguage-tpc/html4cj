@@ -3,7 +3,6 @@
 // EXEC: ./main
 from html4cj import html4cj.*
 from std import collection.ArrayList
-from std import collection.StringBuilder
 from std import unittest.*
 from std import unittest.testmacro.*
 

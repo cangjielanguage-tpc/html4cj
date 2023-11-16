@@ -30,7 +30,7 @@ enum TokenType <: Equatable<TokenType> & ToString {
 }
 
 func reset(sb: StringBuilder) {
-    sb.clear()
+    sb.reset()
 }
 
 abstract class Token <: Equatable<Token> & ToString {
@@ -147,10 +147,10 @@ class DoctypeToken <: Token {
 
     protected override func reset(): Token {
         super.reset()
-        name.clear()
+        name.reset()
         pubSysKey = None
-        publicIdentifier.clear()
-        systemIdentifier.clear()
+        publicIdentifier.reset()
+        systemIdentifier.reset()
         forceQuirks = false
         return this
     }
@@ -216,10 +216,10 @@ abstract class TagToken <: Token {
         super.reset()
         tagName = None
         _normalName = None
-        attrName.clear()
+        attrName.reset()
         attrNameS = None
         hasAttrName = false
-        attrValue.clear()
+        attrValue.reset()
         attrValueS = None
         hasEmptyAttrValue = false
         hasAttrValue = false
@@ -229,7 +229,9 @@ abstract class TagToken <: Token {
     }
 
     func newAttribute(): Unit {
-        ifNone(attributes) {attributes = Attributes()}
+        if(attributes.isNone()) {
+            attributes = Attributes()
+        }
 
         if (hasAttrName && attributes().size < MaxAttributes) {
             // the tokeniser has skipped whitespace control Chars, but trimming could collapse to empty for other control codes, so verify here
@@ -320,11 +322,11 @@ abstract class TagToken <: Token {
     // these appenders are rarely hit in not None state-- caused by None Chars.
     func appendTagName(append: String): Unit {
         // might have None Chars - need to replace with None replacement Character
-        let _append = append.replace(TokeniserState.nullChar, Tokeniser.replacementChar)
+        let _append = append.replace(TokeniserState.nullChar.toString(), Tokeniser.replacementChar.toString())
         tagName = if (tagName == None) {
             _append
         } else {
-            tagName().concat(_append)
+            tagName() + _append
         }
         _normalName = ParseSettings.normalName(tagName())
     }
@@ -335,7 +337,7 @@ abstract class TagToken <: Token {
 
     func appendAttributeName(append: String): Unit {
         // might have None Chars because we eat in one pass - need to replace with None replacement Character
-        let appendSafe = append.replace(TokeniserState.nullChar, Tokeniser.replacementChar)
+        let appendSafe = append.replace(TokeniserState.nullChar.toString(), Tokeniser.replacementChar.toString())
 
         ensureAttrName()
         if (attrName.size == 0) {

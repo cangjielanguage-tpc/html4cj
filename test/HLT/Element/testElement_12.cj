@@ -13,7 +13,7 @@ public class NodeTest {
         var str = doc.select("html").first().getOrThrow()
         let sc = str.closest("html")
         @Assert(sc.toString().contains("<span>&lt;￥%&gt;<!-- a simple comment --><!--/￥%--></span>"),true)
-        @Assert(113,sc.toString().size)
+        @Assert(113,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -62,7 +62,7 @@ public class NodeTest {
         var str = doc.select("html").first().getOrThrow()
         let sc = str.closest(TestEvaluator())
         @Assert(sc.toString().contains("comment --><!--/￥%--></span>"),true)
-        @Assert(113,sc.toString().size)
+        @Assert(113,sc.toString().toRuneArray().size)
     }
 }
 class TestEvaluator <: Evaluator {

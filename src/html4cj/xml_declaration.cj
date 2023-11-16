@@ -68,9 +68,12 @@ public class XmlDeclaration <: LeafNode {
         } else {
             str1 = "?"
         }
-        accum.append("<").append(str1).append(coreValue())
+        accum.append("<")
+        accum.append(str1)
+        accum.append(coreValue())
         getWholeDeclaration(accum, out)
-        accum.append(str1).append(">")
+        accum.append(str1)
+        accum.append(">")
     }
 
     protected override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {(accum, depth, out)}

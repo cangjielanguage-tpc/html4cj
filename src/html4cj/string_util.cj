@@ -129,7 +129,7 @@ class StringUtil {
         for (i in 0..widthNew) {
             out[i] = ' '
         }
-        return StringBuilder(out, start: 0, length: out.size).toString()
+        return String(out)
     }
 
     /*
@@ -138,7 +138,8 @@ class StringUtil {
      * @param string string to test
      * @return if string is blank
      */
-    public static func isBlank(string: String): Bool {
+    public static func isBlank(stringStr: String): Bool {
+        let string = stringStr.toRuneArray()
         if (string.size == 0) {
             return true
         }
@@ -161,7 +162,7 @@ class StringUtil {
         if (string.size == 0) {
             return false
         }
-        return string[0] == '\n'
+        return string[0] == b'\n'
     }
 
     /*
@@ -174,7 +175,7 @@ class StringUtil {
         if (string.size == 0) {
             return false
         }
-        var chars: Array<Char> = string.toArray()
+        var chars: Array<Char> = string.toRuneArray()
         for (i in 0..chars.size) {
             var char: Char = chars[i]
             if (numberRegex.matcher(char.toString()).find().isNone()) {
@@ -193,6 +194,9 @@ class StringUtil {
      */
     public static func isWhitespace(c: Char): Bool {
         return c == ' ' || c == '\t' || c == '\n' || c == '\f' || c == '\r'
+    }
+    public static func isWhitespace(c: Byte): Bool {
+        return c == b' ' || c == b'\t' || c == b'\n' || c == b'\f' || c == b'\r'
     }
 
     /*
@@ -234,7 +238,7 @@ class StringUtil {
     public static func appendNormalisedWhitespace(accum: StringBuilder, string: String, stripLeading: Bool): Unit {
         var lastWasWhite: Bool = false
         var reachedNonWhite: Bool = false
-        var chars: Array<Char> = string.toArray()
+        var chars: Array<Char> = string.toRuneArray()
         for (i in 0..chars.size) {
             if (isActuallyWhitespace(chars[i])) {
                 if ((stripLeading && !reachedNonWhite) || lastWasWhite) {
@@ -265,7 +269,8 @@ class StringUtil {
      * @param string scanned string
      * @return true if all characters are in range 0 - 127
      */
-    public static func isAscii(string: String): Bool {
+    public static func isAscii(stringStr: String): Bool {
+        let string = stringStr.toRuneArray()
         for (i in 0..string.size) {
             var c: Char = string[i]
             if (!c.isAscii()) {
@@ -323,7 +328,7 @@ class StringUtil {
         let charBool: (Char) -> Bool = {
             c => !('\u{00}' <= c && c <= '\u{1f}')
         }
-        return input |> filter<Char>(charBool) |> collectString<Char>()
+        return input.toRuneArray() |> filter<Char>(charBool) |> collectString<Char>()
     }
 
     /*
@@ -350,7 +355,7 @@ class StringUtil {
      */
     public static func releaseBuilder(stringBuilder: StringBuilder): String {
         var string: String = stringBuilder.toString()
-        stringBuilder.clear()
+        stringBuilder.reset()
         synchronized(mtx) {
             sbLinkedList.insert(0, stringBuilder)
             while (sbLinkedList.size > MaxIdleBuilders) {

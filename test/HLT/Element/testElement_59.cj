@@ -13,7 +13,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.html("")
-        @Assert(44,sc.toString().size)
+        @Assert(44,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("<body></body>"),true)
     }
 
@@ -23,7 +23,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.html("你好仓颉！【】")
-        @Assert(56,sc.toString().size)
+        @Assert(56,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("好仓颉！【】"),true)
     }
 
@@ -33,7 +33,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.html("Hello Cang!@#$%^&*()_+:<>?|jie Lang")
-        @Assert(94,sc.toString().size)
+        @Assert(94,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("Hello Cang!@#$%^&amp;*()_+:&lt;&gt;?|jie Lang"),true)
     }
 
@@ -43,7 +43,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.html("<div id=\"id1\">A</div><div>B</div><div class=\"c1 c2\">C</div>")
-        @Assert(135,sc.toString().size)
+        @Assert(135,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("<div id=\"id1\">"),true)
     }
 
@@ -53,7 +53,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.clone()
-        @Assert(126,sc.toString().size)
+        @Assert(126,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("</div><b> two </b></span>"),true)
     }
 
@@ -63,7 +63,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("b").first().getOrThrow()
         let sc = str.clone()
-        @Assert(12,sc.toString().size)
+        @Assert(12,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("<b> two </b>"),true)
     }
 }

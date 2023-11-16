@@ -24,7 +24,7 @@ public class AttributesTest {
         }
         @Assert(strRes, "")
         strRes = ins_1.add("keY_1", Some(tuple_res[0][9])).toString()
-        @Assert(strRes.size, 135)
+        @Assert(strRes.toRuneArray().size, 135)
         strRes = ins_1.html()
         @Assert(strRes.contains("keY_1=\"Hello Cang!@#$%^&amp;*()_+:<>?|jie LangHello Cangjie Lang"), true)
         @Assert(returnFlag, 0)
@@ -40,10 +40,10 @@ public class AttributesTest {
         resInt = ins_2.size
         @Assert(resInt, 5)
         strRes = ins_2.html() // key_0="value_0" key_1="value_1" key_2="value_2" key_3="value_3" key_4="value_4"
-        @Assert(strRes.size,80)
+        @Assert(strRes.toRuneArray().size,80)
         ins_2.remove("key_3")
         strRes = ins_2.html() // key_0="value_0" key_1="value_1" key_2="value_2" key_4="value_4"
-        @Assert(strRes.size,64)
+        @Assert(strRes.toRuneArray().size,64)
     }
 
     @TestCase
@@ -60,6 +60,6 @@ public class AttributesTest {
         resInt = ins_3.size
         @Assert(resInt, 7)
         strRes = ins_3.html() // \key="\2value_" key_0="value_0" key_1="value_1" key_2="value_2" key_3="value_3" key_4="value_4" data-animal-type="value_data"
-        @Assert(strRes.size, 110)
+        @Assert(strRes.toRuneArray().size, 110)
     }
 }

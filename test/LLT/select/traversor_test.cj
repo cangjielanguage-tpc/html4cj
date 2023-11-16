@@ -32,13 +32,17 @@ public class TraversorTest {
         let headFunc: filterFunc = {
             node, depth =>
             (depth)
-            accum.append("<").append(node.nodeName()).append(">")
+            accum.append("<")
+            accum.append(node.nodeName())
+            accum.append(">")
             return FilterResult.CONTINUE
         }
         let tailFunc: filterFunc = {
             node, depth =>
             (depth)
-            accum.append("</").append(node.nodeName()).append(">")
+            accum.append("</")
+            accum.append(node.nodeName())
+            accum.append(">")
             return FilterResult.CONTINUE
         }
         let filter = MyNodeFilter(headFunc, tailFunc)
@@ -55,7 +59,9 @@ public class TraversorTest {
         let headFunc: filterFunc = {
             node, depth =>
             (depth)
-            accum.append("<").append(node.nodeName()).append(">")
+            accum.append("<")
+            accum.append(node.nodeName())
+            accum.append(">")
 
             // OMIT contents of p:
         return if ("p" == node.nodeName()) {
@@ -67,7 +73,9 @@ public class TraversorTest {
         let tailFunc: filterFunc = {
             node, depth =>
             (depth)
-            accum.append("</").append(node.nodeName()).append(">")
+            accum.append("</")
+            accum.append(node.nodeName())
+            accum.append(">")
             return FilterResult.CONTINUE
         }
         let filter = MyNodeFilter(headFunc, tailFunc)
@@ -89,13 +97,17 @@ public class TraversorTest {
         if ("p" == node.nodeName()) {
                 return FilterResult.SKIP_ENTIRELY
             }
-            accum.append("<").append(node.nodeName()).append(">")
+            accum.append("<")
+            accum.append(node.nodeName())
+            accum.append(">")
             return FilterResult.CONTINUE
         }
         let tailFunc: filterFunc = {
             node, depth =>
             (depth)
-            accum.append("</").append(node.nodeName()).append(">")
+            accum.append("</")
+            accum.append(node.nodeName())
+            accum.append(">")
             return FilterResult.CONTINUE
         }
         let filter = MyNodeFilter(headFunc, tailFunc)
@@ -142,13 +154,17 @@ public class TraversorTest {
         let headFunc: filterFunc = {
             node, depth =>
             (depth)
-            accum.append("<").append(node.nodeName()).append(">")
+            accum.append("<")
+            accum.append(node.nodeName())
+            accum.append(">")
             return FilterResult.CONTINUE
         }
         let tailFunc: filterFunc = {
             node, depth =>
             (depth)
-            accum.append("</").append(node.nodeName()).append(">")
+            accum.append("</")
+            accum.append(node.nodeName())
+            accum.append(">")
 
             // Stop after p.
         return if ("p" == node.nodeName()) {

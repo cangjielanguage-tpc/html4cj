@@ -13,7 +13,7 @@ public class NodeTest {
         var str = doc.select("html").first().getOrThrow()
         let sc = str.select("html")
         @Assert(sc.toString().contains("<!-- a simple comment -->"),true)
-        @Assert(sc.toString().size,127)
+        @Assert(sc.toString().toRuneArray().size,127)
     }
 
     @TestCase
@@ -23,7 +23,7 @@ public class NodeTest {
         var str = doc.select("html").first().getOrThrow()
         let sc = str.select("span")
         @Assert(sc.toString().contains("<!-- a simple comment -->"),true)
-        @Assert(sc.toString().size,70)
+        @Assert(sc.toString().toRuneArray().size,70)
     }
 
     @TestCase
@@ -33,7 +33,7 @@ public class NodeTest {
         var str = doc.select("html").first().getOrThrow()
         let sc = str.select("body")
         @Assert(sc.toString().contains("<!-- a simple comment -->"),true)
-        @Assert(sc.toString().size,90)
+        @Assert(sc.toString().toRuneArray().size,90)
     }
 
     @TestCase
@@ -43,7 +43,7 @@ public class NodeTest {
         var str = doc.select("html").first().getOrThrow()
         let sc = str.select("div")
         @Assert(sc.toString().contains("a simple comment -->"),true)
-        @Assert(sc.toString().size,64)
+        @Assert(sc.toString().toRuneArray().size,64)
     }
 
     @TestCase
@@ -53,7 +53,7 @@ public class NodeTest {
         var str = doc.select("html").first().getOrThrow()
         let sc = str.select("中文")
         @Assert(sc.toString(),"")
-        @Assert(sc.toString().size,0)
+        @Assert(sc.toString().toRuneArray().size,0)
     }
 
     @TestCase
@@ -93,7 +93,7 @@ public class NodeTest {
         var str = doc.select("html").first().getOrThrow()
         let sc = str.select(TestEvaluator())
         @Assert(sc.toString().contains("<span>&lt;￥%&gt;<!-- a simple comment --><!--/￥%--></span>"),true)
-        @Assert(sc.toString().size,255)
+        @Assert(sc.toString().toRuneArray().size,255)
     }
 }
 class TestEvaluator <: Evaluator {

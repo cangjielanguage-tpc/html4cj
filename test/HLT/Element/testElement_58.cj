@@ -13,7 +13,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.endSourceRange()
-        @Assert(17,sc.toString().size)
+        @Assert(17,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("-1,-1:-1--1,-1:-1"),true)
     }
 
@@ -23,7 +23,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.endSourceRange()
-        @Assert(17,sc.toString().size)
+        @Assert(17,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("-1,-1:-1--1,-1:-1"),true)
     }
 
@@ -33,7 +33,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("b").first().getOrThrow()
         let sc = str.endSourceRange()
-        @Assert(17,sc.toString().size)
+        @Assert(17,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("-1,-1:-1--1,-1:-1"),true)
     }
 

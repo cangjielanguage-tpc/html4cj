@@ -12,7 +12,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.getElementsContainingOwnText("two")
-        @Assert(10,sc.toString().size)
+        @Assert(10,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("<b>two</b>"),true)
     }
 
@@ -22,7 +22,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsContainingOwnText("@#")
-        @Assert(23,sc.toString().size)
+        @Assert(23,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("@#"),true)
     }
 
@@ -32,7 +32,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsContainingOwnText("")
-        @Assert(23,sc.toString().size)
+        @Assert(23,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("@#"),true)
     }
 
@@ -42,7 +42,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsContainingOwnText("你好仓颉！【】")
-        @Assert(28,sc.toString().size)
+        @Assert(28,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("好仓颉！【】"),true)
     }
 
@@ -52,7 +52,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsContainingOwnText("mvp")
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -61,7 +61,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsContainingOwnText("data-se")
-        @Assert(28,sc.toString().size)
+        @Assert(28,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("data-se"),true)
     }
 
@@ -71,7 +71,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsContainingOwnText("/tt")
-        @Assert(24,sc.toString().size)
+        @Assert(24,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("tt"),true)
     }
 }

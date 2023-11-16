@@ -13,7 +13,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.getElementsMatchingText("O\\w+")
-        @Assert(326,sc.toString().size)
+        @Assert(326,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("</div><b>two</b></span>"),true)
     }
 
@@ -23,7 +23,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("body").first().getOrThrow()
         let sc = str.getElementsMatchingText("O\\w+")
-        @Assert(201,sc.toString().size)
+        @Assert(201,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("</div><b>two</b></span>"),true)
     }
 
@@ -33,7 +33,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.getElementsMatchingText(Regex("^\\d\\w+"))
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -42,7 +42,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("body").first().getOrThrow()
         let sc = str.getElementsMatchingText(Regex("^\\d\\w+"))
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -51,7 +51,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.getElementsMatchingOwnText(Regex("^\\d\\w+"))
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -60,7 +60,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsMatchingOwnText(Regex("^\\d\\w+"))
-        @Assert(0,sc.toString().size)
+        @Assert(0,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -69,7 +69,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("html").first().getOrThrow()
         let sc = str.getElementsMatchingOwnText("O\\w+")
-        @Assert(42,sc.toString().size)
+        @Assert(42,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("<!-- a simple comment -->One"),true)
     }
 
@@ -79,7 +79,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.getElementsMatchingOwnText("O\\w+")
-        @Assert(42,sc.toString().size)
+        @Assert(42,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("<!-- a simple comment -->One"),true)
     }
 }

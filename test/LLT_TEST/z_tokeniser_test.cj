@@ -21,7 +21,9 @@ public class TokeniserTest {
             sb.append('X')
 
             // First character to cross character buffer boundary
-            sb.append(tail).append(quot).append(">\n")
+            sb.append(tail)
+            sb.append(quot)
+            sb.append(">\n")
 
             let html: String = sb.toString()
             let doc: Document = Html4cj.parse(html)

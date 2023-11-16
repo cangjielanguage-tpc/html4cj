@@ -123,9 +123,13 @@ class QueryParser <: ToString {
         let sq = StringUtil.borrowBuilder()
         while (!tq.isEmpty()) {
             if (tq.matches("(")) {
-                sq.append("(").append(tq.chompBalanced('(', ')')).append(")")
+                sq.append("(")
+                sq.append(tq.chompBalanced('(', ')'))
+                sq.append(")")
             } else if (tq.matches("[")) {
-                sq.append("[").append(tq.chompBalanced('[', ']')).append("]")
+                sq.append("[")
+                sq.append(tq.chompBalanced('[', ']'))
+                sq.append("]")
             } else if (tq.matchesAny(combinators)) {
                 if (sq.size > 0) {
                     break
@@ -233,7 +237,7 @@ class QueryParser <: ToString {
 
         // namespaces: wildcard match equals(tagName) or ending in ":"+tagName
         if (tagName.startsWith("*|")) {
-            let plainTag: String = tagName.substring(2) // strip *|
+            let plainTag: String = tagName[2..] // strip *|
             evals.append(CombiningEvaluatorOr([EvaluatorTag(plainTag), EvaluatorTagEndsWith(tagName.replace("*|", ":"))]
                 ))
         } else {
@@ -254,7 +258,7 @@ class QueryParser <: ToString {
 
         if (cq.isEmpty()) {
             if (key.startsWith("^")) {
-                evals.append(EvaluatorAttributeStarting(key.substring(1)))
+                evals.append(EvaluatorAttributeStarting(key[1..]))
             } else {
                 evals.append(EvaluatorAttribute(key))
             }
@@ -308,7 +312,7 @@ class QueryParser <: ToString {
             (2, 1)
         } else if ("even" == argS) {
             (2, 0)
-        } else if (mAB.notNone()) {
+        } else if (mAB.isSome()) {
             let group = mAB()
             (if (group.groupNumber() >= 3) {
                     Int64.parse(REPLACE.matcher(group.matchStr(1)).replace(""))
@@ -319,7 +323,7 @@ class QueryParser <: ToString {
                 } else {
                     0
                 })
-        } else if (mB.notNone()) {
+        } else if (mB.isSome()) {
             let group = mB()
             (0, Int64.parse(REPLACE.matcher(group.matchStr(0)).replace("")))
         } else {

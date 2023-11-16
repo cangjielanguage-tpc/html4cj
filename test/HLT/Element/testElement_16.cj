@@ -12,7 +12,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.prependText(" there & now >")
-        @Assert(59,sc.toString().size)
+        @Assert(59,sc.toString().toRuneArray().size)
         @Assert(2,sc.childNodeSize())
     }
 
@@ -23,7 +23,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.prependText("你好仓颉！【】")
         @Assert(sc.toString().contains("好仓颉！【】<!--"),true)
-        @Assert(46,sc.toString().size)
+        @Assert(46,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -33,7 +33,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.prependText("")
         @Assert(sc.toString().contains("simple"),true)
-        @Assert(37,sc.toString().size)
+        @Assert(37,sc.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -43,6 +43,6 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let sc = str.prependText("Hello Cang!@#$%^&*()_+:<>?|jie Lang")
         @Assert(sc.toString().contains("_+:&lt;&gt;?|jie"),true)
-        @Assert(84,sc.toString().size)
+        @Assert(84,sc.toString().toRuneArray().size)
     }
 }

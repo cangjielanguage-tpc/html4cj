@@ -23,7 +23,6 @@ public class SrcRangeTest {
         boolRes = SrcRangeIns_2 == SrcRangeIns_1
         @Assert(boolRes, true)
         strRes = SrcRangeIns_1.toString() 
-        println("SrcRangeIns_11:> ${SrcRangeIns_1}")
         @Assert(strRes, "0,0:0-2,3:1")
         @Assert(SrcRangeIns_2.hashCode() == SrcRangeIns_1.hashCode() , true)
         let SrcRangeIns_3: SrcRange = SrcRange(srcPositionIns_2, srcPositionIns_2)

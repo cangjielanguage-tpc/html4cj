@@ -33,7 +33,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("textarea")
         let sc = str.val("你好仓颉！【】")
-        @Assert(28,sc.toString().size)
+        @Assert(28,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("<textarea>你好仓颉！【】</textarea>"),true)
     }
 
@@ -43,7 +43,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("textarea")
         let sc = str.val("")
-        @Assert(21,sc.toString().size)
+        @Assert(21,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("<textarea></textarea>"),true)
     }
 
@@ -53,7 +53,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("textarea")
         let sc = str.val("data-sse")
-        @Assert(29,sc.toString().size)
+        @Assert(29,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("<textarea>data-sse</textarea>"),true)
     }
 
@@ -63,7 +63,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("textarea")
         let sc = str.val("/ttn")
-        @Assert(25,sc.toString().size)
+        @Assert(25,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("<textarea>/ttn</textarea>"),true)
     }
 
@@ -74,7 +74,7 @@ public class NodeTest {
         var str = doc.select("textarea")
         let darss = generateHTMLStr().toString()
         let sc = str.val(darss)
-        @Assert(1858,sc.toString().size)
+        @Assert(1858,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("&lt;/body&gt; &lt;/html&gt;, &lt;html&gt; &lt;"),true)
     }
 }

@@ -74,7 +74,7 @@ public class AttributesTest {
                 continue
             }
         }
-        @Assert(strR1.size, 3580)
+        @Assert(strR1.toRuneArray().size, 3580)
         strRes = attrs_2.get("Key_98")
         @Assert(strRes, "value_98")
         @Assert(returnFlag, 0)

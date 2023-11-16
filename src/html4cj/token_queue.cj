@@ -4,7 +4,15 @@ package html4cj
  * A character queue with parsing helpers.
  */
 class TokenQueue {
-    private var queue: String
+    private var queueStr:?String=None
+    private var queueRune:Array<Rune>=unsafe{zeroValue<Array<Rune>>()}
+    private mut prop queue: String{
+        get(){queueStr()}
+        set(v){
+            this.queueStr = v
+            this.queueRune = v.toRuneArray()
+        }
+    }
     private var pos: Int64 = 0
 
     private static let ESC: Char = '\\' // escape char for chomp balanced.
@@ -26,7 +34,7 @@ class TokenQueue {
     }
 
     private func remainingLength(): Int64 {
-        return queue.size - pos
+        return queueRune.size - pos
     }
 
     /*
@@ -35,7 +43,7 @@ class TokenQueue {
      */
     public func addFirst(seq: String): Unit {
         // not very performant, but an edge case
-        queue = seq + queue.substring(pos)
+        queue = seq + String(queueRune[pos..])
         pos = 0
     }
 
@@ -45,11 +53,19 @@ class TokenQueue {
      * @return true if the next characters match.
      */
     func matches(seq: String): Bool {
-        let to = pos + seq.size
-        if (to > queue.size) {
+        let to = pos + seq.toRuneArray().size
+        if (to > queueRune.size) {
             false
         } else {
-            queue[pos..to].toLower() == seq.toLower()
+            String(queueRune[pos..to]).toLower() == seq.toLower()
+        }
+    }
+    func matches(seq: Array<Rune>): Bool {
+        let to = pos + seq.size
+        if (to > queueRune.size) {
+            false
+        } else {
+            queueRune[pos..to].equalsIgnoreCase(seq)
         }
     }
 
@@ -73,7 +89,7 @@ class TokenQueue {
         }
 
         for (c in seq) {
-            if (queue[pos] == c) {
+            if (queueRune[pos] == c) {
                 return true
             }
         }
@@ -86,7 +102,8 @@ class TokenQueue {
      * @param seq String to search for, and if found, remove from queue.
      * @return true if found and removed, false if not found.
      */
-    func matchChomp(seq: String): Bool {
+    func matchChomp(seqStr: String): Bool {
+        let seq = seqStr.toRuneArray()
         if (matches(seq)) {
             pos += seq.size
             return true
@@ -100,7 +117,7 @@ class TokenQueue {
        @return if starts with whitespace
      */
     func matchesWhitespace(): Bool {
-        return !isEmpty() && StringUtil.isWhitespace(queue[pos])
+        return !isEmpty() && StringUtil.isWhitespace(queueRune[pos])
     }
 
     /*
@@ -111,7 +128,7 @@ class TokenQueue {
         if (isEmpty()) {
             return false
         }
-        let c = queue[pos]
+        let c = queueRune[pos]
         return c.isLetter() || c.isNumber()
     }
 
@@ -122,7 +139,7 @@ class TokenQueue {
     func consume(): Char {
         let p = pos
         pos++
-        return queue[p]
+        return queueRune[p]
     }
 
     /*
@@ -131,7 +148,8 @@ class TokenQueue {
      * Case insensitive.
      * @param seq sequence to remove from head of queue.
      */
-    func consume(seq: String): Unit {
+    func consume(seqStr: String): Unit {
+        let seq = seqStr.toRuneArray()
         if (!matches(seq)) {
             throw ParseException("Queue did not match expected sequence")
         }
@@ -148,34 +166,36 @@ class TokenQueue {
      * @param seq String to end on (and not include in return, but leave on queue). <b>Case sensitive.</b>
      * @return The matched data consumed from queue.
      */
-    public func consumeTo(seq: String): String {
-        let offset = queue.indexOf(seq, pos)
+    public func consumeTo(seqStr: String): String {
+        let seq = seqStr.toRuneArray()
+        let offset = queueRune.indexOf(seq, pos)
         if (offset != None) {
-            let consumed = queue[pos..offset()]
+            let consumed = queueRune[pos..offset()]
             pos += consumed.size
-            return consumed
+            return String(consumed)
         } else {
             return remainder()
         }
     }
 
-    func consumeToIgnoreCase(seq: String): String {
+    func consumeToIgnoreCase(seqStr: String): String {
+        let seq = seqStr.toRuneArray()
         let start = pos
         let first = seq[0..1]
-        let canScan = first.toLower().equals(first.toUpper()) // if first is not cased, use index of
+        let canScan = first[0].toAsciiLowerCase() == first[0].toAsciiUpperCase() // if first is not cased, use index of
         while (!isEmpty()) {
             if (matches(seq)) {
                 break
             }
 
             if (canScan) {
-                let skip = queue.indexOf(first, pos)(-1) - pos
+                let skip = queueRune.indexOf(first, pos)(-1) - pos
                 if (skip == 0) {
                     // this char is the skip char, but not match, so force advance of pos
                     pos++
                 } else if (skip < 0) {
                     // no chance of finding, grab to end
-                    pos = queue.size
+                    pos = queueRune.size
                 } else {
                     pos += skip
                 }
@@ -184,7 +204,7 @@ class TokenQueue {
             }
         }
 
-        return queue[start..pos]
+        return String(queueRune[start..pos])
     }
 
     /*
@@ -199,7 +219,7 @@ class TokenQueue {
             pos++
         }
 
-        return queue[start..pos]
+        return String(queueRune[start..pos])
     }
 
     /*
@@ -276,7 +296,7 @@ class TokenQueue {
             last = c
         } while (depth > 0)
         let out = if (end >= 0) {
-            queue[start..end]
+            String(queueRune[start..end])
         } else {
             ""
         }
@@ -294,7 +314,7 @@ class TokenQueue {
     public static func unescape(inStr: String): String {
         let out = StringUtil.borrowBuilder()
         var last = '\u{0}'
-        for (ch in inStr.toCharArray()) {
+        for (ch in inStr.toRuneArray()) {
             var c = ch
             if (c == ESC) {
                 if (last == ESC) {
@@ -320,7 +340,8 @@ class TokenQueue {
             if (q.matchesCssIdentifier(ElementSelectorChars)) {
                 out.append(q.consume())
             } else {
-                out.append(ESC).append(q.consume())
+                out.append(ESC)
+                out.append(q.consume())
             }
         }
         return StringUtil.releaseBuilder(out)
@@ -348,7 +369,7 @@ class TokenQueue {
         while (matchesWord()) {
             pos++
         }
-        return queue[start..pos]
+        return String(queueRune[start..pos])
     }
 
     /*
@@ -374,7 +395,7 @@ class TokenQueue {
         let start = pos
         var escaped = false
         while (!isEmpty()) {
-            if (queue[pos] == ESC && remainingLength() > 1) {
+            if (queueRune[pos] == ESC && remainingLength() > 1) {
                 escaped = true
                 pos += 2 // skip the escape and the escaped
             } else if (matchesCssIdentifier(matches)) {
@@ -384,7 +405,7 @@ class TokenQueue {
             }
         }
 
-        let consumed = queue[start..pos]
+        let consumed = String(queueRune[start..pos])
         return if (escaped) {
             unescape(consumed)
         } else {
@@ -401,8 +422,8 @@ class TokenQueue {
        @return remained of queue.
      */
     public func remainder(): String {
-        let remainder = queue.substring(pos)
-        pos = queue.size
+        let remainder = String(queueRune[pos..])
+        pos = queueRune.size
         return remainder
     }
 }

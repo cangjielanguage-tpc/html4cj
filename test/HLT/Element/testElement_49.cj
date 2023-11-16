@@ -13,7 +13,7 @@ public class NodeTest {
         var str = doc.select("div").first().getOrThrow()
         let s3 = "\"Hello Cangjie Lang\""
         let sc = str.text(s3)
-        @Assert(34,sc.toString().size)
+        @Assert(34,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("Hello Cangjie Lang"),true)
     }
 
@@ -23,7 +23,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.text("你好仓颉！【】")
-        @Assert(21,sc.toString().size)
+        @Assert(21,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("你好仓颉！【】"),true)
     }
 
@@ -33,7 +33,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.text("")
-        @Assert(12,sc.toString().size)
+        @Assert(12,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("</div>"),true)
     }
 
@@ -43,7 +43,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.text("STYLE")
-        @Assert(19,sc.toString().size)
+        @Assert(19,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("STYLE"),true)
     }
 
@@ -53,7 +53,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.text("data-option")
-        @Assert(25,sc.toString().size)
+        @Assert(25,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("data-option"),true)
     }
 
@@ -63,7 +63,7 @@ public class NodeTest {
         var doc = Html4cj.parse(cou)
         var str = doc.select("div").first().getOrThrow()
         let sc = str.text("/tt/n")
-        @Assert(19,sc.toString().size)
+        @Assert(19,sc.toString().toRuneArray().size)
         @Assert(sc.toString().contains("/tt/n"),true)
     }
 }

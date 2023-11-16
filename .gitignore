@@ -21,3 +21,4 @@ src/html4cj/*_test.cj
 src/html4cj/*_test.cjt
 .cjpm-history
 module-lock.json
+*.macrocall

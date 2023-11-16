@@ -28,7 +28,7 @@ public class ParserTest {
         var parser = Parser.htmlParser()
         parser.setTrackPosition(true)
         let src = parser.parseInput(html, "")
-        @Assert(97,src.toString().size)
+        @Assert(97,src.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -37,7 +37,7 @@ public class ParserTest {
         var parser = Parser.htmlParser()
         parser.setTrackPosition(false)
         let src = parser.parseInput(html, "")
-        @Assert(56,src.toString().size)
+        @Assert(56,src.toString().toRuneArray().size)
     }
 
     @TestCase
@@ -46,6 +46,6 @@ public class ParserTest {
         var parser = Parser.htmlParser()
         parser.setTrackPosition(true)
         let src = parser.parseInput(html, "")
-        @Assert(56,src.toString().size)
+        @Assert(56,src.toString().toRuneArray().size)
     }
 }

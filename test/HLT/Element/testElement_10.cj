@@ -13,7 +13,7 @@ public class NodeTest {
         var str = doc.select("html").first().getOrThrow()
         let sc = str.selectFirst(TestEvaluator())
         @Assert(sc.toString().contains("<span>&lt;￥%&gt;<!-- a simple comment --><!--/￥%--></span>"),true)
-        @Assert(sc.toString().size,113)
+        @Assert(sc.toString().toRuneArray().size,113)
     }
 
     @TestCase

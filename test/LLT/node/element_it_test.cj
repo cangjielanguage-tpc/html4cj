@@ -2,7 +2,6 @@
 // EXEC: ./main
 from html4cj import html4cj.*
 from std import collection.ArrayList
-from std import collection.StringBuilder
 from std import unittest.*
 from std import unittest.testmacro.*
 
@@ -29,7 +28,9 @@ public class ElementITTest {
         var rows: Int64 = 300
         for (i in 1..=rows) {
             i
-            htmlBuf.append("<p>El-").append(i).append("</p>")
+            htmlBuf.append("<p>El-")
+            htmlBuf.append(i)
+            htmlBuf.append("</p>")
         }
         var html: String = htmlBuf.toString()
         var doc: Document = Html4cj.parse(html)
@@ -59,7 +60,9 @@ public class ElementITTest {
         var rows: Int64 = 300
         for (i in 1..=rows) {
             i
-            htmlBuf.append("<p>El-").append(i).append("</p>")
+            htmlBuf.append("<p>El-")
+            htmlBuf.append(i)
+            htmlBuf.append("</p>")
         }
         var html: String = htmlBuf.toString()
         var doc: Document = Html4cj.parse(html)

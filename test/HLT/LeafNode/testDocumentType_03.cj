@@ -10,27 +10,27 @@ public class ParserTest {
     func testDocumentType_03_01(): Unit {
         let sc = DocumentType("*-----------", "Hello Cang!@#$%^&*()_+:<>?|jie Lang", "你好仓颉！【】")
         let src = sc.name()
-        @Assert(12,src.toString().size)
+        @Assert(12,src.toString().toRuneArray().size)
     }
 
     @TestCase
     func testDocumentType_03_02(): Unit {
         let sc = DocumentType("*-----------", "Hello Cang!@#$%^&*()_+:<>?|jie Lang", "你好仓颉！【】")
         let src = sc.publicId()
-        @Assert(35,src.toString().size)
+        @Assert(35,src.toString().toRuneArray().size)
     }
 
     @TestCase
     func testDocumentType_03_03(): Unit {
         let sc = DocumentType("*-----------", "Hello Cang!@#$%^&*()_+:<>?|jie Lang", "你好仓颉！【】")
         let src = sc.systemId()
-        @Assert(7,src.toString().size)
+        @Assert(7,src.toString().toRuneArray().size)
     }
 
     @TestCase
     func testDocumentType_03_04(): Unit {
         let sc = DocumentType("*-----------", "Hello Cang!@#$%^&*()_+:<>?|jie Lang", "你好仓颉！【】")
         let src = sc.nodeName()
-        @Assert(8,src.toString().size)
+        @Assert(8,src.toString().toRuneArray().size)
     }
 }
