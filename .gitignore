@@ -23,3 +23,6 @@ src/html4cj/*_test.cjt
 module-lock.json
 *.macrocall
 .cache
+cjpm.lock
+target/
+test_temp

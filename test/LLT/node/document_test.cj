@@ -1,3 +1,4 @@
+// RESOURCES: htmltests/basehref.html
 // DEPENDENCE: text_util_test.cj
 // EXEC: cjc %import-path %L %l %f text_util_test.cj -g
 // EXEC: ./main
@@ -222,7 +223,7 @@ public class DocumentTest {
     public func testLocation(): Unit {
         // 11
         // tests location vs base href
-        let str: String = String.fromUtf8(File.readFrom("../../../../test/htmltests/basehref.html"))
+        let str: String = String.fromUtf8(File.readFrom("basehref.html"))
         var doc: Document = Html4cj.parse(str, "http://example.com/")
         let location: String = doc.location()
         let baseUri: String = doc.baseUri()
