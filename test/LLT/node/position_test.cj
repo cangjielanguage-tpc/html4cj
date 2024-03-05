@@ -1,3 +1,5 @@
+// RESOURCES: htmltests/large.html
+// RESOURCES: htmltests/test-rss.xml
 // EXEC: cjc %import-path %L %l %f -g
 // EXEC: ./main
 from html4cj import html4cj.*
@@ -187,7 +189,7 @@ public class PositionTest {
     @TestCase
     func tracksFromFetch(): Unit {
         // 6
-        let inFile = File.readFrom("../../../../test/htmltests/large.html")
+        let inFile = File.readFrom("large.html")
         let content = String.fromUtf8(inFile)
         let doc = Parser.htmlParser().setTrackPosition(true).parseInput(content, "")
         let firstP: Element = doc.expectFirst("p")
@@ -204,7 +206,7 @@ public class PositionTest {
     @TestCase
     func tracksFromXmlFetch(): Unit {
         // 7
-        let content: String = String.fromUtf8(File.readFrom("../../../../test/htmltests/test-rss.xml"))
+        let content: String = String.fromUtf8(File.readFrom("test-rss.xml"))
         let doc: Document = Html4cj.parse(content, Parser.xmlParser().setTrackPosition(true))
         let item: Element = doc.expectFirst("item + item")
         @Assert("13,5:496-13,11:502", item.sourceRange().toString())

@@ -1,10 +1,10 @@
+// RESOURCES: htmltests/table-invalid-elements.html
+// RESOURCES: htmltests/table-polymer-template.html
+// RESOURCES: htmltests/comments.html
+// RESOURCES: htmltests/character-reader-buffer.html.gz
 // DEPENDENCE: text_util_test.cj
-//// EXEC: cp ../../../../test/htmltests/table-invalid-elements.html .
-//// EXEC: cp ../../../../test/htmltests/table-polymer-template.html .
-//// EXEC: cp ../../../../t`est/htmltests/comments.html .
-//// EXEC: cp ../../../../test/htmltests/character-reader-buffer.html.gz .
 // EXEC: cjc %import-path %L %l %f text_util_test.cj -g
-// EXEC: ./main --filter *.handlesXmlDeclAndCommentsBeforeDoctype
+// EXEC: ./main
 from html4cj import html4cj.*
 from std import unittest.*
 from std import unittest.testmacro.*
@@ -1345,7 +1345,7 @@ public class HtmlParserTest {
     public func testInvalidTableContents(): Unit {
         // let inFile: File = ParseTest.getFile("test/LLT/htmltests/table-invalid-elements.html")
         // let doc: Document = Html4cj.parse(inFile, "UTF-8")
-        let inFile: File = File("../../../../test/htmltests/table-invalid-elements.html", Open(true, false))
+        let inFile: File = File("table-invalid-elements.html", Open(true, false))
         let content = String.fromUtf8(inFile.readToEnd())
         let doc: Document = Html4cj.parse(content, "UTF-8")
         doc.outputSettings().prettyPrint(true)
@@ -1540,7 +1540,7 @@ public class HtmlParserTest {
 
     @TestCase
     public func testTemplateInsideTable(): Unit {
-        let inFile: File = File("../../../../test/htmltests/table-polymer-template.html", Open(true, false))
+        let inFile: File = File("table-polymer-template.html", Open(true, false))
         let content = String.fromUtf8(inFile.readToEnd())
         let doc: Document = Html4cj.parse(content, "UTF-8")
         doc.outputSettings().prettyPrint(true)
@@ -1582,7 +1582,7 @@ public class HtmlParserTest {
 
     @TestCase
     public func handlesXmlDeclAndCommentsBeforeDoctype(): Unit {
-        let inFile: File = File("../../../../test/htmltests/comments.html", Open(true, false))
+        let inFile: File = File("comments.html", Open(true, false))
         println(1.1)
         let content = String.fromUtf8(inFile.readToEnd()).toRuneArray()
         println("1.2 ${content[..content.size].size}")
