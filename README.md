@@ -31,8 +31,8 @@
 .
 ├─ .gitignore
 ├─ CHANGELOG.md
-├─ gitee_gate.cfg
-├─ module.json
+├─ LICENSE
+├─ cjpm.toml
 ├─ README.md
 ├─ README.OpenSource
 ├─ doc
@@ -41,8 +41,8 @@
 ├─ src
 │  └─ html4cj
 └─ test
+    ├─ resources
     ├─ HLT
-    ├─ htmltests
     ├─ LLT
     ├─ LLT_TEST
     ├─ FUZZ
@@ -53,7 +53,7 @@
 - `src`  源码目录
 - `test` 测试目录
 - `test/HLT` HLT用例
-- `test/htmltests` 测试用到的文件
+- `test/resources` 测试用到的文件
 - `test/LLT` public接口LLT用例
 - `test/LLT_TEST` 所有接口的LLT用例
 - `test/FUZZ` FUZZ用例
