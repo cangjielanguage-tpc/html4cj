@@ -1,7 +1,7 @@
 // 3rd_party_lib:html4cj/build/html4cj
-from html4cj import html4cj.*
-from std import collection.*
-from fuzz import fuzz.*
+import html4cj.*
+import std.collection.*
+import fuzz.fuzz.*
 
 var returnFlag: Int32 = 0
 let ins_1: Elements = Elements()

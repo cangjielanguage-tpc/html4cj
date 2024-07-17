@@ -1,4 +1,4 @@
-from std import regex.*
+import std.regex.*
 
 public class TextUtil {
     static let stripper: Regex = Regex("\\r?\\n\\s*")

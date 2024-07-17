@@ -1,9 +1,9 @@
 // EXEC: cjc %import-path %L %l %f -g
 // EXEC: ./main
-from html4cj import html4cj.*
-from std import collection.*
-from std import unittest.*
-from std import unittest.testmacro.*
+import html4cj.*
+import std.collection.*
+import std.unittest.*
+import std.unittest.testmacro.*
 
 main(): Int64 {
     let tester = CssTest()

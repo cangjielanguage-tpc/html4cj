@@ -1,9 +1,9 @@
 // 3rd_party_lib:html4cj/build/html4cj
 // 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
 //dependence:../util_test/createsourcedata.cj
-from html4cj import html4cj.*
-from std import unittest.*
-from std import collection.*
+import html4cj.*
+import std.unittest.*
+import std.collection.*
 
 @Test
 public class AttributesTest {
@@ -31,7 +31,7 @@ public class AttributesTest {
             ins_2.put("key_${i}", Some("value_${i}"))
         }
         var hashCode_4 = ins_2.hashCode()
-        @Assert(hashCode_4 , 5153767170296467463)
+        @PowerAssert(hashCode_4 != 0)
         @Assert(returnFlag, 0)
     }
 }

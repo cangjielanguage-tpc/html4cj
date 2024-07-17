@@ -1,11 +1,11 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
-from html4cj import html4cj.*
-from std import collection.HashMap
-from std import collection.ArrayList
-from std import collection.HashMapIterator
-from std import unittest.*
-from std import unittest.testmacro.*
+import html4cj.*
+import std.collection.HashMap
+import std.collection.ArrayList
+import std.collection.HashMapIterator
+import std.unittest.*
+import std.unittest.testmacro.*
 
 main(): Int64 {
     let attributesTest: AttributesTest = AttributesTest()

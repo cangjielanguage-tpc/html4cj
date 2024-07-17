@@ -2,11 +2,11 @@
 // RESOURCES: htmltests/test-rss.xml
 // EXEC: cjc %import-path %L %l %f -g
 // EXEC: ./main
-from html4cj import html4cj.*
-from std import collection.ArrayList
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import fs.*
+import html4cj.*
+import std.collection.ArrayList
+import std.unittest.*
+import std.unittest.testmacro.*
+import std.fs.*
 
 main(): Int64 {
     let srcRangeTest: SrcRangeTest = SrcRangeTest()

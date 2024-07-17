@@ -1,6 +1,7 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
-from html4cj import html4cj.*
+import html4cj
+import html4cj.*
 
 main(): Int64 {
     var commentNode: Comment = html4cj.Comment("public override func clone(): Comment")

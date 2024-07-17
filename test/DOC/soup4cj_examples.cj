@@ -1,6 +1,6 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     var doc: Document = Html4cj.parse("<a href=/foo>Hello</a>", "https://jsoup.org/")

@@ -1,6 +1,6 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     var quirksMode1: QuirksMode = QuirksMode.noQuirks

@@ -1,10 +1,10 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
-from html4cj import html4cj.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import fs.*
-from std import collection.*
+import html4cj.*
+import std.unittest.*
+import std.unittest.testmacro.*
+import std.fs.*
+import std.collection.*
 
 main(): Int64 {
     let tester = AttributeParseTest()

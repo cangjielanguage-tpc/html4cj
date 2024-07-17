@@ -1,6 +1,6 @@
-from std import random.*
-from std import collection.*
-from std import regex.*
+import std.random.*
+import std.collection.*
+import std.regex.*
 
 public class SourceData <:Collection<String>{
     var memberStr: String

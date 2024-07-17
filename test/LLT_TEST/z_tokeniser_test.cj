@@ -15,10 +15,10 @@ public class TokeniserTest {
             let charsToFillBuffer: Int64 = maxBufferLen - preamble.size
             for (i in 0..charsToFillBuffer) {
                 i
-                sb.append('a')
+                sb.append(r'a')
             }
 
-            sb.append('X')
+            sb.append(r'X')
 
             // First character to cross character buffer boundary
             sb.append(tail)
@@ -174,8 +174,8 @@ public class TokeniserTest {
     @TestCase
     public func cp1252SubstitutionTable(): Unit {
         // for (i in 0..Tokeniser.win1252Extensions.length) {
-        //     let s:Char = Char.parse(i + Tokeniser.win1252ExtensionsStart), Charset.forName("Windows-1252"))
-        //     @Assert(1, Char.utf8Size(s))
+        //     let s:Rune = Rune.parse(i + Tokeniser.win1252ExtensionsStart), Charset.forName("Windows-1252"))
+        //     @Assert(1, Rune.utf8Size(s))
         
         //     // some of these characters are illegal
         //     if (s == '\u{fffd}') { continue }
@@ -206,7 +206,7 @@ public class TokeniserTest {
         let cdataStart: String = "<![CDATA["
         let cdataEnd: String = "]]>"
         let bufLen: Int64 = maxBufferLen - cdataStart.size - 1 // also breaks with -2, but not with -3 or 0
-        let cdataContentsArray: Array<Char> = Array<Char>(bufLen, item: 'x')
+        let cdataContentsArray: Array<Rune> = Array<Rune>(bufLen, item: r'x')
         let cdataContents: String = String(cdataContentsArray)
         let testMarkup: String = cdataStart + cdataContents + cdataEnd
         let parser: Parser = Parser(HtmlTreeBuilder())

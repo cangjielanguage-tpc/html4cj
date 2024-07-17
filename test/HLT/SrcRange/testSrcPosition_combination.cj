@@ -1,10 +1,10 @@
 // 3rd_party_lib:html4cj/build/html4cj
 // 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
 //dependence:../util_test/createsourcedata.cj
-from html4cj import html4cj.*
-from std import unittest.*
-from std import collection.*
-from std import math.*
+import html4cj.*
+import std.unittest.*
+import std.collection.*
+import std.math.*
 
 @Test
 public class SrcRangeTest {

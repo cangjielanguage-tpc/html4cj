@@ -3,9 +3,9 @@
 </div>
 
 <p align="center">
-<img alt="" src="https://img.shields.io/badge/release-v0.0.2-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.49.2-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v0.53.4-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjcov-91.5%25-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
@@ -39,7 +39,6 @@
 │   ├─ assets
 │   └─ feature_api.md
 ├─ src
-│  └─ html4cj
 └─ test
     ├─ resources
     ├─ HLT
@@ -91,7 +90,7 @@ cjpm build
 示例代码如下：
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     var doc: Document = Html4cj.parse("<a href=/foo>Hello</a>", "https://jsoup.org/")
