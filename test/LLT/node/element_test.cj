@@ -1,18 +1,18 @@
 // DEPENDENCE: text_util_test.cj
-// EXEC: cjc %import-path %L %l %f text_util_test.cj -g
+// EXEC: cjc %import-path %L %l %f text_util_test.cj -g --test
 // EXEC: ./main
-from html4cj import html4cj.*
-from std import collection.ArrayList
-from std import collection.Set
-from std import collection.HashSet
-from std import collection.isEmpty
-from std import unittest.*
-from std import unittest.testmacro.*
+import html4cj.*
+import std.collection.ArrayList
+import std.collection.Set
+import std.collection.HashSet
+import std.collection.isEmpty
+import std.unittest.*
+import std.unittest.testmacro.*
 
 main(): Int64 {
-    var elementTest: ElementTest = ElementTest()
-    elementTest.execute()
-    elementTest.printResult()
+    // var elementTest: ElementTest = ElementTest()
+    // elementTest.execute()
+    // elementTest.printResult()
 
     // elementTest.testId()
     // elementTest.testSetId()

@@ -5,9 +5,9 @@ public class CharacterReaderTest {
     @TestCase
     public func advance(): Unit {
         let r = CharacterReader("One Two Three")
-        @Assert('O', r.consume())
+        @Assert(r'O', r.consume())
         r.advance();
-        @Assert('e', r.consume())
+        @Assert(r'e', r.consume())
     }
 
     @TestCase
@@ -26,9 +26,9 @@ public class CharacterReaderTest {
         let r = CharacterReader(s)
         for (i in 0..loopCount) {
             i
-            let pull = r.consumeTo('!')
+            let pull = r.consumeTo(r'!')
             @Assert(note, pull)
-            @Assert('!', r.current())
+            @Assert(r'!', r.current())
             r.advance()
         }
 
@@ -38,15 +38,15 @@ public class CharacterReaderTest {
     @TestCase
     public func caches_strings(): Unit {
         let r = CharacterReader("Check\tCheck\tCheck\tCHOKE\tA string that is longer than 16 chars")
-        let one = r.consumeTo('\t')
+        let one = r.consumeTo(r'\t')
         r.consume()
-        let two = r.consumeTo('\t')
+        let two = r.consumeTo(r'\t')
         r.consume()
-        let three = r.consumeTo('\t')
+        let three = r.consumeTo(r'\t')
         r.consume()
-        let four = r.consumeTo('\t')
+        let four = r.consumeTo(r'\t')
         r.consume()
-        let five = r.consumeTo('\t')
+        let five = r.consumeTo(r'\t')
 
         @Assert("Check", one)
         @Assert("Check", two)
@@ -107,7 +107,7 @@ public class CharacterReaderTest {
         @Assert(1, track.lineNumber())
         @Assert(1, track.columnNumber())
 
-        track.consumeTo('\n')
+        track.consumeTo(r'\n')
         println("-----516-${track.pos()} ${track.cursorPos()}")
         @Assert(1, track.lineNumber())
         @Assert(6, track.columnNumber())
@@ -117,7 +117,7 @@ public class CharacterReaderTest {
         @Assert(2, track.lineNumber())
         @Assert(1, track.columnNumber())
 
-        @Assert("<bar>", track.consumeTo('\n'))
+        @Assert("<bar>", track.consumeTo(r'\n'))
         println("-----1126-${track.pos()} ${track.cursorPos()}")
         @Assert(2, track.lineNumber())
         @Assert(6, track.columnNumber())
@@ -127,7 +127,7 @@ public class CharacterReaderTest {
         @Assert(3, track.lineNumber())
         @Assert(1, track.columnNumber())
         @Assert("3:1", track.cursorPos())
-        @Assert("<qux>", track.consumeTo('\n'))
+        @Assert("<qux>", track.consumeTo(r'\n'))
         @Assert("3:6", track.cursorPos())
 
         while (!track.matches("[foo]")) {
@@ -137,7 +137,7 @@ public class CharacterReaderTest {
         @Assert(4, track.lineNumber())
         @Assert(32761, track.columnNumber())
         @Assert("4:32761", track.cursorPos())
-        track.consumeTo('\n')
+        track.consumeTo(r'\n')
         @Assert("4:32766", track.cursorPos())
 
         track.consumeTo("[bar]")
@@ -160,7 +160,7 @@ public class CharacterReaderTest {
     public func consume_letter_then_digit_sequence(): Unit {
         let r = CharacterReader("One12 Two &bar; qux")
         @Assert("One12", r.consumeLetterThenDigitSequence())
-        @Assert(' ', r.consume())
+        @Assert(r' ', r.consume())
         @Assert("Two", r.consumeLetterThenDigitSequence())
         @Assert(" &bar; qux", r.consumeToEnd())
     }
@@ -168,26 +168,26 @@ public class CharacterReaderTest {
     @TestCase
     public func consume_to_any(): Unit {
         let r = CharacterReader("One &bar; qux")
-        let a = r.consumeToAny(['&', ';'])
+        let a = r.consumeToAny([r'&', r';'])
         println("-----${a}")
         @Assert("One ", a)
-        @Assert(r.matches('&'))
+        @Assert(r.matches(r'&'))
         @Assert(r.matches("&bar;"))
-        @Assert('&', r.consume())
-        @Assert("bar", r.consumeToAny(['&', ';']))
-        @Assert(';', r.consume())
-        @Assert(" qux", r.consumeToAny(['&', ';']))
+        @Assert(r'&', r.consume())
+        @Assert("bar", r.consumeToAny([r'&', r';']))
+        @Assert(r';', r.consume())
+        @Assert(" qux", r.consumeToAny([r'&', r';']))
     }
 
     @TestCase
     public func consume_to_char(): Unit {
         let r = CharacterReader("One Two Three");
-        @Assert("One ", r.consumeTo('T'))
-        @Assert("", r.consumeTo('T'))
-        @Assert('T', r.consume())
-        @Assert("wo ", r.consumeTo('T'))
-        @Assert('T', r.consume())
-        @Assert("hree", r.consumeTo('T'))
+        @Assert("One ", r.consumeTo(r'T'))
+        @Assert("", r.consumeTo(r'T'))
+        @Assert(r'T', r.consume())
+        @Assert("wo ", r.consumeTo(r'T'))
+        @Assert(r'T', r.consume())
+        @Assert("hree", r.consumeTo(r'T'))
     }
 
     @TestCase
@@ -205,7 +205,7 @@ public class CharacterReaderTest {
         @Assert(r.matchConsume("<!"))
         @Assert(r.isEmpty())
 
-        let after = r.consumeTo('>')
+        let after = r.consumeTo(r'>')
         @Assert("", after)
 
         @Assert(r.isEmpty())
@@ -215,9 +215,9 @@ public class CharacterReaderTest {
     public func consume_to_string(): Unit {
         let r = CharacterReader("One Two Two Four")
         @Assert("One ", r.consumeTo("Two"))
-        @Assert('T', r.consume())
+        @Assert(r'T', r.consume())
         @Assert("wo ", r.consumeTo("Two"))
-        @Assert('T', r.consume())
+        @Assert(r'T', r.consume())
 
         let builder = StringBuilder()
         var part: String
@@ -232,13 +232,13 @@ public class CharacterReaderTest {
     public func consume(): Unit {
         let r = CharacterReader("one")
         @Assert(0, r.pos())
-        @Assert('o', r.current())
-        @Assert('o', r.consume())
+        @Assert(r'o', r.current())
+        @Assert(r'o', r.consume())
         @Assert(1, r.pos())
-        @Assert('n', r.current())
+        @Assert(r'n', r.current())
         @Assert(1, r.pos())
-        @Assert('n', r.consume())
-        @Assert('e', r.consume())
+        @Assert(r'n', r.consume())
+        @Assert(r'e', r.consume())
         @Assert(r.isEmpty(), true)
         @Assert(CharacterReader.EOF, r.consume())
         @Assert(r.isEmpty(),true)
@@ -338,7 +338,7 @@ public class CharacterReaderTest {
         @Assert(280218, reader.pos())
         @Assert(1002, reader.lineNumber())
         @Assert(1, reader.columnNumber())
-        reader.consumeTo(' ')
+        reader.consumeTo(r' ')
         @Assert(1002, reader.lineNumber())
         @Assert(14, reader.columnNumber())
     }
@@ -349,24 +349,24 @@ public class CharacterReaderTest {
         r.consume()
         r.mark()
         @Assert(1, r.pos())
-        @Assert('n', r.consume())
-        @Assert('e', r.consume())
+        @Assert(r'n', r.consume())
+        @Assert(r'e', r.consume())
         @Assert(r.isEmpty())
         r.rewindToMark()
         @Assert(1, r.pos())
-        @Assert('n', r.consume())
+        @Assert(r'n', r.consume())
         @Assert(r.isEmpty(),false)
         @Assert(2, r.pos())
     }
 
     @TestCase
     public func matches_any(): Unit {
-        let scan = [' ', '\n', '\t']
+        let scan = [r' ', r'\n', r'\t']
         let r = CharacterReader("One\nTwo\tThree")
         @Assert(r.matchesAny(scan), false)
         @Assert("One", r.consumeToAny(scan))
         @Assert(r.matchesAny(scan))
-        @Assert('\n', r.consume())
+        @Assert(r'\n', r.consume())
         @Assert(r.matchesAny(scan), false)
     }
 
@@ -375,13 +375,13 @@ public class CharacterReaderTest {
         let r = CharacterReader("One Two Three")
         @Assert(r.matchesIgnoreCase("O"))
         @Assert(r.matchesIgnoreCase("o"))
-        @Assert(r.matches('O'))
-        @Assert(r.matches('o'), false)
+        @Assert(r.matches(r'O'))
+        @Assert(r.matches(r'o'), false)
         @Assert(r.matchesIgnoreCase("One Two Three"))
         @Assert(r.matchesIgnoreCase("ONE two THREE"))
         @Assert(r.matchesIgnoreCase("One"))
         @Assert(r.matchesIgnoreCase("one"))
-        @Assert('O', r.consume())
+        @Assert(r'O', r.consume())
         @Assert(r.matchesIgnoreCase("One"), false)
         @Assert(r.matchesIgnoreCase("NE Two Three"))
         @Assert(r.matchesIgnoreCase("ne Two Three Four"), false)
@@ -392,11 +392,11 @@ public class CharacterReaderTest {
     @TestCase
     public func matches(): Unit {
         let r = CharacterReader("One Two Three")
-        @Assert(r.matches('O'))
+        @Assert(r.matches(r'O'))
         @Assert(r.matches("One Two Three"))
         @Assert(r.matches("One"))
         @Assert(r.matches("one"), false)
-        @Assert('O', r.consume())
+        @Assert(r'O', r.consume())
         @Assert(r.matches("One"), false)
         @Assert(r.matches("ne Two Three"))
         @Assert(r.matches("ne Two Three Four"), false)
@@ -410,14 +410,14 @@ public class CharacterReaderTest {
         let inStr = "blah blah"
         let r = CharacterReader(inStr)
 
-        @Assert(-1, r.nextIndexOf('x'))
-        @Assert(3, r.nextIndexOf('h'))
-        let pull = r.consumeTo('h')
+        @Assert(-1, r.nextIndexOf(r'x'))
+        @Assert(3, r.nextIndexOf(r'h'))
+        let pull = r.consumeTo(r'h')
         @Assert("bla", pull)
         r.consume()
-        @Assert(2, r.nextIndexOf('l'))
+        @Assert(2, r.nextIndexOf(r'l'))
         @Assert(" blah", r.consumeToEnd())
-        @Assert(-1, r.nextIndexOf('x'))
+        @Assert(-1, r.nextIndexOf(r'x'))
     }
 
     @TestCase
@@ -442,22 +442,22 @@ public class CharacterReaderTest {
     @TestCase
     public func not_empty_at_buffer_split_point(): Unit {
         let r = CharacterReader("How about now")
-        @Assert("How", r.consumeTo(' '))
+        @Assert("How", r.consumeTo(r' '))
         @Assert(r.isEmpty(), false)
 
-        @Assert(' ', r.consume())
+        @Assert(r' ', r.consume())
         @Assert(r.isEmpty(), false)
         @Assert(4, r.pos())
-        @Assert('a', r.consume())
+        @Assert(r'a', r.consume())
         @Assert(5, r.pos())
-        @Assert('b', r.consume())
-        @Assert('o', r.consume())
-        @Assert('u', r.consume())
-        @Assert('t', r.consume())
-        @Assert(' ', r.consume())
-        @Assert('n', r.consume())
-        @Assert('o', r.consume())
-        @Assert('w', r.consume())
+        @Assert(r'b', r.consume())
+        @Assert(r'o', r.consume())
+        @Assert(r'u', r.consume())
+        @Assert(r't', r.consume())
+        @Assert(r' ', r.consume())
+        @Assert(r'n', r.consume())
+        @Assert(r'o', r.consume())
+        @Assert(r'w', r.consume())
         @Assert(r.isEmpty())
     }
 
@@ -481,19 +481,19 @@ public class CharacterReaderTest {
     @TestCase
     public func unconsume(): Unit {
         let r = CharacterReader("one")
-        @Assert('o', r.consume())
-        @Assert('n', r.current())
+        @Assert(r'o', r.consume())
+        @Assert(r'n', r.current())
         r.unconsume()
-        @Assert('o', r.current())
+        @Assert(r'o', r.current())
 
-        @Assert('o', r.consume())
-        @Assert('n', r.consume())
-        @Assert('e', r.consume())
+        @Assert(r'o', r.consume())
+        @Assert(r'n', r.consume())
+        @Assert(r'e', r.consume())
         @Assert(r.isEmpty())
         r.unconsume()
         @Assert(r.isEmpty(),false)
-        @Assert('e', r.current())
-        @Assert('e', r.consume())
+        @Assert(r'e', r.current())
+        @Assert(r'e', r.consume())
         @Assert(r.isEmpty())
 
         @Assert(CharacterReader.EOF, r.consume())
@@ -502,7 +502,7 @@ public class CharacterReaderTest {
         r.unconsume()
         @Assert(r.isEmpty(),false)
 
-        @Assert('e', r.consume())
+        @Assert(r'e', r.consume())
         @Assert(r.isEmpty())
 
         @Assert(CharacterReader.EOF, r.consume())
@@ -555,7 +555,7 @@ public class CharacterReaderTest {
     public func test6(): Unit {
         let r = CharacterReader(StringReader("asdn\n13131313\nline3"))
         r.trackNewlines(true)
-        let s1 = r.consumeToAnySorted('3')
+        let s1 = r.consumeToAnySorted(r'3')
         println(s1)
         let s2 = r.consumeData()
         println(s2)

@@ -1,10 +1,10 @@
 // DEPENDENCE: text_util_test.cj
 // EXEC: cjc %import-path %L %l %f text_util_test.cj -g
 // EXEC: ./main
-from html4cj import html4cj.*
-from std import collection.ArrayList
-from std import unittest.*
-from std import unittest.testmacro.*
+import html4cj.*
+import std.collection.ArrayList
+import std.unittest.*
+import std.unittest.testmacro.*
 
 main(): Int64 {
     let tester = TextNodeTest()

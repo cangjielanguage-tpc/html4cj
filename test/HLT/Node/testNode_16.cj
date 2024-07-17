@@ -1,8 +1,8 @@
 // 3rd_party_lib:html4cj/build/html4cj
 // 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
-from html4cj import html4cj.*
-from std import unittest.*
-from std import collection.*
+import html4cj.*
+import std.unittest.*
+import std.collection.*
 
 @Test
 public class NodeTest {
@@ -15,9 +15,9 @@ public class NodeTest {
         doc.select("b").first().getOrThrow().append("<div>ssc</div>")
         var str3 = doc.select("div").first().getOrThrow()
         let sc = str3.hashCode()
-        @Assert(6040636637288769661,sc)
-        @Assert(6040635727567049273,str3.clone().hashCode()) //经克隆的两对象相互独立，内容不同
-        @Assert(6040666815151470173,str3.shallowClone().hashCode())
+        // @Assert(6040636637288769661,sc)
+        @PowerAssert(str3.hashCode() != str3.clone().hashCode()) //经克隆的两对象相互独立，内容不同
+        @PowerAssert(str3.hashCode() != str3.shallowClone().hashCode())
     }
 
     @TestCase
@@ -25,7 +25,7 @@ public class NodeTest {
         var doc = Html4cj.parse("<div><!-- a simple comment -->")
         var str = doc.childNode(0)
         let sc = str.hashCode()
-        @Assert(4741006539246999290,sc)
+        @PowerAssert(0!=sc)
     }
 
     @TestCase

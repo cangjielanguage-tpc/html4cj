@@ -71,7 +71,7 @@ public class Html4cj
 ### 示例
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     let doc: Document = Html4cj.parseBodyFragment("<head><script>aaaa</script></head><tag2/>")
@@ -498,7 +498,7 @@ public class ParseErrorList <: Iterable<ParseError>
 #### class ParseSettings
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     let bothOn: ParseSettings = ParseSettings(true, true)
@@ -554,7 +554,7 @@ pass9
 #### class Tag
 
 ```cangjie 
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     let p1: Tag = Tag.valueOf("P")
@@ -605,7 +605,7 @@ pass8
 ```
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     let html: String = "<p One=One ONE=Two Two=two one=Three One=Four two=Five>Text</p>"
@@ -1250,7 +1250,7 @@ public abstract class Evaluator <: ToString
 ### 示例
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     let h: String = "<ol><li id=1>One<li id=2>Two<li id=3>Three</ol>"
@@ -1638,7 +1638,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
 #### class Attribute
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     var attr: Attribute = Attribute("key", "value &")
@@ -1689,7 +1689,7 @@ pass8
 #### class Attributes
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     var attributes1: Attributes = Attributes()
@@ -2150,7 +2150,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
 #### abstract class Node
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     var doc: Document = Html4cj.parse("<a href=/foo>Hello</a>", "https://jsoup.org/")
@@ -3255,7 +3255,7 @@ public open class Element <: Node & Equatable<Element> {
 #### class SrcRange
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     var srcPosition: SrcPosition = SrcPosition(10, 1, 1)
@@ -3294,7 +3294,7 @@ pass5
 #### class SrcPosition
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     var srcPosition: SrcPosition = SrcPosition(10, 1, 1)
@@ -3332,7 +3332,7 @@ pass5
 #### class Element
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     let p1: Tag = Tag.valueOf("P")
@@ -3858,7 +3858,7 @@ public class DocumentOutputSettings {
 #### class Document
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     var doc: Document = Html4cj.parse("<p>Hello</p>")
@@ -3888,7 +3888,7 @@ pass3
 #### enum QuirksMode
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     var quirksMode1: QuirksMode = QuirksMode.noQuirks
@@ -3927,7 +3927,7 @@ pass5
 #### enum Syntax
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     var syntax1: Syntax = Syntax.htmlSyntax
@@ -3961,7 +3961,7 @@ pass4
 #### enum EscapeMode
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     var escapeMode1: EscapeMode = EscapeMode.xhtml
@@ -4000,7 +4000,7 @@ pass5
 #### class DocumentOutputSettings
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     var documentOutputSettings: DocumentOutputSettings = DocumentOutputSettings()
@@ -4572,7 +4572,7 @@ public class XmlDeclaration <: LeafNode {
 #### class FormElement
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     var formElement: FormElement = FormElement(Tag.valueOf("from"), "", None)
@@ -4606,7 +4606,7 @@ main(): Int64 {
 #### open class TextNode
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     var textNode1: TextNode = TextNode("这是一个文本")
@@ -4677,7 +4677,7 @@ pass12
 #### class CDataNode
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     var cDataNode1: CDataNode = CDataNode("CDataNode")
@@ -4711,7 +4711,8 @@ pass4
 #### class Comment
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj
+import html4cj.*
 
 main(): Int64 {
     var commentNode: Comment = html4cj.Comment("public override func clone(): Comment")
@@ -4770,7 +4771,7 @@ pass9
 #### class DataNode
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     var dataNode1: DataNode = DataNode("DataNode")
@@ -4817,7 +4818,7 @@ pass7
 #### class DocumentType
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     var documentType: DocumentType = DocumentType("html", "", "")
@@ -4876,7 +4877,7 @@ pass10
 #### class XmlDeclaration
 
 ```cangjie
-from html4cj import html4cj.*
+import html4cj.*
 
 main(): Int64 {
     var xmlDeclaration: XmlDeclaration = XmlDeclaration("xml", false)

@@ -9,7 +9,7 @@ public class TokenQueueTest {
     public func chompBalanced(): Unit {
         let tq = TokenQueue(":contains(one (two) three) four")
         let pre = tq.consumeTo("(")
-        let guts = tq.chompBalanced('(', ')')
+        let guts = tq.chompBalanced(r'(', r')')
         let remainder = tq.remainder()
 
         @Assert(":contains", pre)
@@ -21,7 +21,7 @@ public class TokenQueueTest {
     public func chompEscapedBalanced(): Unit {
         let tq = TokenQueue(":contains(one (two) \\( \\) \\) three) four")
         let pre = tq.consumeTo("(")
-        let guts = tq.chompBalanced('(', ')')
+        let guts = tq.chompBalanced(r'(', r')')
         let remainder = tq.remainder()
 
         @Assert(":contains", pre)
@@ -34,7 +34,7 @@ public class TokenQueueTest {
     public func chompBalancedMatchesAsMuchAsPossible(): Unit {
         let tq = TokenQueue("unbalanced(something(or another)) else")
         tq.consumeTo("(")
-        let matched = tq.chompBalanced('(', ')')
+        let matched = tq.chompBalanced(r'(', r')')
         @Assert("something(or another)", matched)
     }
 
@@ -113,7 +113,7 @@ public class TokenQueueTest {
         try {
             let tq = TokenQueue("unbalanced(something(or another)) else")
             tq.consumeTo("(")
-            tq.chompBalanced('(', '+')
+            tq.chompBalanced(r'(', r'+')
             throw Exception("should have thrown IllegalArgumentException")
         } catch (expected: ValidationException) {
             @Assert("Did not find balanced marker at 'something(or another)) else'", expected.message)

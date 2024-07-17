@@ -1,6 +1,6 @@
 // 3rd_party_lib:html4cj/build/html4cj
-from html4cj import html4cj.*
-from fuzz import fuzz.*
+import html4cj.*
+import fuzz.fuzz.*
 
 var returnFlag: Int32 = 0
 func fuzz_ParserErrorList_tracking(dp: DataProvider): Int32 {

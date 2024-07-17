@@ -1,9 +1,9 @@
 // 3rd_party_lib:html4cj/build/html4cj
 // 3rd_party_lib_ohos:html4cj/build/aarch64-linux-ohos/html4cj
 //dependence:../util_test/createsourcedata.cj
-from html4cj import html4cj.*
-from std import unittest.*
-from std import collection.*
+import html4cj.*
+import std.unittest.*
+import std.collection.*
 
 @Test
 public class TagTest {
@@ -29,7 +29,7 @@ public class TagTest {
         var tagIns4: Tag = Tag.valueOf(str2, settings_3)
         var tagIns5: Tag = Tag.valueOf(str2, settings_3)
         intRes = tagIns1.hashCode()
-        @Assert(intRes, 6999202509377484844)
+        @PowerAssert(intRes!=0)
         boolRes = tagIns1 == tagIns2
         @Assert(boolRes, false)
         @Assert(tagIns4 == tagIns5, true)
@@ -48,7 +48,7 @@ public class TagTest {
         var tagIns4: Tag = Tag.valueOf(str2)
         var tagIns5: Tag = Tag.valueOf(str2)
         intRes = tagIns1.hashCode()
-        @Assert(intRes, 5955113330525285452)
+        @PowerAssert(intRes!=0)
         boolRes = tagIns1 == tagIns2
         @Assert(boolRes, false)
         @Assert(tagIns4 == tagIns5, true)

@@ -2,12 +2,12 @@ package html4cj
 
 @Test
 public class TokeniserStateTest {
-    let whiteSpace: Array<Char> = ['\t', '\n', '\r', '\f', ' ']
-    let quotes: Array<Char> = ['\'', '"']
+    let whiteSpace: Array<Rune> = [r'\t', r'\n', r'\r', r'\f', r' ']
+    let quotes: Array<Rune> = [r'\'', r'"']
 
     @TestCase
     public func ensureSearchArraysAreSorted(): Unit {
-        let arrays: Array<Array<Char>> = [TokeniserState.attributeNameCharsSorted, TokeniserState.attributeValueUnquoted]
+        let arrays: Array<Array<Rune>> = [TokeniserState.attributeNameCharsSorted, TokeniserState.attributeValueUnquoted]
 
         for (array in arrays) {
             let copy = array.clone()
@@ -205,7 +205,7 @@ public class TokeniserStateTest {
         let triggeringSnippet: String = "<a href=\"\"foo"
 
         // The "foo" part must be just at the limit.
-        // let padding: Array<Char> = Array(CharacterReader.readAheadLimit - triggeringSnippet.size + 2, item: ' ')
+        // let padding: Array<Rune> = Array(CharacterReader.readAheadLimit - triggeringSnippet.size + 2, item: r' ')
         // let paddedSnippet: String = String(padding) + triggeringSnippet
         let paddedSnippet: String = " ".repeat(CharacterReader.readAheadLimit - triggeringSnippet.size + 2) +
             triggeringSnippet
@@ -222,7 +222,7 @@ public class TokeniserStateTest {
         let triggeringSnippet: String = "<title>One <span>Two"
 
         // The "<span" part must be just at the limit. The "containsIgnoreCase" scan does a bufferUp, losing the unconsume
-        let padding: Array<Char> = Array(CharacterReader.readAheadLimit - triggeringSnippet.size + 8, item: ' ')
+        let padding: Array<Rune> = Array(CharacterReader.readAheadLimit - triggeringSnippet.size + 8, item: r' ')
         let paddedSnippet: String = String(padding) + triggeringSnippet
         let errorList: ParseErrorList = ParseErrorList.tracking(1)
         Parser.parseFragment(paddedSnippet, None, "", errorList)

@@ -1,7 +1,7 @@
 // 3rd_party_lib:html4cj/build/html4cj
-from html4cj import html4cj.*
-from fuzz import fuzz.*
-from std import collection.*
+import html4cj.*
+import fuzz.fuzz.*
+import std.collection.*
 
 
 var returnFlag: Int32 = 0

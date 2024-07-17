@@ -93,11 +93,11 @@ public class StringUtilsTest {
     @TestCase
     public func isWhitespace(): Unit {
         // 6
-        @Assert(StringUtil.isWhitespace('\t'), true)
-        @Assert(StringUtil.isWhitespace('\n'), true)
-        @Assert(StringUtil.isWhitespace('\r'), true)
-        @Assert(StringUtil.isWhitespace('\f'), true)
-        @Assert(StringUtil.isWhitespace(' '), true)
+        @Assert(StringUtil.isWhitespace(r'\t'), true)
+        @Assert(StringUtil.isWhitespace(r'\n'), true)
+        @Assert(StringUtil.isWhitespace(r'\r'), true)
+        @Assert(StringUtil.isWhitespace(r'\f'), true)
+        @Assert(StringUtil.isWhitespace(r' '), true)
         @Assert(StringUtil.isWhitespace('\u{00a0}'), false)
         @Assert(StringUtil.isWhitespace('\u{2000}'), false)
         @Assert(StringUtil.isWhitespace('\u{3000}'), false)

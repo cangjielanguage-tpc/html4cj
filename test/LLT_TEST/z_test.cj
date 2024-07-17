@@ -1,12 +1,12 @@
 package html4cj
 
 // from std import regex.*
-from std import io.ByteArrayStream
-from std import sort.*
-from std import time.*
-from std import sync.*
-from std import unittest.*
-from std import unittest.testmacro.*
+import std.io.ByteArrayStream
+import std.sort.*
+import std.time.*
+import std.sync.*
+import std.unittest.*
+import std.unittest.testmacro.*
 
 public class TextUtil {
     static let stripper: Regex = Regex("\\r?\\n\\s*")

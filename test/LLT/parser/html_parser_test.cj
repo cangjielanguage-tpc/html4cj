@@ -3,20 +3,20 @@
 // RESOURCES: htmltests/comments.html
 // RESOURCES: htmltests/character-reader-buffer.html.gz
 // DEPENDENCE: text_util_test.cj
-// EXEC: cjc %import-path %L %l %f text_util_test.cj -g
+// EXEC: cjc %import-path %L %l %f text_util_test.cj -g --test
 // EXEC: ./main
-from html4cj import html4cj.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import fs.*
-from std import io.*
-from std import time.*
-from std import collection.*
+import html4cj.*
+import std.unittest.*
+import std.unittest.testmacro.*
+import std.fs.*
+import std.io.*
+import std.time.*
+import std.collection.*
 
 main(): Int64 {
-    let tester = HtmlParserTest()
-    tester.execute()
-    tester.printResult()
+    // let tester = HtmlParserTest()
+    // tester.execute()
+    // tester.printResult()
     // tester.parsesSimpleDocument()
     // tester.parsesRoughAttributes()
     // tester.dropsDuplicateAttributes()
