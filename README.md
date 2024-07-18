@@ -43,7 +43,6 @@
     ├─ resources
     ├─ HLT
     ├─ LLT
-    ├─ LLT_TEST
     ├─ FUZZ
     └─ DOC
 ```
@@ -54,7 +53,6 @@
 - `test/HLT` HLT用例
 - `test/resources` 测试用到的文件
 - `test/LLT` public接口LLT用例
-- `test/LLT_TEST` 所有接口的LLT用例
 - `test/FUZZ` FUZZ用例
 - `test/DOC` 功能示例
 
@@ -131,6 +129,10 @@ pass4
 pass5
 pass6
 ```
+
+## 开源协议
+
+本项目基于 [MIT License](LICENSE) , 请自由享受和参与开源
 
 ## <img alt="" src="./doc/assets/readme-icon-contribute.png" style="display: inline-block;" width=3%/> 参与贡献
 
