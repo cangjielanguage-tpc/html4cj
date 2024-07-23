@@ -22,14 +22,14 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
     protected init() {}
 
     /*
-     * Get the node name of this node. Use for debugging purposes and not logic switching (for that, use instanceof).
+     * Get the node name of this node.
      *
      * @return node name
      */
     public func nodeName(): String
 
     /*
-     * Get the node name of this node. Use for debugging purposes and not logic switching (for that, use instanceof).
+     * Get the node name of this node.
      *
      * @return node name
      */
