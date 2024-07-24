@@ -38,23 +38,11 @@
 ├─ doc
 │   ├─ assets
 │   └─ feature_api.md
-├─ src
-└─ test
-    ├─ resources
-    ├─ HLT
-    ├─ LLT
-    ├─ FUZZ
-    └─ DOC
+└─ src
 ```
 
 - `doc`  文档目录，用于存放API接口等文档
 - `src`  源码目录
-- `test` 测试目录
-- `test/HLT` HLT用例
-- `test/resources` 测试用到的文件
-- `test/LLT` public接口LLT用例
-- `test/FUZZ` FUZZ用例
-- `test/DOC` 功能示例
 
 
 ### 接口说明
@@ -91,12 +79,12 @@ cjpm build
 import html4cj.*
 
 main(): Int64 {
-    var doc: Document = Html4cj.parse("<a href=/foo>Hello</a>", "https://jsoup.org/")
+    var doc: Document = Html4cj.parse("<a href=/foo>Hello</a>", "http://127.0.0.1/")
     var a: Element = doc.select("a").first().getOrThrow()
     if (a.attr("href") == "/foo") {
         println("pass1")
     }
-    if (a.attr("abs:href") == "https://jsoup.org/foo") {
+    if (a.attr("abs:href") == "http://127.0.0.1/foo") {
         println("pass2")
     }
     if (a.hasAttr("abs:href")) {
@@ -105,7 +93,7 @@ main(): Int64 {
     if (a.hasAttr("abs:href")) {
         println("pass3")
     }
-    if (a.baseUri() == "https://jsoup.org/") {
+    if (a.baseUri() == "http://127.0.0.1/") {
         println("pass4")
     }
     if (a.nodeName() == "a") {
