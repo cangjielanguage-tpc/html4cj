@@ -11,7 +11,7 @@ class Entities {
 
     static let emptyName: String = ""
 
-    static let codepointRadix: Int64 = 36
+    // static let codepointRadix: Int64 = 36
 
     private static let codeDelims: Array<Rune> = [r',', r';']
 

@@ -36,10 +36,10 @@ class XmlTreeBuilder <: TreeBuilder {
         return true
     }
 
-    protected func insertNode(node: Node): Unit {
-        currentElement().appendChild(node)
-        onNodeInserted(node, None)
-    }
+    // protected func insertNode(node: Node): Unit {
+    //     currentElement().appendChild(node)
+    //     onNodeInserted(node, None)
+    // }
 
     protected func insertNode(node: Node, token: Token): Unit {
         currentElement().appendChild(node)

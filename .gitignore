@@ -27,3 +27,4 @@ cjpm.lock
 target/
 test_temp
 *.cjt
+test
