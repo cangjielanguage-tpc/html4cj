@@ -32,7 +32,7 @@ abstract class HtmlTreeBuilderState <: ToString {
     static let AfterFrameset = AfterFrameset()
     static let AfterAfterBody = AfterAfterBody()
     static let AfterAfterFrameset = AfterAfterFrameset()
-    static let ForeignContent = ForeignContent()
+    // static let ForeignContent = ForeignContent()
 
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool
 

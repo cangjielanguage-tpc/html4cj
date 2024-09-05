@@ -32,16 +32,16 @@ class StringUtil {
         "                    "
     ]
 
-    private static let extraDotSegmentsPattern: Regex = Regex("^/((\\.{1,2}/)+)")
+    // private static let extraDotSegmentsPattern: Regex = Regex("^/((\\.{1,2}/)+)")
 
     private static let validUriScheme: Regex = Regex("^[a-zA-Z][a-zA-Z0-9+-.]*:")
 
     // matches ascii 0 - 31, to strip from url
-    private static let controlChars: Regex = Regex("[\\x00-\\x1f]*")
+    // private static let controlChars: Regex = Regex("[\\x00-\\x1f]*")
 
     private static var sbLinkedList: LinkedList<StringBuilder> = LinkedList<StringBuilder>()
 
-    private static let MaxCachedBuilderSize: Int64 = 8 * 1024
+    // private static let MaxCachedBuilderSize: Int64 = 8 * 1024
 
     private static let MaxIdleBuilders: Int64 = 8
 
