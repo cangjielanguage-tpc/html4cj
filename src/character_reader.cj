@@ -39,7 +39,7 @@ class CharacterReader {
     private static let stringCacheSize: Int64 = 512
 
     // holds reused strings in this doc, to lessen garbage
-    private var stringCache: Array<String> = Array(stringCacheSize, item: "")
+    private var stringCache: Array<String> = Array(stringCacheSize, repeat: "")
 
     // optionally track the pos() position of newlines - scans during bufferUp()
     private var newlinePositions: ?ArrayList<Int64> = None
@@ -52,7 +52,7 @@ class CharacterReader {
 
     init(input: StringReader, sz: Int64) {
         reader = input
-        charBuf = Array<Rune>(min(sz, maxBufferLen), item: TokeniserState.nullChar)
+        charBuf = Array<Rune>(min(sz, maxBufferLen), repeat: TokeniserState.nullChar)
         bufferUp()
     }
 

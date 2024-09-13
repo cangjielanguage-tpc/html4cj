@@ -128,7 +128,7 @@ class StringUtil {
         if (widthNew < paddingList.size) {
             return paddingList[widthNew]
         }
-        var out: Array<Rune> = Array<Rune>(widthNew, item: r' ')
+        var out: Array<Rune> = Array<Rune>(widthNew, repeat: r' ')
         for (i in 0..widthNew) {
             out[i] = r' '
         }
