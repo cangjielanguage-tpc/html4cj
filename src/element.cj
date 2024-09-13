@@ -509,7 +509,7 @@ public open class Element <: Node & Equatable<Element> {
             indexNew += currentSize + 1
         }
         Validate.isTrue(indexNew >= 0 && indexNew <= currentSize, "Insert position out of bounds.")
-        var nodeArray: Array<Node> = Array<Node>(children)
+        var nodeArray: Array<Node> = children.toArray()
         addChildren(indexNew, nodeArray)
         return this
     }

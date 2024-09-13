@@ -109,7 +109,7 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
         if (parent != None) {
             var i: Int64 = parent().indexOfKey(this.key)
             if (i != Attributes.NotFound) {
-                parent().keys.set(i, keyTrim)
+                parent().keys[i] = keyTrim
             }
         }
         this.key = keyTrim
@@ -129,8 +129,8 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
                 // trust the container more
                 oldVal = parent().get(this.key)
                 match (val) {
-                    case None => parent().vals.set(i, None)
-                    case Some(v) => parent().vals.set(i, v)
+                    case None => parent().vals[i] = None
+                    case Some(v) => parent().vals[i] = v
                 }
             }
         }

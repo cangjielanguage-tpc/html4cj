@@ -239,10 +239,10 @@ class Entities {
     }
 
     static func load(pointsData: String, size: Int64): (Array<String>, Array<Int64>, Array<Int64>, Array<String>) {
-        let nameKeys = Array<String>(size, item: "")
-        let codeVals = Array<Int64>(size, item: 0)
-        let codeKeys = Array<Int64>(size, item: 0)
-        let nameVals = Array<String>(size, item: "")
+        let nameKeys = Array<String>(size, repeat: "")
+        let codeVals = Array<Int64>(size, repeat: 0)
+        let codeKeys = Array<Int64>(size, repeat: 0)
+        let nameVals = Array<String>(size, repeat: "")
 
         var i: Int64 = 0
         var reader: CharacterReader = CharacterReader(pointsData)

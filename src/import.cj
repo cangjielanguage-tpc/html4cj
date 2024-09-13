@@ -24,8 +24,6 @@ internal import std.fs.OpenOption
 internal import std.io.InputStream
 internal import std.io.IOException
 internal import std.math.abs
-internal import std.math.max
-internal import std.math.min
 internal import std.regex.MatchData
 internal import std.regex.Matcher
 internal import std.regex.Regex
