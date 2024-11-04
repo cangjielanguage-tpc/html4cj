@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
 package html4cj
 
@@ -11,11 +11,11 @@ extend<T> Option<T> {
         this.getOrDefault {=> t}
     }
 
-    func instanceof<R>(): Bool where R <: T {
+    func instanceof<R>(): Bool {
         this.isSome() && this.getOrThrow() is R
     }
 
-    func instanceget<R>(): R where R <: T {
+    func instanceget<R>(): R {
         match (this) {
             case Some(v: R) => v
             case _ => throw NoneValueException()
@@ -146,7 +146,7 @@ func parseRadix36(str: String) {
     var z = 0
     var sum = 0
     for (i in s.size - 1..=0 : -1) {
-        let c = s[i].toUpperCase()
+        let c = s[i].toAsciiUpperCase()
         let num = if (c > r'9') {
             c.hashCode() - 0x37
         } else {
@@ -163,7 +163,7 @@ func calcHash(hash: Int64, mask: Int64): Int64 {
     return 31 * hash + mask
 }
 
-extend<T> Array<T> where T <: Rune {
+extend Array<Rune> {
     func equalsIgnoreCase(other: Array<Rune>): Bool {
         if (this.size != other.size) {
             return false

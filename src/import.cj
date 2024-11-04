@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
 package html4cj
 
@@ -19,8 +19,6 @@ internal import std.collection.map
 internal import std.collection.Set
 internal import std.convert.Parsable
 internal import std.format.Formatter
-internal import std.fs.File
-internal import std.fs.OpenOption
 internal import std.io.InputStream
 internal import std.io.IOException
 internal import std.math.abs
