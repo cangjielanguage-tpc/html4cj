@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights resvered.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
 package html4cj
 
@@ -28,8 +28,8 @@ class NodeUtils {
      */
     static func parser(node: Node): Parser {
         var doc: ?Document = node.ownerDocument()
-        if (doc != None) {
-            return doc().parser()
+        return if (doc != None) {
+            doc().parser()
         } else {
             Parser(HtmlTreeBuilder())
         }
