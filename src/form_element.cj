@@ -36,7 +36,7 @@ public class FormElement <: Element {
      * @return this form element, for chaining
      */
     public func addElement(element: Element): FormElement {
-        elementArr.elementArr.append(element)
+        elementArr.elementArr.add(element)
         return this
     }
 
@@ -44,7 +44,7 @@ public class FormElement <: Element {
         super.removeChild(out)
         for (i in 0..elementArr.elementArr.size) {
             if (elementArr.elementArr.get(i)() == ((out as Element)())) {
-                elementArr.elementArr.remove(i)
+                elementArr.elementArr.remove(at: i)
                 break
             }
         }

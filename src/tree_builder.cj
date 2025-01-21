@@ -155,7 +155,7 @@ abstract class TreeBuilder {
         var tag = seenTags().get(tagName) // note that we don't normalize the cache key. But tag via valueOf may be normalized.
         if (tag == None) {
             tag = Tag.valueOf(tagName, settings)
-            seenTags?.put(tagName, tag())
+            seenTags?.add(tagName, tag())
         }
         return tag()
     }

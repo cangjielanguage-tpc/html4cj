@@ -49,9 +49,10 @@ class CollectorNodeVisitor <: NodeVisitor {
 
     public override func head(node: Node, _: Int64): Unit {
         match (node) {
-            case v: Element => if (eval.matches(root, v)) {
-                elements.elementArr.append(v)
-            }
+            case v: Element =>
+                if (eval.matches(root, v)) {
+                    elements.elementArr.add(v)
+                }
             case _ => ()
         }
     }

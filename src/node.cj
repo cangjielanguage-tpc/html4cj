@@ -220,7 +220,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
 
         // wrapped so that looping and moving will not throw a CME as the source changes
         var rewrap: ArrayList<Node> = ArrayList<Node>(children.size)
-        rewrap.appendAll(children)
+        rewrap.add(all: children)
         return rewrap
     }
 
@@ -233,7 +233,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
         var nodes: ArrayList<Node> = ensureChildNodes()
         var children: ArrayList<Node> = ArrayList<Node>(nodes.size)
         for (node in nodes) {
-            children.append(node.clone())
+            children.add(node.clone())
         }
         return children
     }
@@ -375,11 +375,12 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
         Validate.notEmpty(html)
         var context: ?Element = match (parentNodeAll) {
             case Some(v: Element) => v
-            case _ => if (this is Element) {
-                (this as Element)()
-            } else {
-                None
-            }
+            case _ =>
+                if (this is Element) {
+                    (this as Element)()
+                } else {
+                    None
+                }
         }
         var wrapChildren: ArrayList<Node> = NodeUtils.parser(this).parseFragmentInput(html, context, baseUri())
         var wrapNode: Node = wrapChildren[0]
@@ -463,7 +464,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
             nodeIn.parentNodeAll().removeChild(nodeIn)
         }
         let index: Int64 = out.siblingIndexInt
-        ensureChildNodes().set(index, nodeIn)
+        ensureChildNodes()[index] = nodeIn
         nodeIn.parentNodeAll = this
         nodeIn.setSiblingIndex(index)
         out.parentNodeAll = None
@@ -472,7 +473,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
     protected open func removeChild(out: Node): Unit {
         Validate.isTrue(out.parentNodeAll == this)
         let index = out.siblingIndexInt
-        ensureChildNodes().remove(index)
+        ensureChildNodes().remove(at: index)
         reindexChildren(index)
         out.parentNodeAll = None
     }
@@ -482,7 +483,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
         var nodes: ArrayList<Node> = ensureChildNodes()
         for (child in children) {
             reparentChild(child)
-            nodes.append(child)
+            nodes.add(child)
             child.setSiblingIndex(nodes.size - 1)
         }
     }
@@ -510,7 +511,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
                 // moving, so OK to empty firstParent and short-circuit
                 var wasEmpty: Bool = childNodeSize() == 0
                 firstParent().empty()
-                nodes.insertAll(index, children)
+                nodes.add(all: children, at: index)
                 i = children.size
 
                 for (i in i - 1..=0 : -1) {
@@ -527,7 +528,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
         for (child in children) {
             reparentChild(child)
         }
-        nodes.insertAll(index, children)
+        nodes.add(all: children, at: index)
         reindexChildren(index)
     }
 
@@ -559,7 +560,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
         var siblings: ArrayList<Node> = ArrayList<Node>(nodes.size - 1)
         for (node in nodes) {
             if (node != this) {
-                siblings.append(node)
+                siblings.add(node)
             }
         }
         return siblings
@@ -791,7 +792,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
             for (i in 0..size) {
                 let childNodes: ArrayList<Node> = currParent.ensureChildNodes()
                 var childClone: Node = childNodes[i].doClone(currParent)
-                childNodes.set(i, childClone)
+                childNodes[i] = childClone
                 nodesToProcess.append(childClone)
             }
         }
@@ -856,7 +857,7 @@ public abstract class Node <: Hashable & Equatable<Node> & ToString {
             if (doc != None) {
                 var docClone: Document = doc().shallowClone()
                 clone.parentNodeAll = docClone
-                docClone.ensureChildNodes().append(clone)
+                docClone.ensureChildNodes().add(clone)
             }
         }
         return clone

@@ -467,13 +467,13 @@ public class Tag <: Equatable<Tag> & ToString & Hashable {
         //  creates
         for (tagName in blockTags) {
             let tag: Tag = Tag(tagName)
-            tags.put(tag.tagName, tag)
+            tags.add(tag.tagName, tag)
         }
         for (tagName in inlineTags) {
             let tag: Tag = Tag(tagName)
             tag.isBlockValue = false
             tag.formatAsBlockValue = false
-            tags.put(tag.tagName, tag)
+            tags.add(tag.tagName, tag)
         }
 
         // mods:

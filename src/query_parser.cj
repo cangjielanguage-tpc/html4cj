@@ -48,7 +48,7 @@ class QueryParser <: ToString {
         tq.consumeWhitespace()
 
         if (tq.matchesAny(combinators)) { // if starts with a combinator, use root as elements
-            evals.append(StructuralEvaluatorRoot())
+            evals.add(StructuralEvaluatorRoot())
             combinator(tq.consume())
         } else {
             findElements()
@@ -118,7 +118,7 @@ class QueryParser <: ToString {
         } else {
             rootEval = currentEval
         }
-        evals.append(rootEval())
+        evals.add(rootEval())
     }
 
     private func consumeSubQuery(): String {
@@ -198,23 +198,23 @@ class QueryParser <: ToString {
         } else if (tq.matchChomp(":nth-last-of-type(")) {
             cssNthChild(true, true)
         } else if (tq.matchChomp(":first-child")) {
-            evals.append(EvaluatorIsFirstChild())
+            evals.add(EvaluatorIsFirstChild())
         } else if (tq.matchChomp(":last-child")) {
-            evals.append(EvaluatorIsLastChild())
+            evals.add(EvaluatorIsLastChild())
         } else if (tq.matchChomp(":first-of-type")) {
-            evals.append(EvaluatorIsFirstOfType())
+            evals.add(EvaluatorIsFirstOfType())
         } else if (tq.matchChomp(":last-of-type")) {
-            evals.append(EvaluatorIsLastOfType())
+            evals.add(EvaluatorIsLastOfType())
         } else if (tq.matchChomp(":only-child")) {
-            evals.append(EvaluatorIsOnlyChild())
+            evals.add(EvaluatorIsOnlyChild())
         } else if (tq.matchChomp(":only-of-type")) {
-            evals.append(EvaluatorIsOnlyOfType())
+            evals.add(EvaluatorIsOnlyOfType())
         } else if (tq.matchChomp(":empty")) {
-            evals.append(EvaluatorIsEmpty())
+            evals.add(EvaluatorIsEmpty())
         } else if (tq.matchChomp(":root")) {
-            evals.append(EvaluatorIsRoot())
+            evals.add(EvaluatorIsRoot())
         } else if (tq.matchChomp(":matchText")) {
-            evals.append(EvaluatorMatchText())
+            evals.add(EvaluatorMatchText())
         } else {
             // unhandled
             throw SelectorParseException("Could not parse query '${query}': unexpected token at '${tq.remainder()}'")
@@ -224,13 +224,13 @@ class QueryParser <: ToString {
     private func byId(): Unit {
         let id: String = tq.consumeCssIdentifier()
         Validate.notEmpty(id)
-        evals.append(EvaluatorId(id))
+        evals.add(EvaluatorId(id))
     }
 
     private func byClass(): Unit {
         let className: String = tq.consumeCssIdentifier()
         Validate.notEmpty(className)
-        evals.append(EvaluatorClass(className.strip()))
+        evals.add(EvaluatorClass(className.strip()))
     }
 
     private func byTag(): Unit {
@@ -240,15 +240,14 @@ class QueryParser <: ToString {
         // namespaces: wildcard match equals(tagName) or ending in ":"+tagName
         if (tagName.startsWith("*|")) {
             let plainTag: String = tagName[2..] // strip *|
-            evals.append(CombiningEvaluatorOr([EvaluatorTag(plainTag), EvaluatorTagEndsWith(tagName.replace("*|", ":"))]
-            ))
+            evals.add(CombiningEvaluatorOr([EvaluatorTag(plainTag), EvaluatorTagEndsWith(tagName.replace("*|", ":"))]))
         } else {
             // namespaces: if element name is "abc:def", selector must be "abc|def", so flip:
             if (tagName.contains("|")) {
                 tagName = tagName.replace("|", ":")
             }
 
-            evals.append(EvaluatorTag(tagName))
+            evals.add(EvaluatorTag(tagName))
         }
     }
 
@@ -260,23 +259,23 @@ class QueryParser <: ToString {
 
         if (cq.isEmpty()) {
             if (key.startsWith("^")) {
-                evals.append(EvaluatorAttributeStarting(key[1..]))
+                evals.add(EvaluatorAttributeStarting(key[1..]))
             } else {
-                evals.append(EvaluatorAttribute(key))
+                evals.add(EvaluatorAttribute(key))
             }
         } else {
             if (cq.matchChomp("=")) {
-                evals.append(EvaluatorAttributeWithValue(key, cq.remainder()))
+                evals.add(EvaluatorAttributeWithValue(key, cq.remainder()))
             } else if (cq.matchChomp("!=")) {
-                evals.append(EvaluatorAttributeWithValueNot(key, cq.remainder()))
+                evals.add(EvaluatorAttributeWithValueNot(key, cq.remainder()))
             } else if (cq.matchChomp("^=")) {
-                evals.append(EvaluatorAttributeWithValueStarting(key, cq.remainder()))
+                evals.add(EvaluatorAttributeWithValueStarting(key, cq.remainder()))
             } else if (cq.matchChomp("$=")) {
-                evals.append(EvaluatorAttributeWithValueEnding(key, cq.remainder()))
+                evals.add(EvaluatorAttributeWithValueEnding(key, cq.remainder()))
             } else if (cq.matchChomp("*=")) {
-                evals.append(EvaluatorAttributeWithValueContaining(key, cq.remainder()))
+                evals.add(EvaluatorAttributeWithValueContaining(key, cq.remainder()))
             } else if (cq.matchChomp("~=")) {
-                evals.append(EvaluatorAttributeWithValueMatching(key, Regex(cq.remainder())))
+                evals.add(EvaluatorAttributeWithValueMatching(key, Regex(cq.remainder())))
             } else {
                 throw SelectorParseException(
                     "Could not parse attribute query '${query}': unexpected token at '${cq.remainder()}'")
@@ -285,20 +284,20 @@ class QueryParser <: ToString {
     }
 
     private func allElements(): Unit {
-        evals.append(EvaluatorAllElements())
+        evals.add(EvaluatorAllElements())
     }
 
     // pseudo selectors :lt, :gt, :eq
     private func indexLessThan(): Unit {
-        evals.append(EvaluatorIndexLessThan(consumeIndex()))
+        evals.add(EvaluatorIndexLessThan(consumeIndex()))
     }
 
     private func indexGreaterThan(): Unit {
-        evals.append(EvaluatorIndexGreaterThan(consumeIndex()))
+        evals.add(EvaluatorIndexGreaterThan(consumeIndex()))
     }
 
     private func indexEquals(): Unit {
-        evals.append(EvaluatorIndexEquals(consumeIndex()))
+        evals.add(EvaluatorIndexEquals(consumeIndex()))
     }
 
     //pseudo selectors :first-child, :last-child, :nth-child, ...
@@ -333,15 +332,15 @@ class QueryParser <: ToString {
         }
         if (ofType) {
             if (backwards) {
-                evals.append(EvaluatorIsNthLastOfType(a, b))
+                evals.add(EvaluatorIsNthLastOfType(a, b))
             } else {
-                evals.append(EvaluatorIsNthOfType(a, b))
+                evals.add(EvaluatorIsNthOfType(a, b))
             }
         } else {
             if (backwards) {
-                evals.append(EvaluatorIsNthLastChild(a, b))
+                evals.add(EvaluatorIsNthLastChild(a, b))
             } else {
-                evals.append(EvaluatorIsNthChild(a, b))
+                evals.add(EvaluatorIsNthChild(a, b))
             }
         }
     }
@@ -357,7 +356,7 @@ class QueryParser <: ToString {
         tq.consume(":has")
         let subQuery: String = tq.chompBalanced(r'(', r')')
         Validate.notEmpty(subQuery, ":has(selector) sub-select must not be empty")
-        evals.append(StructuralEvaluatorHas(parse(subQuery)))
+        evals.add(StructuralEvaluatorHas(parse(subQuery)))
     }
 
     // pseudo selector :contains(text), containsOwn(text)
@@ -370,7 +369,7 @@ class QueryParser <: ToString {
         tq.consume(query)
         let searchText: String = TokenQueue.unescape(tq.chompBalanced(r'(', r')'))
         Validate.notEmpty(searchText, query + "(text) query must not be empty")
-        evals.append(if (own) {
+        evals.add(if (own) {
             EvaluatorContainsOwnText(searchText)
         } else {
             EvaluatorContainsText(searchText)
@@ -386,7 +385,7 @@ class QueryParser <: ToString {
         tq.consume(query)
         let searchText: String = TokenQueue.unescape(tq.chompBalanced(r'(', r')'))
         Validate.notEmpty(searchText, query + "(text) query must not be empty")
-        evals.append(if (own) {
+        evals.add(if (own) {
             EvaluatorContainsWholeOwnText(searchText)
         } else {
             EvaluatorContainsWholeText(searchText)
@@ -398,7 +397,7 @@ class QueryParser <: ToString {
         tq.consume(":containsData")
         let searchText: String = TokenQueue.unescape(tq.chompBalanced(r'(', r')'))
         Validate.notEmpty(searchText, ":containsData(text) query must not be empty")
-        evals.append(EvaluatorContainsData(searchText))
+        evals.add(EvaluatorContainsData(searchText))
     }
 
     // :matches(regex), matchesOwn(regex)
@@ -412,7 +411,7 @@ class QueryParser <: ToString {
         let regex: String = tq.chompBalanced(r'(', r')') // don't unescape, as regex bits will be escaped
         Validate.notEmpty(regex, query + "(regex) query must not be empty")
 
-        evals.append(if (own) {
+        evals.add(if (own) {
             EvaluatorMatchesOwn(Regex(regex))
         } else {
             EvaluatorMatches(Regex(regex))
@@ -430,8 +429,7 @@ class QueryParser <: ToString {
         let regex: String = tq.chompBalanced(r'(', r')') // don't unescape, as regex bits will be escaped
         Validate.notEmpty(regex, query + "(regex) query must not be empty")
 
-        evals.append(
-            if (own) {
+        evals.add(if (own) {
             EvaluatorMatchesWholeOwnText(Regex(regex))
         } else {
             EvaluatorMatchesWholeText(Regex(regex))
@@ -444,7 +442,7 @@ class QueryParser <: ToString {
         let subQuery: String = tq.chompBalanced(r'(', r')')
         Validate.notEmpty(subQuery, ":not(selector) subselect must not be empty")
 
-        evals.append(StructuralEvaluatorNot(parse(subQuery)))
+        evals.add(StructuralEvaluatorNot(parse(subQuery)))
     }
 
     public func toString(): String {

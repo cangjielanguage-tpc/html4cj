@@ -18,7 +18,7 @@ internal import std.collection.isEmpty
 internal import std.collection.map
 internal import std.collection.Set
 internal import std.convert.Parsable
-internal import std.format.Formatter
+internal import std.convert.Formattable
 internal import std.io.InputStream
 internal import std.io.IOException
 internal import std.math.abs
@@ -28,4 +28,5 @@ internal import std.regex.Regex
 internal import std.regex.RegexOption
 internal import std.sync.AtomicBool
 internal import std.sync.ReentrantMutex
-internal import std.unicode.UnicodeExtension
+internal import std.unicode.UnicodeRuneExtension
+internal import std.unicode.UnicodeStringExtension

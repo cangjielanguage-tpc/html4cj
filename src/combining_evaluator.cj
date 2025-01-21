@@ -14,7 +14,7 @@ abstract class CombiningEvaluator <: Evaluator {
 
     init(evaluators: Collection<Evaluator>) {
         this()
-        this.evaluators.appendAll(evaluators)
+        this.evaluators.add(all: evaluators)
         num = evaluators.size
     }
 
@@ -27,7 +27,7 @@ abstract class CombiningEvaluator <: Evaluator {
     }
 
     func replaceRightMostEvaluator(replacement: Evaluator): Unit {
-        evaluators.set(num - 1, replacement)
+        evaluators[num - 1] = replacement
     }
 
     func updateNumEvaluators(): Unit {
@@ -70,10 +70,10 @@ class CombiningEvaluatorOr <: CombiningEvaluator {
     init(evaluators: Collection<Evaluator>) {
         super()
         if (num > 1) {
-            this.evaluators.append(CombiningEvaluatorAnd(evaluators))
+            this.evaluators.add(CombiningEvaluatorAnd(evaluators))
         } else {
             // 0 or 1
-            this.evaluators.appendAll(evaluators)
+            this.evaluators.add(all: evaluators)
         }
         updateNumEvaluators()
     }
@@ -87,7 +87,7 @@ class CombiningEvaluatorOr <: CombiningEvaluator {
     }
 
     public func add(e: Evaluator): CombiningEvaluatorOr {
-        evaluators.append(e)
+        evaluators.add(e)
         updateNumEvaluators()
         this
     }

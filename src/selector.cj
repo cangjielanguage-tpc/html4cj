@@ -49,8 +49,8 @@ public class Selector {
         for (root in roots) {
             var found: Elements = select(evaluator, root)
             for (el in found.elementArr) {
-                if (seenElements.put(el, true) == None) {
-                    elements.elementArr.append(el)
+                if (seenElements.add(el, true) == None) {
+                    elements.elementArr.add(el)
                 }
             }
         }
@@ -71,7 +71,7 @@ public class Selector {
                 }
             }
             if (!found) {
-                output.elementArr.append(el)
+                output.elementArr.add(el)
             }
         }
         return output

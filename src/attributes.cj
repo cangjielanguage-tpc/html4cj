@@ -548,12 +548,14 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
             }
             match ((vals[i], that.vals[thatI])) {
                 case (None, None) => ()
-                case (Some(a: ToString), Some(b: ToString)) => if (a.toString() != b.toString()) {
-                    return false
-                }
-                case (Some(a: Object), Some(b: Object)) => if (!refEq(a, b)) {
-                    return false
-                }
+                case (Some(a: ToString), Some(b: ToString)) =>
+                    if (a.toString() != b.toString()) {
+                        return false
+                    }
+                case (Some(a: Object), Some(b: Object)) =>
+                    if (!refEq(a, b)) {
+                        return false
+                    }
                 case _ => return false
             }
         }
@@ -612,7 +614,7 @@ public class Attributes <: Iterable<Attribute> & Hashable & Equatable<Attributes
         var intList: ArrayList<String> = ArrayList<String>()
         for (i in 0..length) {
             if (!this.isInternalKey(keys[i])) {
-                intList.append(keys[i])
+                intList.add(keys[i])
             }
         }
         for (i in 0..intList.size) {

@@ -110,7 +110,8 @@ extend<T> ArrayList<T> where T <: Object {
     }
 }
 
-func binarySearch<T>(arr: Array<T>, key: T): Int64 where T <: Comparable<T> {
+func binarySearch<T>(array: Collection<T>, key: T): Int64 where T <: Comparable<T> {
+    var arr: Array<T> = array.toArray()
     var low = 0
     var high = arr.size - 1
     while (low <= high) {
