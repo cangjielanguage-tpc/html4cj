@@ -164,34 +164,38 @@ class Entities {
         // surrogate pairs, split implementation for efficiency on single char common case (saves creating strings, char[]):
         match (c) {
             case r'&' => accum.append("&amp;")
-            case r'\u{a0}' => if (escapeMode != EscapeMode.xhtml) {
-                accum.append("&nbsp;")
-            } else {
-                accum.append("&#xa0;")
-            }
+            case r'\u{a0}' =>
+                if (escapeMode != EscapeMode.xhtml) {
+                    accum.append("&nbsp;")
+                } else {
+                    accum.append("&#xa0;")
+                }
             case r'<' =>
                 // escape when in character data or when in a xml attribute val or XML syntax; not needed in html attr val
                 if (!inAttribute || escapeMode == EscapeMode.xhtml || out.syntax() == Syntax.xmlSyntax) {
-                accum.append("&lt;")
-            } else {
-                accum.append(c)
-            }
-            case r'>' => if (!inAttribute) {
-                accum.append("&gt;")
-            } else {
-                accum.append(c)
-            }
-            case r'"' => if (inAttribute) {
-                accum.append("&quot;")
-            } else {
-                accum.append(c)
-            }
+                    accum.append("&lt;")
+                } else {
+                    accum.append(c)
+                }
+            case r'>' =>
+                if (!inAttribute) {
+                    accum.append("&gt;")
+                } else {
+                    accum.append(c)
+                }
+            case r'"' =>
+                if (inAttribute) {
+                    accum.append("&quot;")
+                } else {
+                    accum.append(c)
+                }
             case r'\u{9}' | r'\u{a}' | r'\u{d}' => accum.append(c)
-            case _ => if (c < r'\u{20}' || !canEncode(out.coreCharset, c, None)) {
-                appendEncoded(accum, escapeMode, codePoint)
-            } else {
-                accum.append(c)
-            }
+            case _ =>
+                if (c < r'\u{20}' || !canEncode(out.coreCharset, c, None)) {
+                    appendEncoded(accum, escapeMode, codePoint)
+                } else {
+                    accum.append(c)
+                }
         }
     }
 
@@ -274,7 +278,7 @@ class Entities {
             nameVals[index] = name
 
             if (cp2 != empty) {
-                multipoints.put(name, "${cp1.toUnicodeChar()}${cp2.toUnicodeChar()}")
+                multipoints.add(name, "${cp1.toUnicodeChar()}${cp2.toUnicodeChar()}")
             }
             i++
         }

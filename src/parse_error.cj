@@ -82,7 +82,7 @@ public class ParseErrorList <: Iterable<ParseError> {
     }
 
     func add(err: ParseError): Unit {
-        arr.append(err)
+        arr.add(err)
     }
 
     func getMaxSize(): Int64 {
@@ -102,7 +102,7 @@ public class ParseErrorList <: Iterable<ParseError> {
     }
 
     public func clone(): ParseErrorList {
-        return ParseErrorList(this).apply<ParseErrorList> {it => it.arr.appendAll(this.arr)}
+        return ParseErrorList(this).apply<ParseErrorList> {it => it.arr.add(all: this.arr)}
     }
 
     public func iterator(): Iterator<ParseError> {

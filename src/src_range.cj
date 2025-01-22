@@ -196,7 +196,7 @@ public class SrcPosition <: Hashable & Equatable<SrcPosition> & ToString {
     }
 
     public operator func ==(that: SrcPosition): Bool {
-        return refEq(this, that) || (posInt == that.posInt && lineNumberInt == that.lineNumberInt && columnNumberInt ==
-            that.columnNumberInt)
+        return refEq(this, that) || (posInt == that.posInt && lineNumberInt == that.lineNumberInt && columnNumberInt == that
+            .columnNumberInt)
     }
 }

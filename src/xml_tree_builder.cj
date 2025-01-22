@@ -14,7 +14,7 @@ class XmlTreeBuilder <: TreeBuilder {
 
     protected override func initialiseParse(input: StringReader, baseUri: String, parser: Parser): Unit {
         super.initialiseParse(input, baseUri, parser)
-        stack?.append(doc()) // place the document onto the stack. differs from HtmlTreeBuilder (not on stack)
+        stack?.add(doc()) // place the document onto the stack. differs from HtmlTreeBuilder (not on stack)
         doc().outputSettings().syntax(Syntax.xmlSyntax).escapeMode(EscapeMode.xhtml).prettyPrint(false) // as XML, we don't understand what whitespace is significant or not
     }
 
@@ -60,7 +60,7 @@ class XmlTreeBuilder <: TreeBuilder {
                 tag.setSelfClosing()
             }
         } else {
-            stack?.append(el)
+            stack?.add(el)
         }
         return el
     }
@@ -131,7 +131,7 @@ class XmlTreeBuilder <: TreeBuilder {
 
         for (pos in stack().size - 1..=0 : -1) {
             let next: Element = stack()[pos]
-            stack?.remove(pos)
+            stack?.remove(at: pos)
             if (firstFound != None) {
                 if (next == firstFound()) {
                     onNodeClosed(next, endTag)

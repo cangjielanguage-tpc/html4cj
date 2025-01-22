@@ -238,7 +238,7 @@ public open class Element <: Node & Equatable<Element> {
         var parents: Elements = Elements()
         var parent: ?Element = this.parentElement()
         while (parent != None && !parent().isNodeNew("#root")) {
-            parents.elementArr.append(parent())
+            parents.elementArr.add(parent())
             parent = parent().parentElement()
         }
         return parents
@@ -288,7 +288,7 @@ public open class Element <: Node & Equatable<Element> {
         for (i in 0..size) {
             let node: Node = childNodesValue[i]
             match (node) {
-                case v: Element => children.append(v)
+                case v: Element => children.add(v)
                 case _ => ()
             }
         }
@@ -304,7 +304,7 @@ public open class Element <: Node & Equatable<Element> {
         var textNodes: ArrayList<TextNode> = ArrayList<TextNode>()
         for (node in childNodesValue) {
             match (node) {
-                case v: TextNode => textNodes.append(v)
+                case v: TextNode => textNodes.add(v)
                 case _ => ()
             }
         }
@@ -320,7 +320,7 @@ public open class Element <: Node & Equatable<Element> {
         var dataNodes: ArrayList<DataNode> = ArrayList<DataNode>()
         for (node in childNodesValue) {
             match (node) {
-                case v: DataNode => dataNodes.append(v)
+                case v: DataNode => dataNodes.add(v)
                 case _ => ()
             }
         }
@@ -443,7 +443,7 @@ public open class Element <: Node & Equatable<Element> {
         // was - Node#addChildren(child). short-circuits an array create and a loop.
         reparentChild(child)
         ensureChildNodes()
-        childNodesValue.append(child)
+        childNodesValue.add(child)
         child.setSiblingIndex(childNodesValue.size - 1)
         return this
     }
@@ -732,7 +732,7 @@ public open class Element <: Node & Equatable<Element> {
         var siblings: Elements = Elements(elements.size - 1)
         for (el in elements) {
             if (el != this) {
-                siblings.elementArr.append(el)
+                siblings.elementArr.add(el)
             }
         }
         return siblings
@@ -798,7 +798,7 @@ public open class Element <: Node & Equatable<Element> {
         if (parentNodeAll == None) {
             return els
         }
-        els.elementArr.append(this)
+        els.elementArr.add(this)
         if (next) {
             return els.nextAll()
         } else {
@@ -1372,8 +1372,9 @@ public open class Element <: Node & Equatable<Element> {
             if (StringUtil.isWhitespace(classAttr[i])) {
                 if (inClassBool) {
                     // white space ends a class name, compare it with the requested one, ignore case
-                    if (i - start == wantLenInt && classAttr[start..start + wantLenInt].toLower().equals(
-                        className[..wantLenInt].toLower())) {
+                    if (i - start == wantLenInt && classAttr[start..start + wantLenInt]
+                        .toLower()
+                        .equals(className[..wantLenInt].toLower())) {
                         return true
                     }
                     inClassBool = false
@@ -1399,7 +1400,7 @@ public open class Element <: Node & Equatable<Element> {
      */
     public func addClass(className: String): Element {
         var classes: Set<String> = classNames()
-        classes.put(className)
+        classes.add(className)
         classNames(classes)
         return this
     }
@@ -1428,7 +1429,7 @@ public open class Element <: Node & Equatable<Element> {
         if (classes.contains(className)) {
             classes.remove(className)
         } else {
-            classes.put(className)
+            classes.add(className)
         }
         classNames(classes)
         return this
@@ -1509,8 +1510,8 @@ public open class Element <: Node & Equatable<Element> {
 
     protected open override func outerHtmlTail(accum: StringBuilder, depth: Int64, out: DocumentOutputSettings): Unit {
         if (!(childNodesValue.isEmpty() && tagValue.isSelfClosing())) {
-            if (out.prettyPrint() && (!childNodesValue.isEmpty() && (tagValue.formatAsBlock() || (out.outline() && (childNodesValue.
-                size > 1 || (childNodesValue.size == 1 && (childNodesValue[0] is Element))))))) {
+            if (out.prettyPrint() && (!childNodesValue.isEmpty() && (tagValue.formatAsBlock() || (out.outline() && (childNodesValue
+                .size > 1 || (childNodesValue.size == 1 && (childNodesValue[0] is Element))))))) {
                 indent(accum, depth, out)
             }
             accum.append("</")
@@ -1575,7 +1576,7 @@ public open class Element <: Node & Equatable<Element> {
             clone.attributesValue = None
         }
         clone.childNodesValue = ArrayList<Node>(childNodesValue.size)
-        clone.childNodesValue.appendAll(childNodesValue)
+        clone.childNodesValue.add(all: childNodesValue)
         return clone
     }
 

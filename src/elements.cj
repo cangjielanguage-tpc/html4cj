@@ -49,7 +49,7 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
     public func clone(): Elements {
         let clone: Elements = Elements(elementsValue.size)
         for (e in elementsValue) {
-            clone.elementsValue.append(e.clone())
+            clone.elementsValue.add(e.clone())
         }
         return clone
     }
@@ -96,7 +96,7 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
         var attrs: ArrayList<String> = ArrayList<String>(elementsValue.size)
         for (element in elementsValue) {
             if (element.hasAttr(attributeKey)) {
-                attrs.append(element.attr(attributeKey))
+                attrs.add(element.attr(attributeKey))
             }
         }
         return attrs
@@ -249,7 +249,7 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
         var texts: ArrayList<String> = ArrayList<String>(elementsValue.size)
         for (el in elementsValue) {
             if (el.hasText()) {
-                texts.append(el.text())
+                texts.add(el.text())
             }
         }
         return texts
@@ -588,9 +588,9 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
                     break
                 }
                 if (eval.isNone()) {
-                    els.elementsValue.append(sib())
+                    els.elementsValue.add(sib())
                 } else if (sib().check(eval())) {
-                    els.elementsValue.append(sib())
+                    els.elementsValue.add(sib())
                 }
                 e = sib()
             } while (all)
@@ -668,7 +668,7 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
         var forms: ArrayList<FormElement> = ArrayList<FormElement>()
         for (el in elementsValue) {
             if (el is FormElement) {
-                forms.append((el as FormElement)())
+                forms.add((el as FormElement)())
             }
         }
         return forms
@@ -709,7 +709,7 @@ public class Elements <: ToString & Iterable<Element> & Equatable<Elements> {
                 var node: Node = el.childNode(i)
                 if (node is T) {
                     var comment: T = (node as T)()
-                    nodes.append(comment)
+                    nodes.add(comment)
                 }
             }
         }
@@ -741,8 +741,8 @@ class ArraySet<T> where T <: Hashable & Equatable<T> {
     let set: HashSet<T> = HashSet<T>()
     let arr: ArrayList<T> = ArrayList<T>()
     func put(e: T): Bool {
-        if (set.put(e)) {
-            arr.append(e)
+        if (set.add(e)) {
+            arr.add(e)
             return true
         }
         return false

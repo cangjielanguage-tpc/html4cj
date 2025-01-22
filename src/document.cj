@@ -253,7 +253,7 @@ public class Document <: Element & Equatable<Document> {
         clone.tagValue = this.tagValue
         var listNode: ArrayList<Node> = ArrayList<Node>()
         for (n in this.childNodesValue) {
-            listNode.append(n.clone())
+            listNode.add(n.clone())
         }
         clone.childNodesValue = listNode
         clone.attributesValue = match (attributesValue) {

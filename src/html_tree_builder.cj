@@ -198,7 +198,7 @@ class HtmlTreeBuilder <: TreeBuilder {
             }
             root = Element(tagFor(contextTag, settings()), baseUri)
             doc?.appendChild((root() as Node)())
-            stack?.append(root())
+            stack?.add(root())
             resetInsertionMode()
 
             // setup form element to nearest form on context (up ancestor chain). ensures form controls are associated
@@ -289,12 +289,14 @@ class HtmlTreeBuilder <: TreeBuilder {
 
     func error(state: HtmlTreeBuilderState): Unit {
         if (parser().getErrors().canAddError()) {
-            parser().getErrors().add(
-                ParseError(
-                    reader(),
-                    "Unexpected ${currentToken().tokenType()} token [${currentToken()}] when in state [${state}]"
+            parser()
+                .getErrors()
+                .add(
+                    ParseError(
+                        reader(),
+                        "Unexpected ${currentToken().tokenType()} token [${currentToken()}] when in state [${state}]"
+                    )
                 )
-            )
         }
     }
 
@@ -311,7 +313,7 @@ class HtmlTreeBuilder <: TreeBuilder {
         // when the spec expects an empty tag, will directly hit insertEmpty, so won't generate this fake end tag.
         if (startTag.isSelfClosing()) {
             let el: Element = insertEmpty(startTag)
-            stack?.append(el)
+            stack?.add(el)
             tokeniser?.transition(TokeniserState.Data) // handles <script />, otherwise needs breakout steps from script data
             tokeniser?.emit(emptyEnd().reset().name(el.tagName())) // ensure we get out of whatever state we are in. emitted for yielded processing
             return el
@@ -335,12 +337,12 @@ class HtmlTreeBuilder <: TreeBuilder {
 
     func insert(el: Element): Unit {
         insertNode(el, None)
-        stack?.append(el)
+        stack?.add(el)
     }
 
     private func insert(el: Element, token: ?Token): Unit {
         insertNode(el, token)
-        stack?.append(el)
+        stack?.add(el)
     }
 
     func insertEmpty(startTag: StartTagToken): Element {
@@ -373,7 +375,7 @@ class HtmlTreeBuilder <: TreeBuilder {
 
         insertNode(el, startTag)
         if (onStackBool) {
-            stack?.append(el)
+            stack?.add(el)
         }
         return el
     }
@@ -421,11 +423,11 @@ class HtmlTreeBuilder <: TreeBuilder {
 
     func pop(): Element {
         let size: Int64 = stack().size
-        return stack().remove(size - 1)
+        return stack().remove(at: size - 1)
     }
 
     func push(element: Element): Unit {
-        stack?.append(element)
+        stack?.add(element)
     }
 
     func getStack(): ArrayList<Element> {
@@ -492,7 +494,7 @@ class HtmlTreeBuilder <: TreeBuilder {
         for (pos in stack().size - 1..=0 : -1) {
             let next: Element = stack()[pos]
             if (next == el) {
-                stack?.remove(pos)
+                stack?.remove(at: pos)
                 return true
             }
         }
@@ -502,7 +504,7 @@ class HtmlTreeBuilder <: TreeBuilder {
     func popStackToClose(elName: String): ?Element {
         for (pos in stack().size - 1..=0 : -1) {
             let el: Element = stack()[pos]
-            stack?.remove(pos)
+            stack?.remove(at: pos)
             if (el.normalName().equals(elName)) {
                 match (currentToken) {
                     case Some(v: EndTagToken) => onNodeClosed(el, v)
@@ -518,7 +520,7 @@ class HtmlTreeBuilder <: TreeBuilder {
     func popStackToClose(elNames: Array<String>): Unit {
         for (pos in stack().size - 1..=0 : -1) {
             let next: Element = stack()[pos]
-            stack?.remove(pos)
+            stack?.remove(at: pos)
             if (inSorted(next.normalName(), elNames)) {
                 break
             }
@@ -531,7 +533,7 @@ class HtmlTreeBuilder <: TreeBuilder {
             if (next.normalName().equals(elName)) {
                 break
             } else {
-                stack?.remove(pos)
+                stack?.remove(at: pos)
             }
         }
     }
@@ -554,7 +556,7 @@ class HtmlTreeBuilder <: TreeBuilder {
             if (nodeNames.contains(next.normalName()) || next.normalName().equals("html")) {
                 break
             } else {
-                stack?.remove(pos)
+                stack?.remove(at: pos)
             }
         }
     }
@@ -573,7 +575,7 @@ class HtmlTreeBuilder <: TreeBuilder {
     func insertOnStackAfter(after: Element, inEle: Element): Unit {
         let i: Int64 = stack().lastIndexOf(after)
         Validate.isTrue(i != -1)
-        stack?.insert(i + 1, inEle)
+        stack?.add(inEle, at: i + 1)
     }
 
     func replaceOnStack(out: Element, inEle: Element): Unit {
@@ -583,12 +585,12 @@ class HtmlTreeBuilder <: TreeBuilder {
     private func replaceInQueue(queue: ArrayList<Element>, out: Element, inEle: Element): Unit {
         let i: Int64 = queue.lastIndexOf(out)
         Validate.isTrue(i != -1)
-        queue.set(i, inEle)
+        queue[i] = inEle
     }
     private func replaceInQueue(queue: ArrayList<?Element>, out: Element, inEle: Element): Unit {
         for (i in queue.size - 1..=0 : -1) {
             if (queue[i] == out) {
-                queue.set(i, inEle)
+                queue[i] = inEle
                 return
             }
         }
@@ -639,11 +641,12 @@ class HtmlTreeBuilder <: TreeBuilder {
         var needBreakLoop = true
         match (name) {
             case "select" => transition(HtmlTreeBuilderState.InSelect)
-            case "td" | "th" => if (!last) {
-                transition(HtmlTreeBuilderState.InCell)
-            } else {
-                needBreakLoop = false
-            }
+            case "td" | "th" =>
+                if (!last) {
+                    transition(HtmlTreeBuilderState.InCell)
+                } else {
+                    needBreakLoop = false
+                }
             case "tr" => transition(HtmlTreeBuilderState.InRow)
             case "tbody" | "thead" | "tfoot" => transition(HtmlTreeBuilderState.InTableBody)
             case "caption" => transition(HtmlTreeBuilderState.InCaption)
@@ -653,18 +656,19 @@ class HtmlTreeBuilder <: TreeBuilder {
                 let tmplState: ?HtmlTreeBuilderState = currentTemplateMode()
                 Validate.notNull(tmplState, "Bug: no template insertion mode on stack!")
                 transition(tmplState())
-            case "head" => if (!last) {
-                transition(HtmlTreeBuilderState.InHead)
-            } else {
-                needBreakLoop = false
-            }
+            case "head" =>
+                if (!last) {
+                    transition(HtmlTreeBuilderState.InHead)
+                } else {
+                    needBreakLoop = false
+                }
             case "body" => transition(HtmlTreeBuilderState.InBody)
             case "frameset" => transition(HtmlTreeBuilderState.InFrameset)
             case "html" => transition(
                 match (headElement) {
-                case None => HtmlTreeBuilderState.BeforeHead
-                case _ => HtmlTreeBuilderState.AfterHead
-            })
+                    case None => HtmlTreeBuilderState.BeforeHead
+                    case _ => HtmlTreeBuilderState.AfterHead
+                })
             case _ => needBreakLoop = false
         }
         return needBreakLoop
@@ -673,7 +677,7 @@ class HtmlTreeBuilder <: TreeBuilder {
     /* Places the body back onto the stack and moves to InBody, for cases in AfterBody / AfterAfterBody when more content comes */
     func resetBody(): Unit {
         if (!onStack("body")) {
-            stack?.append(doc().body())
+            stack?.add(doc().body())
         }
         transition(HtmlTreeBuilderState.InBody)
     }
@@ -855,7 +859,7 @@ class HtmlTreeBuilder <: TreeBuilder {
     func removeLastFormattingElement(): ?Element {
         let size: Int64 = formattingElements.size
         if (size > 0) {
-            return formattingElements.remove(size - 1)
+            return formattingElements.remove(at: size - 1)
         } else {
             return None
         }
@@ -864,7 +868,7 @@ class HtmlTreeBuilder <: TreeBuilder {
     // active formatting elements
     func pushActiveFormattingElements(inEle: Element): Unit {
         checkActiveFormattingElements(inEle)
-        formattingElements.append(inEle)
+        formattingElements.add(inEle)
     }
 
     func pushWithBookmark(inEle: Element, bookmark: Int64): Unit {
@@ -872,9 +876,9 @@ class HtmlTreeBuilder <: TreeBuilder {
 
         // catch any range errors and assume bookmark is incorrect - saves a redundant range check.
         try {
-            formattingElements.insert(bookmark, inEle)
+            formattingElements.add(inEle, at: bookmark)
         } catch (e: IndexOutOfBoundsException) {
-            formattingElements.append(inEle)
+            formattingElements.add(inEle)
         }
     }
 
@@ -898,7 +902,7 @@ class HtmlTreeBuilder <: TreeBuilder {
             }
 
             if (numSeen == 3) {
-                formattingElements.remove(pos)
+                formattingElements.remove(at: pos)
                 break
             }
         }
@@ -958,7 +962,7 @@ class HtmlTreeBuilder <: TreeBuilder {
             insert(newEl)
 
             // 10. replace entry withentry
-            formattingElements.set(pos, newEl)
+            formattingElements[pos] = newEl
 
             // 11
             if (pos == size - 1) {
@@ -982,7 +986,7 @@ class HtmlTreeBuilder <: TreeBuilder {
         for (pos in formattingElements.size - 1..=0 : -1) {
             let next: ?Element = formattingElements[pos]
             if (el.refEq(next)) {
-                formattingElements.remove(pos)
+                formattingElements.remove(at: pos)
                 break
             }
         }
@@ -1010,7 +1014,7 @@ class HtmlTreeBuilder <: TreeBuilder {
     }
 
     func insertMarkerToFormattingElements(): Unit {
-        formattingElements.append(None)
+        formattingElements.add(None)
     }
 
     func insertInFosterParent(inNode: Node): Unit {
@@ -1038,12 +1042,12 @@ class HtmlTreeBuilder <: TreeBuilder {
 
     // Template Insertion Mode stack
     func pushTemplateMode(state: HtmlTreeBuilderState): Unit {
-        tmplInsertMode.append(state)
+        tmplInsertMode.add(state)
     }
 
     func popTemplateMode(): ?HtmlTreeBuilderState {
         if (tmplInsertMode.size > 0) {
-            return tmplInsertMode.remove(tmplInsertMode.size - 1)
+            return tmplInsertMode.remove(at: tmplInsertMode.size - 1)
         } else {
             return None
         }

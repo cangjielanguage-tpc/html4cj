@@ -541,9 +541,10 @@ class InBody <: HtmlTreeBuilderState {
                 return false
             case Some(StartTagType) => return inBodyStartTag(tk, builder)
             case Some(EndTagType) => return inBodyEndTag(tk, builder)
-            case Some(EOFType) => if (builder.templateModeSize() > 0) {
-                return builder.process(tk, InTemplate)
-            }
+            case Some(EOFType) =>
+                if (builder.templateModeSize() > 0) {
+                    return builder.process(tk, InTemplate)
+                }
             case _ => () // stop parsing
         }
         return true
@@ -697,7 +698,7 @@ class InBody <: HtmlTreeBuilderState {
 
             // pop up to html element
             while (stack.size > 1) {
-                stack.remove(stack.size - 1)
+                stack.remove(at: stack.size - 1)
             }
             builder.insert(startTag)
             builder.transition(InFrameset)
@@ -1456,7 +1457,7 @@ class InTableText <: HtmlTreeBuilderState {
                 builder.error(this)
                 return false
             } else {
-                builder.getPendingTableCharacters().append(c.getData())
+                builder.getPendingTableCharacters().add(c.getData())
             }
         } else {
             if (builder.getPendingTableCharacters().size > 0) {
@@ -1545,21 +1546,23 @@ class InColumnGroup <: HtmlTreeBuilderState {
                 let endTag = tk.asEndTag()
                 let name = endTag.normalName()
                 match (name) {
-                    case "colgroup" => if (!builder.currentElementIs(name)) {
-                        builder.error(this)
-                        return false
-                    } else {
-                        builder.pop()
-                        builder.transition(InTable)
-                    }
+                    case "colgroup" =>
+                        if (!builder.currentElementIs(name)) {
+                            builder.error(this)
+                            return false
+                        } else {
+                            builder.pop()
+                            builder.transition(InTable)
+                        }
                     case "template" => builder.process(tk, InHead)
                     case _ => return anythingElse(tk, builder)
                 }
-            case Some(EOFType) => if (builder.currentElementIs("html")) {
-                return true // stop parsing; frag case
-            } else {
-                return anythingElse(tk, builder)
-            }
+            case Some(EOFType) =>
+                if (builder.currentElementIs("html")) {
+                    return true // stop parsing; frag case
+                } else {
+                    return anythingElse(tk, builder)
+                }
             case _ => return anythingElse(tk, builder)
         }
         return true
@@ -1797,9 +1800,10 @@ class InSelect <: HtmlTreeBuilderState {
                 return false
             case Some(StartTagType) => return processStartTag(tk, builder)
             case Some(EndTagType) => return processEndTag(tk, builder)
-            case Some(EOFType) => if (!builder.currentElementIs("html")) {
-                builder.error(this)
-            }
+            case Some(EOFType) =>
+                if (!builder.currentElementIs("html")) {
+                    builder.error(this)
+                }
             case _ => return anythingElse(tk, builder)
         }
         return true
@@ -1853,18 +1857,20 @@ class InSelect <: HtmlTreeBuilderState {
                 } else {
                     builder.error(this)
                 }
-            case "option" => if (builder.currentElementIs("option")) {
-                builder.pop()
-            } else {
-                builder.error(this)
-            }
-            case "select" => if (!builder.inSelectScope(name)) {
-                builder.error(this)
-                return false
-            } else {
-                builder.popStackToClose(name)
-                builder.resetInsertionMode()
-            }
+            case "option" =>
+                if (builder.currentElementIs("option")) {
+                    builder.pop()
+                } else {
+                    builder.error(this)
+                }
+            case "select" =>
+                if (!builder.inSelectScope(name)) {
+                    builder.error(this)
+                    return false
+                } else {
+                    builder.popStackToClose(name)
+                    builder.resetInsertionMode()
+                }
             case "template" => return builder.process(tk, InHead)
             case _ => return anythingElse(tk, builder)
         }
@@ -2112,7 +2118,10 @@ class AfterAfterFrameset <: HtmlTreeBuilderState {
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
         if (tk.isComment()) {
             builder.insert(tk.asComment())
-        } else if (tk.isDoctype() || isWhitespace(tk) || (tk.isStartTag() && tk.asStartTag().normalName().equals("html"))) {
+        } else if (tk.isDoctype() || isWhitespace(tk) || (tk.isStartTag() && tk
+            .asStartTag()
+            .normalName()
+            .equals("html"))) {
             return builder.process(tk, InBody)
         } else if (tk.isEOF()) {
         // nice work chuck

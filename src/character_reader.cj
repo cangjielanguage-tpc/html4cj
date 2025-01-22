@@ -230,12 +230,12 @@ class CharacterReader {
             let linePos = newlinePositions()[index]
             lineNumberOffset += index // the num lines we've read up to
             newlinePositions().clear()
-            newlinePositions().append(linePos) // roll the last read pos to first, for cursor num after buffer
+            newlinePositions().add(linePos) // roll the last read pos to first, for cursor num after buffer
         }
 
         for (i in bufPos..bufLength) {
             if (charBuf[i] == r'\n') {
-                newlinePositions?.append(1 + readerPos + i)
+                newlinePositions?.add(1 + readerPos + i)
             }
         }
     }
