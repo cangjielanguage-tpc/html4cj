@@ -316,17 +316,17 @@ class QueryParser <: ToString {
         } else if (mAB.isSome()) {
             let group = mAB()
             (if (group.groupNumber() >= 3) {
-                    Int64.parse(REPLACE.matcher(group.matchStr(1)).replace(""))
+                    Int64.parse(REPLACE.matcher(group.matchString(1)).replace(""))
                 } else {
                     1
                 }, if (group.groupNumber() >= 4) {
-                    Int64.parse(REPLACE.matcher(group.matchStr(4)).replace(""))
+                    Int64.parse(REPLACE.matcher(group.matchString(4)).replace(""))
                 } else {
                     0
                 })
         } else if (mB.isSome()) {
             let group = mB()
-            (0, Int64.parse(REPLACE.matcher(group.matchStr(0)).replace("")))
+            (0, Int64.parse(REPLACE.matcher(group.matchString(0)).replace("")))
         } else {
             throw SelectorParseException("Could not parse nth-index '${argS}': unexpected format")
         }
