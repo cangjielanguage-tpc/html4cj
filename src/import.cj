@@ -3,8 +3,8 @@
  */
 package html4cj
 
-internal import encoding.url.URL
-internal import encoding.url.UrlSyntaxException
+internal import stdx.encoding.url.URL
+internal import stdx.encoding.url.UrlSyntaxException
 internal import std.collection.ArrayList
 internal import std.collection.collectArray
 internal import std.collection.collectArrayList
