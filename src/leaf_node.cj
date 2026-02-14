@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package html4cj
+package cangjie_tpc::html4cj
 
 public abstract class LeafNode <: Node {
     // either a string value, or an attribute map (in the rare case multiple attributes are set)

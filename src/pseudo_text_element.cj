@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package html4cj
+package cangjie_tpc::html4cj
 
 public class PseudoTextElement <: Element {
     public init(tag: Tag, baseUri: String, attributes: Attributes) {

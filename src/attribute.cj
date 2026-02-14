@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package html4cj
+package cangjie_tpc::html4cj
 
 /*
  * A single key + value attribute. (Only used for presentation.)
@@ -197,7 +197,7 @@ public class Attribute <: Hashable & Equatable<Attribute> & ToString {
     static func getValidKey(key: String, syntaxEnum: Syntax): ?String {
         // we consider HTML attributes to always be valid. XML checks key validity
         var keyNew: String = key.replace("\u{0}", "") // cangjie regex don't let \u{0} input
-        if (syntaxEnum == Syntax.xmlSyntax && Matcher(xmlKeyValid, keyNew).fullMatch().isNone()) {
+        if (syntaxEnum == Syntax.xmlSyntax && Matcher(xmlKeyValid, keyNew).fullMatch().isNone()) { /*cjlint-ignore !G.EXP.03 */
             keyNew = xmlKeyReplace.matcher(keyNew).replaceAll("")
             match (Matcher(xmlKeyValid, keyNew).fullMatch()) {
                 case None => return None

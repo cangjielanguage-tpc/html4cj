@@ -3,9 +3,9 @@
 </div>
 
 <p align="center">
-<img alt="" src="https://img.shields.io/badge/release-v1.0.3-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/release-v1.1.0-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v1.0.0-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v1.1.0-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjcov-91.5%25-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
@@ -47,7 +47,7 @@
 
 ### 接口说明
 
-主要是核心类和成员函数说明，详情见 [API](./doc/feature_api.md)
+主要是核心类和成员函数说明，详情见 [API](https://gitcode.com/Cangjie-TPC/html4cj/blob/develop/doc/feature_api.md)
 
 ## <img alt="" src="./doc/assets/readme-icon-compile.png" style="display: inline-block;" width=3%/> 使用说明
 
@@ -69,7 +69,7 @@
 示例代码如下：
 
 ```cangjie
-import html4cj.*
+import cangjie_tpc::html4cj.*
 
 main(): Int64 {
     var doc: Document = Html4cj.parse("<a href=/foo>Hello</a>", "http://127.0.0.1/")
@@ -113,7 +113,7 @@ pass6
 
 ## 开源协议
 
-本项目基于 [MIT License](LICENSE) , 请自由享受和参与开源
+本项目基于 [MIT License](https://gitcode.com/Cangjie-TPC/html4cj/blob/develop/LICENSE) , 请自由享受和参与开源
 
 ## <img alt="" src="./doc/assets/readme-icon-contribute.png" style="display: inline-block;" width=3%/> 参与贡献
 

@@ -1,12 +1,12 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package html4cj
+package cangjie_tpc::html4cj
 
 abstract class TokeniserState <: ToString {
     static let nullChar: Rune = r'\u{0}'
-    public static let attributeNameCharsSorted = [r'\t', r'\n', r'\f', r'\r', r' ', r'"', r'\'', r'/', r'<', r'=', r'>']
-    public static let attributeValueUnquoted = [
+    public static let attributeNameCharsSorted: Array<Rune> = [r'\t', r'\n', r'\f', r'\r', r' ', r'"', r'\'', r'/', r'<', r'=', r'>']
+    public static let attributeValueUnquoted: Array<Rune> = [
         nullChar,
         r'\t',
         r'\n',

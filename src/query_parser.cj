@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package html4cj
+package cangjie_tpc::html4cj
 
 class QueryParser <: ToString {
     private static let combinators: Array<Rune> = [r',', r'>', r'+', r'~', r' ']
@@ -150,7 +150,7 @@ class QueryParser <: ToString {
             byId()
         } else if (tq.matchChomp(".")) {
             byClass()
-        } else if (tq.matchesWord() || tq.matches("*|")) {
+        } else if (tq.matchesWord() || tq.matches("*|")) { /*cjlint-ignore !G.EXP.03 */
             byTag()
         } else if (tq.matches("[")) {
             byAttribute()

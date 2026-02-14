@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package html4cj
+package cangjie_tpc::html4cj
 
 /*
  * The Tree Builder's current state. Each state embodies the processing for the state, and transitions to other states.
@@ -229,7 +229,7 @@ class Constants {
 let inSorted = StringUtil.inSorted
 
 class Initial <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "Initial"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -260,7 +260,7 @@ class Initial <: HtmlTreeBuilderState {
 }
 
 class BeforeHtml <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "BeforeHtml"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -293,7 +293,7 @@ class BeforeHtml <: HtmlTreeBuilderState {
 }
 
 class BeforeHead <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "BeforeHead"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -325,7 +325,7 @@ class BeforeHead <: HtmlTreeBuilderState {
 }
 
 class InHead <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "InHead"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -353,7 +353,7 @@ class InHead <: HtmlTreeBuilderState {
             let el = builder.insertEmpty(start)
 
             // jsoup special: update base the first time it is seen
-            if (name.equals("base") && el.hasAttr("href")) {
+            if (name.equals("base") && el.hasAttr("href")) { /*cjlint-ignore !G.EXP.03 */
                 builder.maybeSetBaseUri(el)
             }
         } else if (name.equals("meta")) {
@@ -421,7 +421,7 @@ class InHead <: HtmlTreeBuilderState {
 }
 
 class InHeadNoscript <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "InHeadNoscript"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -459,7 +459,7 @@ class InHeadNoscript <: HtmlTreeBuilderState {
 }
 
 class AfterHead <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "AfterHead"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -517,7 +517,7 @@ class AfterHead <: HtmlTreeBuilderState {
 }
 
 class InBody <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "InBody"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -660,7 +660,7 @@ class InBody <: HtmlTreeBuilderState {
         var stack: ArrayList<Element>
         builder.error(this)
         stack = builder.getStack()
-        if (stack.size == 1 || (stack.size > 2 && !stack[1].normalName().equals("body")) || builder.onStack("template")) {
+        if (stack.size == 1 || (stack.size > 2 && !stack[1].normalName().equals("body")) || builder.onStack("template")) { /*cjlint-ignore !G.EXP.03 */
             // only in fragment case
             return false // ignore
         } else {
@@ -706,7 +706,7 @@ class InBody <: HtmlTreeBuilderState {
         return true
     }
     private func inBodyStartTagForm(builder: HtmlTreeBuilder, startTag: StartTagToken): Bool {
-        if (builder.getFormElement().isSome() && !builder.onStack("template")) {
+        if (builder.getFormElement().isSome() && !builder.onStack("template")) { /*cjlint-ignore !G.EXP.03 */
             builder.error(this)
             return false
         }
@@ -1300,7 +1300,7 @@ class InBody <: HtmlTreeBuilderState {
 }
 
 class Text <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "Text"
     }
 
@@ -1325,7 +1325,7 @@ class Text <: HtmlTreeBuilderState {
 }
 
 class InTable <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "InTable"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -1426,7 +1426,7 @@ class InTable <: HtmlTreeBuilderState {
             }
         } else if (name.equals("form")) {
             builder.error(this)
-            if (builder.getFormElement().isSome() || builder.onStack("template")) {
+            if (builder.getFormElement().isSome() || builder.onStack("template")) { /*cjlint-ignore !G.EXP.03 */
                 return false
             } else {
                 builder.insertForm(startTag, false, false) // not added to stack. can associate to template
@@ -1447,7 +1447,7 @@ class InTable <: HtmlTreeBuilderState {
 }
 
 class InTableText <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "InTableText"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -1486,7 +1486,7 @@ class InTableText <: HtmlTreeBuilderState {
 }
 
 class InCaption <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "InCaption"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -1523,7 +1523,7 @@ class InCaption <: HtmlTreeBuilderState {
 }
 
 class InColumnGroup <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "InColumnGroup"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -1581,7 +1581,7 @@ class InColumnGroup <: HtmlTreeBuilderState {
 }
 
 class InTableBody <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "InTableBody"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -1648,7 +1648,7 @@ class InTableBody <: HtmlTreeBuilderState {
 }
 
 class InRow <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "InRow"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -1718,7 +1718,7 @@ class InRow <: HtmlTreeBuilderState {
 }
 
 class InCell <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "InCell"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -1781,7 +1781,7 @@ class InCell <: HtmlTreeBuilderState {
 }
 
 class InSelect <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "InSelect"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -1884,7 +1884,7 @@ class InSelect <: HtmlTreeBuilderState {
 }
 
 class InSelectInTable <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "InSelectInTable"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -1909,7 +1909,7 @@ class InSelectInTable <: HtmlTreeBuilderState {
 }
 
 class InTemplate <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "InTemplate"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -1981,7 +1981,7 @@ class InTemplate <: HtmlTreeBuilderState {
 }
 
 class AfterBody <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "AfterBody"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -2016,7 +2016,7 @@ class AfterBody <: HtmlTreeBuilderState {
 }
 
 class InFrameset <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "InFrameset"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -2062,7 +2062,7 @@ class InFrameset <: HtmlTreeBuilderState {
 }
 
 class AfterFrameset <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "AfterFrameset"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -2090,7 +2090,7 @@ class AfterFrameset <: HtmlTreeBuilderState {
 }
 
 class AfterAfterBody <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "AfterAfterBody"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -2112,7 +2112,7 @@ class AfterAfterBody <: HtmlTreeBuilderState {
 }
 
 class AfterAfterFrameset <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "AfterAfterFrameset"
     }
     protected func process(tk: Token, builder: HtmlTreeBuilder): Bool {
@@ -2136,7 +2136,7 @@ class AfterAfterFrameset <: HtmlTreeBuilderState {
 }
 
 class ForeignContent <: HtmlTreeBuilderState {
-    public func toString() {
+    public func toString(): String {
         "ForeignContent"
     }
     protected func process(_: Token, _: HtmlTreeBuilder): Bool {

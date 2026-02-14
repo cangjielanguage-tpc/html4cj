@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package html4cj
+package cangjie_tpc::html4cj
 
 /*
  * A character queue with parsing helpers.
@@ -220,7 +220,7 @@ class TokenQueue {
      */
     func consumeToAny(seq: Array<String>): String {
         let start = pos
-        while (!isEmpty() && !matchesAny(seq)) {
+        while (!isEmpty() && !matchesAny(seq)) { /*cjlint-ignore !G.EXP.03 */
             pos++
         }
 
@@ -419,7 +419,7 @@ class TokenQueue {
     }
 
     private func matchesCssIdentifier(matches: Array<String>): Bool {
-        return matchesWord() || matchesAny(matches)
+        return matchesWord() || matchesAny(matches) /*cjlint-ignore !G.EXP.03 */
     }
 
     /*
