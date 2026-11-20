@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- cangjie 1.1.0
+
 ## 1.0.3
 
 - cangjie 1.0.0

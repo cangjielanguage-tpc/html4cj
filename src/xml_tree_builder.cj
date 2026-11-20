@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package html4cj
+package cangjie_tpc::html4cj
 
 /*
  * Use the XmlTreeBuilder when you want to parse XML without any of the HTML DOM rules being applied to the document.

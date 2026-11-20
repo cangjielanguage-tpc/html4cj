@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package html4cj
+package cangjie_tpc::html4cj
 
 /*
  * HTML Tree Builder; creates a DOM from Tokens.
@@ -118,7 +118,7 @@ class HtmlTreeBuilder <: TreeBuilder {
         "xmp"
     ]
 
-    public static let MaxScopeSearchDepth = 100 // prevents the parser bogging down in exceptionally broken pages
+    public static let MaxScopeSearchDepth: Int = 100 // prevents the parser bogging down in exceptionally broken pages
 
     private var _state: ?HtmlTreeBuilderState = None // the current state
     private var _originalState: ?HtmlTreeBuilderState = None // original / marked state

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package html4cj
+package cangjie_tpc::html4cj
 
 /*
  * A HTML Form Element provides ready access to the form fields/controls that are associated with it. It also allows a form to easily be submitted.

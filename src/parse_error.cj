@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package html4cj
+package cangjie_tpc::html4cj
 
 /*
  * A Parse Error records an error in the input HTML that occurs in either the tokenisation or the tree building phase.
