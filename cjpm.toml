@@ -1,7 +1,7 @@
 [dependencies]
 
 [package]
-  cjc-version = "1.1.0"
+  cjc-version = "1.2.1"
   compile-option = "-O2"
   description = "HTML Parser"
   link-option = ""
@@ -9,7 +9,7 @@
   output-type = "dynamic"
   src-dir = "src"
   target-dir = ""
-  version = "1.1.0"
+  version = "1.1.1"
   package-configuration = {}
   scripts = {}
   organization = "cangjie_tpc"
